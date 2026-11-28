@@ -1,6 +1,6 @@
 # Research reset: find and confirm a useful peer workflow mechanism
 
-28 November 2026. This is the active research scope requested by the author. The v0.1 release and its unfavourable results remain historical evidence; its preparation milestone is not the new goal's completion.
+28 November 2026, updated 29 November. This is the active research process requested by the author. The v0.1 release and its unfavourable results remain historical evidence; its preparation milestone is not the new goal's completion. The later [MuSiQue retrieval screen](MUSIQUE_BRIDGE_SCREEN_DEV_REPORT.md) also failed its matched central-adaptive gate (96 versus 108 of 360 answerable complete-support cases at β=1), and the [obligation design was vetoed](MUSIQUE_NOVELTY_VETO_2026-11-29.md) after primary-paper comparison. No replacement method is selected yet.
 
 ## Question and search boundaries
 

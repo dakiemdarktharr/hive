@@ -1,6 +1,6 @@
 {
   "version": "2026-11-29",
-  "objective": "equal-rank workflow and budgeted evidence allocation under uncertain dependence; legacy communication controls retained",
+  "objective": "equal-rank workflow with a distinct, falsifiable intervention and matched central controls; previous evidence-allocation and MuSiQue-obligation candidates retained as negative history",
   "experiments": [
     {
       "id": "E00",
