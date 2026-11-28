@@ -1,6 +1,7 @@
 """Online decisions use public checks only. Final evaluation is a separate interface."""
 from dataclasses import asdict, dataclass, field
 from typing import Protocol
+from datetime import datetime, timezone
 from .common import canonical, digest
 
 
@@ -40,18 +41,22 @@ class Ledger:
             raise RuntimeError("token_budget_exhausted")
         attempt = {"label": label, "seed": seed, "prompt": prompt,
                    "prompt_sha256": digest(prompt), "status": "started",
+                   "started_utc": datetime.now(timezone.utc).isoformat(),
                    "input_tokens": None, "output_tokens": None}
         self.attempts.append(attempt)
         self.emit("model_call_started")
         try:
             reply = model.generate(prompt, seed)
         except Exception as exc:
-            attempt.update(status="failed", error={"type": type(exc).__name__, "message": str(exc)})
+            attempt.update(status="failed", finished_utc=datetime.now(timezone.utc).isoformat(),
+                           error={"type": type(exc).__name__, "message": str(exc)})
             self.emit("model_call_failed")
             raise
-        attempt.update(status="completed", input_tokens=reply.input_tokens, output_tokens=reply.output_tokens)
+        attempt.update(status="completed", input_tokens=reply.input_tokens, output_tokens=reply.output_tokens,
+                       finished_utc=datetime.now(timezone.utc).isoformat())
         self.calls.append({**asdict(reply), "label": label, "seed": seed,
-                           "prompt": prompt, "prompt_sha256": digest(prompt)})
+                           "prompt": prompt, "prompt_sha256": digest(prompt),
+                           "started_utc": attempt['started_utc'], "finished_utc": attempt['finished_utc']})
         self.emit("model_call_completed")
         if sum(c["input_tokens"] + c["output_tokens"] for c in self.calls) > self.max_tokens:
             raise RuntimeError("token_budget_exhausted_after_call")

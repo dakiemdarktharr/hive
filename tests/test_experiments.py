@@ -14,6 +14,7 @@ def test_failed_model_calls_remain_in_budget_and_raw_record():
     assert ledger.summary()["attempted_calls"] == 1
     assert ledger.summary()["cost_incomplete"]
     assert ledger.attempts[0]["input_tokens"] is None
+    assert ledger.attempts[0]['finished_utc'] >= ledger.attempts[0]['started_utc']
     with pytest.raises(RuntimeError, match="call_budget"):
         ledger.call(model, "prompt", 1, "retry")
 

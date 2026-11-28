@@ -99,7 +99,7 @@ assert pathlib.Path('/content').exists()
 workspace=pathlib.Path('/content/HiveFlowAppWorld')
 evidence=pathlib.Path('/content/hiveflow-appworld-evidence')/time.strftime('%Y%m%d-%H%M%S')
 evidence.mkdir(parents=True,exist_ok=False)
-SOURCE_REF='02b6be8a779de808703a7bf7bcc7154361ecc115'
+SOURCE_REF='8cdbc3fcebb9564a8b4331d0ce5cb4555bf5d917'
 sys.path.insert(0,str(workspace/'src'))
 venv=pathlib.Path('/content/hiveflow-appworld-venv')
 env={**os.environ,'APPWORLD_ROOT':'/content/hiveflow-appworld-data'}
@@ -130,6 +130,8 @@ try:
     py=str(venv/'bin/python')
     command([sys.executable,'-m','pip','--python',str(venv),'install','-e',str(workspace)],'hiveflow-install')
     command([py,'scripts/colab_appworld_setup.py'],'appworld-setup')
+    command([py,'-m','pytest','-q','tests','--junitxml='+str(evidence/'tests.xml')],'tests')
+    command([py,'-m','hiveflow.cli','process-smoke','--out',str(evidence/'process')],'process-readiness')
     command([py,'-m','pip','freeze'],'packages')
 except Exception as exc:
     (evidence/'failure.json').write_text(json.dumps({'type':type(exc).__name__,'message':str(exc),'traceback':traceback.format_exc()},indent=2))

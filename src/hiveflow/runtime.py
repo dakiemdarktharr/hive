@@ -1,4 +1,5 @@
 import time
+from datetime import datetime, timezone
 from dataclasses import asdict
 from .common import canonical
 from .protocol import Ledger, decide
@@ -28,6 +29,7 @@ def episode(model, env, method, seed, graph, max_steps=4, max_calls=20, max_toke
     root = f"goal-{seed}"
     graph.create(root, "goal", env.contract, "runtime")
     start = time.perf_counter()
+    started_utc = datetime.now(timezone.utc).isoformat()
     error = None
     previews = 0
     try:
@@ -61,6 +63,7 @@ def episode(model, env, method, seed, graph, max_steps=4, max_calls=20, max_toke
     if error:
         evaluation["success"] = False
     return {"seed": seed, "method": method, "error": error, "evaluation": evaluation,
+            "started_utc": started_utc, "finished_utc": datetime.now(timezone.utc).isoformat(),
             "wall_seconds": time.perf_counter() - start, "ledger": ledger.summary(),
             "calls": ledger.calls, "call_attempts": ledger.attempts, "decisions": decisions, "history": history,
             "public_preview_calls": previews, "live_tool_calls": len(history), "audit": graph.audit(),
