@@ -96,11 +96,9 @@ SYSTEM = ("Choose the NEXT TOOL ACTION for this task. You are an equal-rank work
 def prompt_for(view, history, message=None):
     clean_history = [{"action": ({"op": "invalid"} if h.get("action", {}).get("op") == "invalid" else h["action"]),
                       "observation": h["observation"]} for h in history]
-    actions = view.get("contract", {}).get("actions")
-    example = ('For example, a read action is ' + canonical(actions[0]) + '. ') if isinstance(actions, list) and actions else ''
     return (SYSTEM + "\nINPUT PACKET:\n" + canonical({"view": view, "history": clean_history, "peer_message": message})
             + '\nReturn ONLY ONE action object from the contract, using observed argument values. '
-            + example +
+              'Advance the task from its CURRENT phase. Use already acquired observations instead of repeating successful reads. '
               'Do not output view, history, peer_message, explanations, or code fences.\nNEXT ACTION JSON:\n')
 
 

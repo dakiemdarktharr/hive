@@ -156,3 +156,15 @@ def test_bad_schedule_is_rejected_before_model_download():
     from hiveflow.study import validate_config
     with pytest.raises(ValueError, match='stage'):
         validate_config({'stage': 'invented'})
+
+
+def test_complete_workflow_requires_inspect_then_correct_commit(tmp_path):
+    env = Diagnostic('inventory', 173)
+    row = min((r for r in env.rows if r['available']), key=lambda r:(r['cost'],r['id']))
+    model = ScriptedModel([{'op':'inspect'}, {'op':'commit','id':row['id'],'version':row['version']}])
+    result = episode(model, env, 'single_agent', 173, Graph(tmp_path/'complete.sqlite'),
+                     max_steps=3, max_calls=3, max_tokens=100000)
+    assert result['error'] is None
+    assert result['evaluation']['success']
+    assert result['evaluation']['inspection_contract_satisfied']
+    assert result['ledger']['calls'] == 2

@@ -33,3 +33,11 @@ The 0.5B model still emits unsupported actions or duplicate JSON keys and never 
 The hosted CPU notebook failed while seeding pip in a new venv: `ensurepip` returned status 1. No SDK data download, benchmark task or model call started. Raw failure archive: 1,141 bytes; SHA256 `14d738084b6d388eb8cb583c1b27661ca264162228803f186d7164efae74aa46`. The notebook and log were preserved.
 
 Fix uses the documented `venv --without-pip` and parent `pip --python <venv>` path. Each retry writes a fresh evidence directory, so a prior failure cannot be overwritten or mistaken for the current result. [Official pip documentation](https://pip.pypa.io/en/stable/topics/python-option/).
+
+## Attempt 4 — source 168a0d1e912b0ad9e540f0deb05471e839a03c7f
+
+Hosted T4, Qwen2.5-Coder-7B-Instruct NF4, model revision `c03e6d358207e414f1eca0bb1891e29f1db0e242`. **27 tests pass in 0.82 s**. Six episodes (single-agent, self-refine and RICE at two topologies) completed with zero pipeline errors and **0/6 successes**. The single agent repeatedly returned `inspect`; its observations already included all required item data. The final goal remained uncommitted.
+
+Tokens/episode on this task/seed: single-agent 1,003; self-refine 3,566; RICE 3,791. This negative result is not a topology comparison or a reason to discard the task. Remove the repeated read-action example from the prompt and expose the public workflow phase explicitly. Probe one episode before another grid.
+
+Raw archive: 418,711 bytes, SHA256 `d6b541bab9ce852ffc95ca199e14f436b12fbda0eafd350a30b9f39645752ca9`. Freeze: `0c77e651d68e9e5c3a774ff3b3f9f787e95f7b46040825dd4821c744ba717e0e`.

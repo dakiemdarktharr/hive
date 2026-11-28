@@ -1,0 +1,7 @@
+{
+  "stage":"smoke", "benchmark":"diagnostic",
+  "model":{"id":"Qwen/Qwen2.5-Coder-7B-Instruct","revision":"c03e6d358207e414f1eca0bb1891e29f1db0e242","quantization":"nf4","context_limit":8192,"max_new_tokens":128,"temperature":0.2},
+  "seeds":[173], "families":["inventory"], "conditions":["ordinary"],
+  "methods":["single_agent"], "topologies":["peer_pull"], "schedule_seed":20261128,
+  "budget":{"max_steps":3,"max_calls":3,"max_tokens":16000}
+}

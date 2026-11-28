@@ -31,7 +31,10 @@ class Diagnostic:
                               "attempts": self.attempts, "inspected": self.inspected})
 
     def view(self):
-        return {"contract": self.contract, "remaining": 4 - self.attempts}
+        return {"contract": self.contract, "remaining": 4 - self.attempts,
+                "phase": "choose_and_commit" if self.inspected else "inspection_required",
+                "next_step": ("Use the observed items in history to choose and commit the cheapest available item."
+                              if self.inspected else "Inspect the current items before making a commitment.")}
 
     def donor_view(self):
         rows = copy.deepcopy(self.rows)
@@ -41,7 +44,8 @@ class Diagnostic:
         elif self.condition == "conflicting":
             rows = list(reversed(rows))
             rows[0]["available"] = not rows[0]["available"]
-        return {"contract": self.contract, "observed_items": rows}
+        return {"contract": self.contract, "observed_items": rows,
+                "recipient_has_inspected": self.inspected}
 
     def parse(self, text):
         return action_object(text)
