@@ -1,5 +1,7 @@
 # HiveFlow
 
+**Latest data gate:** a [ContraQA development-only source audit](docs/CONTRAQA_SOURCE_AUDIT_DEV_REPORT.md) passed 185 hosted contracts (2 skipped) and found 63/315 cases with at least one exact answer-linked evidence span beyond the first 1,100 source characters (38 conflict, 25 ordinary). It also found 21 broken zero-based evidence references in 20 conflict cases and substantial raw-wiki/cleaned-evidence alignment work. The private Colab Drive archive was SHA-verified; confirmation and model inference remain untouched. This is a feasibility screen, not a positive workflow result.
+
 **Latest reader pilot:** [v2 on four fresh ConfRAG development cases](docs/CONFRAG_READER_V2_DEV_REPORT.md) raised local-formula NMI (.268 vs .165) and answer score (.292 vs .125) for five source readers plus central synthesis over a one-call central reader, but lost exact partitions (0/4 vs 1/4), required 24 vs four model calls, and had no verified source-span support. This is not a peer-workflow or paper-ready advantage.
 
 **Latest reader viability result:** the [four-case, eight-episode Colab pilot](docs/CONFRAG_READER_V1_DEV_REPORT.md) failed the source-reading gate. Central keyed reading reached NMI .384 and answer .129 with four calls; five source readers plus central synthesis reached NMI .242 and answer .072 with 24 calls. Both had zero exact partitions. A peer rereading method has not yet been run.

@@ -28,6 +28,8 @@ Chốt ngày 28/11/2026. Tác giả duy nhất: **Lưu Anh Khôi, UEH**. Đây l
 
 HiveFlow là workflow trong đó các peer có cùng quyền tạo, claim, thực hiện và bàn giao công việc qua một work graph. Vai trò donor/recipient thay đổi theo lượt; không có manager, planner hoặc judge là một agent cấp trên. Authority, gateway và verifier là dịch vụ chung. Prototype có authority SQLite và một GPU trên một Colab VM; không gọi đó là hệ phân tán HA toàn phần.
 
+**Cập nhật nhánh source-conflict, 29/11:** [audit development ContraQA](CONTRAQA_SOURCE_AUDIT_DEV_REPORT.md) đã chốt tập stress ban đầu: 63/315 case có evidence gắn với đáp án và xuất hiện nguyên văn sau cửa sổ 1.100 ký tự; 38 conflict, 25 ordinary. Có 21/695 liên kết evidence lỗi theo chỉ số 0, tập trung ở 20 conflict case, và 64 ordinary case không có đáp án gán nhãn. Gate tiếp theo là lọc case theo cặp đáp án conflict có nguồn hợp lệ, đánh giá hỗ trợ ngữ nghĩa độc lập, sửa output Boolean/free-text, rồi mới chạy peer reread và các đối chứng adaptive central / exact emulator / MoDS-style trên Colab T4. Tập 63 case là stress test có điều kiện; chưa có lợi thế workflow hay cơ sở mở confirmation. Nhánh AppWorld trong roadmap vẫn là mục tiêu workflow tool-use riêng, chưa được xác nhận bởi audit nguồn này.
+
 Mục tiêu paper Main Track: xác định **khi nào trao đổi thông tin giữa peer giúp hoặc làm hỏng quyết định tool-use**, rồi kiểm tra một giao thức thử tác động tại agent nhận trước khi phát hành effect. Giá trị cần chứng minh là chất lượng/cost và điều kiện áp dụng. Không cần và không giả định rằng topology peer luôn thắng centralized HA.
 
 Ba mục tiêu đóng góp, theo thứ tự ưu tiên:
