@@ -2,6 +2,8 @@
 
 Status: development candidate, not a high-novelty or effectiveness claim. Supersedes CMT as the direction being prototyped; CMT and all historical evidence remain available.
 
+Further prior-art caution (29 November): [Iskandar, *Value of Information under Imprecise Probabilities*](https://arxiv.org/html/2607.06570) explicitly treats weakly identified dependence and finite sets of probability measures, distinguishes rule-specific value from a fixed-measure VOI envelope, and studies sample-information decisions. This removes any defensible claim that a credal/model set plus robust value of a metadata or observation query is novel by itself. A HiveFlow contribution would have to lie in a new, validated model-set construction from peer evidence and an externally useful policy, with Iskandar-style VOI and fixed-measure envelopes as controls. Neither has been demonstrated.
+
 The first exact diagnostic is complete. It exposes a risk/coverage tradeoff, silent misspecification and a rectangularity counterexample; it does not establish superiority over Bayesian planning. Keep this kernel as a control while developing the model-set construction and external interface. [Numerical report and next development gates](MECHANISM_REPORT_2026-11-28.md).
 
 ## Why this candidate
