@@ -1,0 +1,21 @@
+{
+  "stage": "confrag_bounded_baselines_v0_development_diagnostic",
+  "confirmation_eligible": false,
+  "input_variant": "public",
+  "cases_per_stratum": 4,
+  "strata": ["conflict", "ordinary"],
+  "arms": ["central_single", "source_mapreduce"],
+  "schedule_seed": 20261129,
+  "retrieval": {"width": 720, "overlap": 80, "per_site": 2},
+  "budget": {"max_calls": 6, "max_tokens": 50000},
+  "model": {
+    "id": "Qwen/Qwen2.5-7B-Instruct",
+    "revision": "a09a35458c702b33eeacc393d103063234e8bc28",
+    "quantization": "nf4",
+    "context_limit": 16384,
+    "max_new_tokens": 512,
+    "temperature": 0,
+    "json_decoder": "lm-format-enforcer==0.11.3"
+  },
+  "scope": "Instrument eight ConfRAG development cases (four conflict, four ordinary) using a shared original-source window selector. Record all failures. This compares one-call central reading with five equal-rank source readers plus a central synthesis. It is not the proposed method, an official published-setting reproduction, a confirmation run, or a novelty claim."
+}
