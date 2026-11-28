@@ -1,0 +1,14 @@
+{
+  "stage": "confrag_retrieval_v1_development_diagnostic",
+  "confirmation_eligible": false,
+  "cases_per_stratum": 16,
+  "start_per_stratum": 4,
+  "strata": ["conflict", "ordinary"],
+  "profiles": {
+    "bm25_720x2": {"width": 720, "overlap": 80, "per_site": 2, "ranking": "bm25"},
+    "prose_720x2": {"width": 720, "overlap": 80, "per_site": 2, "ranking": "prose"},
+    "prose_960x2": {"width": 960, "overlap": 100, "per_site": 2, "ranking": "prose"},
+    "prose_1100x3": {"width": 1100, "overlap": 100, "per_site": 3, "ranking": "prose"}
+  },
+  "scope": "Public-only window selection on 32 development cases outside the first eight-case pilot; gold is opened only after all windows are frozen. Lexical answer-term coverage is a diagnostic proxy, not semantic entailment or a model score. No confirmation files are opened."
+}
