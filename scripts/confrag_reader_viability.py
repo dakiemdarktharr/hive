@@ -8,7 +8,8 @@ import random
 import shutil
 
 from hiveflow.common import atomic_json, digest, require_colab, source_manifest
-from hiveflow.confrag_reader_pilot import ARMS, episode
+from hiveflow.confrag_reader_pilot import ARMS, episode as episode_v1
+from hiveflow.confrag_reader_pilot_v2 import episode as episode_v2
 from hiveflow.confrag_metrics import grade
 from confrag_bounded_baselines import sha, _checked_manifest, _git_head
 
@@ -19,10 +20,13 @@ def prepare(root, dataset, out, config_path):
     if out.exists():
         raise FileExistsError(out)
     config = json.loads((root/config_path).read_text(encoding='utf-8'))
-    if (config['stage'] != 'confrag_reader_viability_v1_development_diagnostic'
-            or config['confirmation_eligible'] or tuple(config['arms']) != ARMS
+    expected_start = {
+        'confrag_reader_viability_v1_development_diagnostic': 20,
+        'confrag_reader_viability_v2_development_diagnostic': 22}
+    if (config['stage'] not in expected_start or config['confirmation_eligible']
+            or tuple(config['arms']) != ARMS
             or tuple(config['strata']) != ('conflict', 'ordinary')
-            or config['start_per_stratum'] != 20
+            or config['start_per_stratum'] != expected_start[config['stage']]
             or config['cases_per_stratum'] != 2):
         raise ValueError('unexpected viability schedule')
     data = _checked_manifest(dataset)
@@ -94,6 +98,8 @@ def run(root, out, readiness, mirror):
     mirror.mkdir(parents=True, exist_ok=False)
     shutil.copy2(out/'manifest.json', mirror/'manifest.json')
     model = TransformersModel(manifest['config']['model'])
+    episode = (episode_v2 if manifest['config']['stage'] ==
+               'confrag_reader_viability_v2_development_diagnostic' else episode_v1)
     atomic_json(out/'model-runtime.json', model.metadata())
     shutil.copy2(out/'model-runtime.json', mirror/'model-runtime.json')
     sync_errors = []
@@ -162,15 +168,19 @@ def score(out):
                'reason': metric['reasonScore'],
                'bad_partition': metric['badPartition'],
                'error': result['error'], 'ledger': result['ledger'],
-               'supported_cards': sum(c['status'] == 'supported'
+               'supported_cards': sum(c.get('status') == 'supported' or
+                                      c.get('support') == 'direct'
                                       for c in result['cards']),
-               'unknown_cards': sum(c['status'] == 'unknown'
+               'partial_cards': sum(c.get('support') == 'partial'
+                                    for c in result['cards']),
+               'unknown_cards': sum(c.get('status') == 'unknown' or
+                                    c.get('support') == 'none'
                                     for c in result['cards']),
                'card_errors': len(result['card_errors'])}
         atomic_json(out/'scores'/(item['run_id']+'.json'), row)
         rows.append(row)
     summary = {'source': manifest['source'], 'freeze_hash': manifest['hash'],
-               'status': 'development_reader_viability_not_paper_evidence',
+               'status': manifest['config']['stage']+'_not_paper_evidence',
                'metric_note': 'Local implementation of official ConfRAG formula; original scorer execution parity not established.',
                'arms': {}}
     for arm in ARMS:
@@ -186,6 +196,7 @@ def score(out):
                 'tokens': sum(r['ledger']['input_tokens']+r['ledger']['output_tokens']
                               for r in subset),
                 'supported_cards': sum(r['supported_cards'] for r in subset),
+                'partial_cards': sum(r['partial_cards'] for r in subset),
                 'unknown_cards': sum(r['unknown_cards'] for r in subset),
                 'card_errors': sum(r['card_errors'] for r in subset)}
     atomic_json(out/'summary.json', summary)

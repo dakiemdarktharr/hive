@@ -1,0 +1,21 @@
+{
+  "stage": "confrag_reader_viability_v2_development_diagnostic",
+  "confirmation_eligible": false,
+  "strata": ["conflict", "ordinary"],
+  "start_per_stratum": 22,
+  "cases_per_stratum": 2,
+  "arms": ["central_keyed", "silo_keyed"],
+  "schedule_seed": 20261201,
+  "retrieval": {"width": 1100, "overlap": 100, "per_site": 3, "ranking": "prose"},
+  "budget": {"max_calls": 6, "max_tokens": 100000},
+  "model": {
+    "id": "Qwen/Qwen2.5-7B-Instruct",
+    "revision": "a09a35458c702b33eeacc393d103063234e8bc28",
+    "quantization": "nf4",
+    "context_limit": 16384,
+    "max_new_tokens": 1024,
+    "temperature": 0,
+    "json_decoder": "lm-format-enforcer==0.11.3"
+  },
+  "scope": "Four fresh development cases after v1. Separate candidate answer from claimed support and interpret question wording as source stance. Same shared retrieval and keyed final contract; no peer method, confirmation, or superiority claim. Track unsupported-answer risk."
+}
