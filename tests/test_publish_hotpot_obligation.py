@@ -4,7 +4,8 @@ import json
 
 import pytest
 
-from scripts.publish_hotpot_obligation import NUMERIC_SCORE, project, _safe_tree
+from scripts.publish_hotpot_obligation import (ARMS, GROUP_METRICS, NUMERIC_SCORE,
+                                               project, public_groups, _safe_tree)
 
 
 def test_projection_allowlists_numbers_and_drops_private_text():
@@ -28,3 +29,13 @@ def test_projection_allowlists_numbers_and_drops_private_text():
 def test_guard_rejects_unexpected_prompt_field():
     with pytest.raises(ValueError, match='private field'):
         _safe_tree({'prompt': 'source text'})
+
+
+def test_summary_witness_count_is_renamed_without_weakening_text_guard():
+    groups = {arm: {key: 1 for key in GROUP_METRICS} for arm in ARMS}
+    public = public_groups(groups)
+    assert public['peer_obligation']['admitted_witnesses'] == 1
+    assert 'witnesses' not in public['peer_obligation']
+    groups['peer_obligation']['prompt'] = 'private source text'
+    with pytest.raises(ValueError, match='unexpected group metrics'):
+        public_groups(groups)

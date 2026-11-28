@@ -22,6 +22,13 @@ NUMERIC_COST = ('calls', 'attempted_calls', 'input_tokens', 'output_tokens',
                 'inference_seconds')
 ARMS = ('no_message', 'self_reflect', 'source_blind', 'peer_obligation',
         'full_info', 'full_info_reflect')
+GROUP_METRICS = ('answer_em', 'answer_f1', 'answer_precision', 'answer_recall',
+                 'beneficial_changes', 'calls', 'cases', 'errors',
+                 'gold_title_coverage', 'harmful_changes', 'inference_seconds',
+                 'initial_answer_f1', 'input_tokens', 'joint_em', 'joint_f1',
+                 'joint_precision', 'joint_recall', 'output_tokens', 'rejected',
+                 'support_em', 'support_f1', 'support_precision',
+                 'support_recall', 'witnesses')
 
 
 def _sha(path):
@@ -68,6 +75,20 @@ def project(row):
     return result
 
 
+def public_groups(groups):
+    if set(groups) != set(ARMS):
+        raise ValueError('unexpected group arms')
+    projected = {}
+    for arm in ARMS:
+        metrics = groups[arm]
+        if set(metrics) != set(GROUP_METRICS):
+            raise ValueError('unexpected group metrics')
+        projected[arm] = {('admitted_witnesses' if key == 'witnesses' else key):
+                          metrics[key] for key in GROUP_METRICS}
+    _safe_tree(projected)
+    return projected
+
+
 def publish(capture, audit, out_zip, receipt):
     capture, audit, out_zip, receipt = map(Path, (capture, audit, out_zip, receipt))
     manifest = json.loads((capture / 'manifest.json').read_text(encoding='utf-8'))
@@ -96,7 +117,7 @@ def publish(capture, audit, out_zip, receipt):
         'scope': 'eight HotpotQA train cases, one seeded run; no confirmation or novelty claim',
         'dataset': manifest['config']['dataset'],
         'dataset_revision': manifest['config']['dataset_revision'],
-        'model': manifest['config']['model'], 'groups': summary['groups'],
+        'model': manifest['config']['model'], 'groups': public_groups(summary['groups']),
         'scorer_disagreement_count': len(summary['original_score_disagreements'])}
     _safe_tree(public_summary)
     out_zip.parent.mkdir(parents=True, exist_ok=True)
