@@ -1,5 +1,7 @@
 # HiveFlow
 
+**Latest reader pilot:** [v2 on four fresh ConfRAG development cases](docs/CONFRAG_READER_V2_DEV_REPORT.md) raised local-formula NMI (.268 vs .165) and answer score (.292 vs .125) for five source readers plus central synthesis over a one-call central reader, but lost exact partitions (0/4 vs 1/4), required 24 vs four model calls, and had no verified source-span support. This is not a peer-workflow or paper-ready advantage.
+
 **Latest reader viability result:** the [four-case, eight-episode Colab pilot](docs/CONFRAG_READER_V1_DEV_REPORT.md) failed the source-reading gate. Central keyed reading reached NMI .384 and answer .129 with four calls; five source readers plus central synthesis reached NMI .242 and answer .072 with 24 calls. Both had zero exact partitions. A peer rereading method has not yet been run.
 
 **Current ConfRAG direction (29 November 2026):** the [bounded baseline pilot](docs/CONFRAG_BOUNDED_V0_DEV_REPORT.md) found no reliable workflow advantage. A [32-case retrieval diagnostic](docs/CONFRAG_RETRIEVAL_V1_DEV_REPORT.md) improved a literal answer-term proxy from .270 to .296 at matched source-window width, without model inference or a semantic-support claim. The [Undermind novelty audit](docs/CONFLICT_HANDOFF_NOVELTY_AUDIT.md) rules out card-only reciprocal review as a strong contribution. A peer-triggered original-source rereading protocol remains an unvalidated candidate; confirmation remains sealed.
