@@ -1,0 +1,17 @@
+{
+  "version": "2026-11-28",
+  "objective": "equal-rank workflow viability and recipient-conditioned communication effects",
+  "experiments": [
+    {"id":"E00","name":"runtime_contracts","implemented":true,"validation":"pending_colab","eligible_for_confirmation":false},
+    {"id":"E01","name":"model_pipeline_smoke","implemented":true,"validation":"pending_colab","eligible_for_confirmation":false},
+    {"id":"E02","name":"peer_favourable_process_runtime","implemented":false,"validation":"pending","eligible_for_confirmation":false},
+    {"id":"E03","name":"neutral_adverse_process_runtime","implemented":false,"validation":"pending","eligible_for_confirmation":false},
+    {"id":"E04","name":"worker_and_dispatcher_recovery","implemented":false,"validation":"pending","eligible_for_confirmation":false},
+    {"id":"E05","name":"paired_handoff_diagnostic","implemented":false,"validation":"pending_external_preflight","eligible_for_confirmation":false},
+    {"id":"E06","name":"natural_appworld_workflow","implemented":true,"validation":"adapter_unvalidated","eligible_for_confirmation":false},
+    {"id":"E07","name":"budget_compute_ablation","implemented":true,"validation":"partial_controls_only","eligible_for_confirmation":false},
+    {"id":"E08","name":"public_verifier_limits","implemented":true,"validation":"diagnostic_tests_only","eligible_for_confirmation":false},
+    {"id":"E09","name":"external_generalization","implemented":false,"validation":"pending","eligible_for_confirmation":false},
+    {"id":"E10","name":"selective_revalidation","implemented":false,"validation":"pending_novelty_gate","eligible_for_confirmation":false}
+  ]
+}

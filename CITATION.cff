@@ -1,0 +1,10 @@
+cff-version: 1.2.0
+message: "Cite the research software; a paper has not yet been published."
+type: software
+title: HiveFlow
+version: 0.1.0
+authors:
+  - family-names: "Lưu"
+    given-names: "Anh Khôi"
+    affiliation: "UEH"
+repository-code: "https://github.com/dakiemdarktharr/hive"

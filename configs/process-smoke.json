@@ -1,0 +1,8 @@
+{
+  "seeds": [173],
+  "regimes": ["parallel", "serial"],
+  "faults": ["none", "worker_crash", "dispatcher_crash", "db_contention"],
+  "workers": 3,
+  "jobs": 12,
+  "schedule_seed": 20261128
+}

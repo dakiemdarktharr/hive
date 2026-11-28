@@ -1,0 +1,12 @@
+{
+  "stage": "smoke",
+  "benchmark": "diagnostic",
+  "model": {"id": "Qwen/Qwen2.5-Coder-0.5B-Instruct", "revision": "main", "quantization": "none", "context_limit": 8192, "max_new_tokens": 120, "temperature": 0.2},
+  "seeds": [173],
+  "families": ["inventory"],
+  "conditions": ["ordinary"],
+  "methods": ["no_message", "blind_share", "self_check", "rice"],
+  "topologies": ["peer_pull", "centralized_ha"],
+  "schedule_seed": 20261128,
+  "budget": {"max_steps": 3, "max_calls": 9, "max_tokens": 32000}
+}

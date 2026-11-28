@@ -1,0 +1,16 @@
+[build-system]
+requires = ["setuptools>=69"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "hiveflow-research"
+version = "0.1.0"
+description = "Equal-rank agent workflow and auditable communication experiments"
+requires-python = ">=3.11"
+dependencies = []
+
+[project.scripts]
+hiveflow = "hiveflow.cli:main"
+
+[tool.setuptools.packages.find]
+where = ["src"]

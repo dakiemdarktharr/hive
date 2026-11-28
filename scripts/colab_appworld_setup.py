@@ -1,0 +1,21 @@
+"""Run only in a separate Colab notebook/runtime after diagnostic smoke passes."""
+import json
+import subprocess
+import sys
+from pathlib import Path
+from hiveflow.common import require_colab, atomic_json
+
+require_colab()
+# Separate environment: AppWorld's dependency pins can conflict with the inference stack.
+# This script stops on dependency problems; it never reports an installation as a benchmark run.
+subprocess.run([sys.executable, "-m", "pip", "install", "appworld"], check=True)
+subprocess.run(["appworld", "install"], check=True)
+subprocess.run(["appworld", "download", "data"], check=True)
+from appworld import load_task_ids
+import importlib.metadata
+ids = sorted(load_task_ids("dev"))
+atomic_json("/content/appworld-preflight-manifest.json", {
+    "version": importlib.metadata.version("appworld"), "split": "dev", "task_ids": ids,
+    "status": "downloaded; run appworld-preflight on a frozen task before policy evaluation"})
+print("AppWorld dev tasks:", len(ids), "First task:", ids[0])
+subprocess.run([sys.executable, "-m", "hiveflow.cli", "appworld-preflight", "--task", ids[0]], check=True)
