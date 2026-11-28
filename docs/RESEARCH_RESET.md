@@ -4,6 +4,8 @@
 
 A [privacy-constrained peer exchange screen](PRIVACY_DIRECTION_SCREEN_2026-11-29.md) also found close recipient/channel, scoped disclosure and contextual risk-planning methods. The narrower idea of protecting both the requester's information need and the responder's evidence remains only a hypothesis, without a verified algorithm or benchmark result.
 
+[MASBench feasibility](MASBENCH_FEASIBILITY_SCREEN_2026-11-29.md) identifies a released partial-observation benchmark with deterministic reasoning, scheduling and game scores, but no HiveFlow run. Its published protocol/memory/routing factors are close controls, and its message-only cost and omitted-unanswered Reasoning convention require recomputation before any fair comparison.
+
 ## Question and search boundaries
 
 Which mechanism helps equal-rank language-model agents solve stateful tool tasks at a better quality/cost frontier than strong single-agent and centralized multi-worker controls? Separate a protocol improvement from an effect of peer topology. A centralized implementation can emulate many peer policies; merely renaming a scheduler is not a contribution.

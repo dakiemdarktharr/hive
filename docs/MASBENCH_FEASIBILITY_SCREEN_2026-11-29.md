@@ -1,0 +1,17 @@
+# MASBench feasibility screen — not an experiment
+
+29 November 2026. [MASBench](https://arxiv.org/html/2610.04672) is a plausible *secondary* external benchmark for equal-rank collaboration under partial observation. Its [public release](https://github.com/BUPT-GAMMA/MASBench) includes 300 two-agent HotpotQA-derived reasoning cases, 200 five-agent private-calendar cases, and 100 four-to-eight-agent resource-game maps, with task-grounded scorers and open code. It does not establish a HiveFlow advantage or supply a new algorithm.
+
+## Fit and limits
+
+| Category | Useful outcome | Constraint for HiveFlow |
+| --- | --- | --- |
+| Reasoning | Word F1 on 300 questions with disjoint evidence | The source paper already tests a structured protocol, including Llama-3.1-8B. A generic peer question, message schema or missing-clue request is not novel here. The data adapts HotpotQA and must be licensed separately from the MIT code. |
+| Scheduling | Exact common-window success on 200 five-private-calendar scenarios | Existing memory plus typed proposal/vote/aggregate already gains strongly. Distributed constraint search and privacy-preserving scheduling are established lines; require a narrower new mechanism and strong adapted controls. |
+| Game | Normalized resource delivery on 100 local-view maps | Long 50-round, 4–8-agent episodes may exceed a Colab serial-inference budget. Routing, memory and protocol are already the published factors. |
+
+The paper's communication cost counts only transmitted messages, excluding local reasoning, prompts, actions and non-message control outputs. The release README additionally says its Reasoning `comm_tokens` counts normalized words and that unanswered cases are omitted from its legacy mean F1. A HiveFlow comparison must retain all planned cases in the denominator, recompute official-like word F1 consistently for every arm, and report **total** model tokens/calls separately from transmitted text. No published MASBench score should be directly compared with our MuSiQue support-coverage numbers.
+
+**Colab plan if a method survives novelty review:** pin the upstream commit and dataset checksums; inspect parsing/scoring on a few development items without opening confirmation labels to the policy; connect a local open-weight model through a Colab-hosted endpoint or direct adapter; test a single bounded episode and archive raw prompts, responses, failures, tool/action records and complete cost accounting on the authorized Drive. Implement exact central emulation, a strong single agent with the same permitted observations and all published protocol/memory/routing controls relevant to the selected task. Freeze IDs, seeds and source/model hashes before any held-out use. Do not use local model inference.
+
+**Current evidence:** zero MASBench runs. The existing [MuSiQue development result](MUSIQUE_BRIDGE_SCREEN_DEV_REPORT.md) remains 96/360 complete supports for peer β=1 versus 108/360 for matched central adaptive β=1 on answerable cases at six surfaced paragraphs; these are retrieval counts. **Strength:** deterministic task scoring and realistic partial observation across distinct tasks. **Weakness:** benchmark protocols already cover broad HiveFlow ideas, and the release's cost/denominator conventions need correction for fair comparison. **Paper readiness:** no positive method; this is a benchmark option only. Next release must select a distinct, falsifiable intervention, then execute the Colab preflight and matched pilot.
