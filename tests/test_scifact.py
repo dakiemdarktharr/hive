@@ -145,3 +145,49 @@ def test_dataset_prepare_checks_archive_and_strips_labels(tmp_path,monkeypatch):
     assert public=={'id':9,'claim':'A'} and manifest['counts']['corpus.jsonl']==1
     with pytest.raises(RuntimeError,match='mismatch'):
         prepare_scifact(tmp_path/'data','https://fixture.invalid','0'*64,len(raw))
+
+
+def test_full_context_vote_is_charged_and_does_not_salvage_a_budget_cutoff(view):
+    support={'doc_id':'11','label':'SUPPORT','sentences':[0]}
+    irrelevant={'doc_id':'15','label':'NOT_ENOUGH_INFO','sentences':[]}
+    samples=[{'predictions':[{**support,'label':'CONTRADICT'},irrelevant]},
+             {'predictions':[support,irrelevant]},{'predictions':[support,irrelevant]}]
+    result=run_case(ScriptedModel(samples),view,9,'direct_vote',197,
+                    {'max_calls':4,'max_tokens':24000,'max_tool_calls':8},2)
+    assert result['error'] is None and result['prediction']=={'11':{'label':'SUPPORT','sentences':[0]}}
+    assert result['ledger']['calls']==3 and len(result['voter_predictions'])==3
+    assert len({c['prompt'] for c in result['calls']})==1
+    cutoff=run_case(ScriptedModel(samples),view,9,'direct_vote',197,
+                    {'max_calls':2,'max_tokens':24000,'max_tool_calls':8},2)
+    assert cutoff['error'] and cutoff['prediction']=={} and len(cutoff['voter_predictions'])==2
+    assert cutoff['ledger']['calls']==2
+
+
+def test_response_panel_freezes_training_ids_and_rejects_confirmation_or_excess(tmp_path,monkeypatch):
+    import hiveflow.scifact_preflight as module
+    config={'stage':'development_response_panel','split':'train','confirmation_eligible':False,
+            'methods':['direct','direct_refine','direct_vote','peer_union'],'case_count':32,
+            'output_contract':'per_document_predictions_v2','schema_repair_attempts':1,
+            'seeds':[197],'exclude_public_example_ids':[3,52,84,123,263],
+            'exclude_prior_development_ids':[41,199,244,562,927,1386],
+            'selection_seed':20261129,'schedule_seed':20261130,
+            'data_url':'https://fixture.invalid','data_sha256':'0'*64,'data_bytes':1}
+    path=tmp_path/'config.json'
+    monkeypatch.setattr(module,'require_colab',lambda:None)
+    monkeypatch.setattr(module,'prepare_scifact',lambda *a:{'hashes':{},'counts':{'claims_train.jsonl':100}})
+    class PublicView:
+        def __init__(self,*a):
+            self.claims={str(i):{'id':i,'claim':'Public fixture'} for i in range(1,101)}
+    monkeypatch.setattr(module,'SciFactView',PublicView)
+    monkeypatch.setattr(module,'source_manifest',lambda *a:{'config.json':'fixture'})
+    monkeypatch.setattr(module.subprocess,'check_output',lambda *a,**k:'b'*40)
+    path.write_text(json.dumps(config))
+    plan=module.prepare_plan(tmp_path,'config.json',tmp_path/'data',tmp_path/'plan',panel=True)
+    assert len(plan['schedule'])==128
+    ids={r['claim_id'] for r in plan['schedule']}
+    assert len(ids)==32 and not ids&set(config['exclude_public_example_ids']+config['exclude_prior_development_ids'])
+    assert plan['source']=='b'*40 and plan['hash']
+    for mutation in ({'confirmation_eligible':True},{'case_count':33},{'split':'dev'},{'seeds':[197,198]}):
+        path.write_text(json.dumps({**config,**mutation}))
+        with pytest.raises(ValueError):
+            module.prepare_plan(tmp_path,'config.json',tmp_path/'data',tmp_path/'unused',panel=True)

@@ -1,5 +1,5 @@
 """Small external solver preflight. Not the proposed ambiguity policy study."""
-from collections import defaultdict
+from collections import Counter, defaultdict
 import json
 from pathlib import Path
 import random
@@ -62,8 +62,27 @@ class DocumentPeer:
         return evidence.get(document['doc_id']),raw
 
 
+def vote_predictions(samples,documents):
+    """Three validated full-context candidates; no hidden judge or gold."""
+    if len(samples)!=3:
+        raise ValueError('three complete vote samples required')
+    combined={}
+    for document in documents:
+        doc_id=document['doc_id']
+        packets=[s.get(doc_id,{'label':'NOT_ENOUGH_INFO','sentences':[]}) for s in samples]
+        counts=Counter(p['label'] for p in packets)
+        label=max(counts,key=lambda name:(counts[name],name=='NOT_ENOUGH_INFO'))
+        if label=='NOT_ENOUGH_INFO':
+            continue
+        rationales=[tuple(sorted(p['sentences'])) for p in packets if p['label']==label]
+        frequencies=Counter(rationales)
+        rationale=max(rationales,key=frequencies.get)  # First sample breaks equal-count ties.
+        combined[doc_id]={'label':label,'sentences':list(rationale)}
+    return combined
+
+
 def run_case(model,view,claim_id,method,seed,budget,top_k,progress=None):
-    if method not in {'direct','direct_refine','peer_union'}:
+    if method not in {'direct','direct_refine','direct_vote','peer_union'}:
         raise ValueError(method)
     ledger=Ledger(budget['max_calls'],budget['max_tokens'])
     tools=ToolLedger(max_online_calls=budget['max_tool_calls'])
@@ -76,6 +95,7 @@ def run_case(model,view,claim_id,method,seed,budget,top_k,progress=None):
     started=time.perf_counter()
     prediction={}
     reports=[]
+    voters=[]
     documents=[]
     ranked=[]
     error=None
@@ -95,6 +115,12 @@ def run_case(model,view,claim_id,method,seed,budget,top_k,progress=None):
                         'and whether each rationale is complete. Keep correct choices. Use only the supplied '
                         'abstracts and return the same JSON schema.\nPREVIOUS PREDICTIONS: '+canonical(previous)+'\nJSON:\n')
                 prediction,raw=predict_with_repair(model,review,documents,seed+200000,'direct:self_refine',ledger)
+        elif method=='direct_vote':
+            prompt=prediction_prompt(claim,documents)
+            for i in range(3):
+                evidence,raw=predict_with_repair(model,prompt,documents,seed+i,'direct:vote-'+str(i),ledger)
+                voters.append({'voter':'peer-'+str(i),'evidence':evidence,'raw_output_hash':digest(raw)})
+            prediction=vote_predictions([p['evidence'] for p in voters],documents)
         else:
             for i,document in enumerate(documents):
                 peer=DocumentPeer('peer-'+str(i))
@@ -107,7 +133,7 @@ def run_case(model,view,claim_id,method,seed,budget,top_k,progress=None):
         error={'type':type(exc).__name__,'message':str(exc)}
         prediction={}
     return {'claim_id':claim_id,'method':method,'seed':seed,'error':error,
-            'prediction':prediction,'retrieved':ranked,'reports':reports,
+            'prediction':prediction,'retrieved':ranked,'reports':reports,'voter_predictions':voters,
             'ledger':ledger.summary(),'calls':ledger.calls,'attempts':ledger.attempts,
             'protocol_events':ledger.protocol_events,
             'tool_ledger':tools.summary(),'tool_calls':tools.attempts,
@@ -115,24 +141,29 @@ def run_case(model,view,claim_id,method,seed,budget,top_k,progress=None):
             'scope':'independent-worker/direct preflight; no proposed-policy effectiveness inference'}
 
 
-def prepare_plan(root,config_path,data_path,out):
+def prepare_plan(root,config_path,data_path,out,*,panel=False):
     require_colab()
     root,out=Path(root),Path(out)
     config=json.loads((root/config_path).read_text())
-    if config['stage']!='development_preflight' or config['split']!='train' or config['confirmation_eligible']:
+    stage='development_response_panel' if panel else 'development_preflight'
+    if config['stage']!=stage or config['split']!='train' or config['confirmation_eligible']:
         raise ValueError('this entry point permits training-split development preflight only')
-    if set(config['methods'])!={'direct','direct_refine','peer_union'} or len(config['methods'])!=3:
+    methods={'direct','direct_refine','peer_union'}|({'direct_vote'} if panel else set())
+    if set(config['methods'])!=methods or len(config['methods'])!=len(methods):
         raise ValueError('unexpected preflight methods')
     if config.get('output_contract')!='per_document_predictions_v2' or config.get('schema_repair_attempts')!=1:
         raise ValueError('expected shared v2 output contract and one bounded structural repair')
-    if type(config['case_count']) is not int or not 1<=config['case_count']<=12:
-        raise ValueError('preflight permits at most twelve training claims')
+    limit=32 if panel else 12
+    if type(config['case_count']) is not int or not 1<=config['case_count']<=limit:
+        raise ValueError('training claim count exceeds the declared development limit')
     if not 1<=len(config['seeds'])<=3 or len(set(config['seeds']))!=len(config['seeds']):
         raise ValueError('preflight requires one to three unique seeds')
+    if panel and (len(config['seeds'])!=1 or not config.get('exclude_prior_development_ids')):
+        raise ValueError('response panel requires one seed and explicit prior-development exclusions')
     out.mkdir(parents=True,exist_ok=False)
     source=prepare_scifact(data_path,config['data_url'],config['data_sha256'],config['data_bytes'])
     view=SciFactView(Path(data_path)/'corpus.jsonl',Path(data_path)/'public_claims_train.jsonl')
-    excluded={str(x) for x in config['exclude_public_example_ids']}
+    excluded={str(x) for x in config['exclude_public_example_ids']+config.get('exclude_prior_development_ids',[])}
     ids=sorted((k for k in view.claims if k not in excluded),
                key=lambda k:digest(str(config['selection_seed'])+':'+k))[:config['case_count']]
     if len(ids)!=config['case_count']:
@@ -147,7 +178,8 @@ def prepare_plan(root,config_path,data_path,out):
               'created_utc':datetime.now(timezone.utc).isoformat(),
               'policy_input_contract':'id and claim only; no cited_doc_ids, evidence or labels',
               'evaluation_contract':'labels loaded only after all scheduled predictions are saved',
-              'scope':'development solver preflight; not confirmation or the proposed-policy comparison'}
+              'scope':('development response panel for observation-model feasibility; not a proposed-policy comparison or confirmation'
+                       if panel else 'development solver preflight; not confirmation or the proposed-policy comparison')}
     manifest['hash']=digest(manifest)
     atomic_json(out/'manifest.json',manifest)
     return manifest
@@ -200,7 +232,7 @@ def run_preflight(root,output,data_path,readiness_path):
             row['score']=score_evidence(gold[str(row['claim_id'])],row['prediction'],[r['doc_id'] for r in row['retrieved']])
             atomic_json(out/'scored'/(row['run_id']+'.json'),row)
             groups[row['method']].append(row)
-        summary={'freeze_hash':manifest['hash'],'scheduled':len(manifest['schedule']),'completed':len(rows),
+        summary={'freeze_hash':manifest['hash'],'stage':manifest['config']['stage'],'scheduled':len(manifest['schedule']),'completed':len(rows),
                  'methods':{m:{**summarize_scores(values),
                      'input_tokens':sum(r['ledger']['input_tokens'] for r in values),
                      'output_tokens':sum(r['ledger']['output_tokens'] for r in values),
@@ -211,7 +243,7 @@ def run_preflight(root,output,data_path,readiness_path):
                      'schema_repair_calls':sum(c['label'].endswith(':schema_repair') for r in values for c in r['calls']),
                      'tool_attempts':sum(r['tool_ledger']['online_calls'] for r in values),
                      'wall_seconds':sum(r['wall_seconds'] for r in values)} for m,values in groups.items()},
-                 'inference_status':'descriptive preflight, no confidence interval or effectiveness claim'}
+                 'inference_status':'descriptive development capture, no confidence interval or proposed-policy effectiveness claim'}
         atomic_json(out/'summary.json',summary)
         return summary
     finally:

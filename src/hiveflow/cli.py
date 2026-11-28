@@ -45,6 +45,11 @@ def main():
     scifact_prepare.add_argument('--data',required=True)
     scifact_prepare.add_argument('--out',required=True)
     scifact_prepare.add_argument('--root',default='.')
+    scifact_panel=sub.add_parser('scifact-panel-prepare')
+    scifact_panel.add_argument('--config',default='configs/scifact-response-panel.json')
+    scifact_panel.add_argument('--data',required=True)
+    scifact_panel.add_argument('--out',required=True)
+    scifact_panel.add_argument('--root',default='.')
     scifact_run=sub.add_parser('scifact-preflight')
     scifact_run.add_argument('--data',required=True)
     scifact_run.add_argument('--out',required=True)
@@ -80,9 +85,9 @@ def main():
     elif args.command == 'contrast-sanity':
         from .sanity import contrast_sanity
         result = contrast_sanity(args.root,args.config,args.out)
-    elif args.command == 'scifact-prepare':
+    elif args.command in {'scifact-prepare','scifact-panel-prepare'}:
         from .scifact_preflight import prepare_plan
-        manifest=prepare_plan(args.root,args.config,args.data,args.out)
+        manifest=prepare_plan(args.root,args.config,args.data,args.out,panel=args.command=='scifact-panel-prepare')
         result={'hash':manifest['hash'],'source':manifest['source'],
                 'scheduled':len(manifest['schedule']),'data_counts':manifest['data']['counts'],
                 'scope':manifest['scope']}

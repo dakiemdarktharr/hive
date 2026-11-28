@@ -6,7 +6,7 @@
       "id": "E00",
       "name": "runtime_contracts",
       "implemented": true,
-      "validation": "colab_84_pass_2.344_seconds_d1fcc1a",
+      "validation": "colab_88_pass_2.188_seconds_9cca9bf",
       "eligible_for_confirmation": false
     },
     {
@@ -90,7 +90,14 @@
       "id": "E12",
       "name": "evidence_allocation_exact_diagnostics",
       "implemented": true,
-      "validation": "d1fcc1a_colab_2376_of_2376_exact_weighted_cases_248_emulator_matches_tradeoffs_only",
+      "validation": "9cca9bf_colab_2872_of_2872_exact_weighted_cases_496_emulator_matches_classical_control_no_LLM_gain",
+      "eligible_for_confirmation": false
+    },
+    {
+      "id": "E13",
+      "name": "prospective_scifact_response_panel",
+      "implemented": true,
+      "validation": "new_code_static_parse_only_32_training_blocks_128_scheduled_episodes_pending_hosted_run",
       "eligible_for_confirmation": false
     }
   ],
