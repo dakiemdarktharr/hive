@@ -56,7 +56,8 @@ def test_schema_binding_copies_request_and_preserves_budget_reservation():
     assert bound.generate('x', 1) == bound.generate('x', 1) == 'recorded'
 
 
-@pytest.mark.parametrize('method,calls', [('direct', 1), ('direct_refine', 2), ('direct_vote', 3), ('peer_union', 2)])
+@pytest.mark.parametrize('method,calls', [('direct', 1), ('direct_refine', 2), ('direct_vote', 3), ('peer_union', 2),
+                                         ('direct_prune', 2), ('peer_prune', 3)])
 def test_all_arms_receive_same_decoder_contract_and_charge_calls(tmp_path, method, calls):
     docs = [{'doc_id': 11, 'title': 'Alpha', 'abstract': ['Alpha increases.']},
             {'doc_id': 15, 'title': 'Other', 'abstract': ['Other fact.']}]
@@ -65,6 +66,10 @@ def test_all_arms_receive_same_decoder_contract_and_charge_calls(tmp_path, metho
     view = SciFactView(tmp_path/'corpus', tmp_path/'claims')
     packets = ([{'11': 'S:0'}, {'15': 'N'}] if method == 'peer_union' else
                [{'11': 'S:0', '15': 'N'}]*calls)
+    if method=='direct_prune':
+        packets=[{'11':'S:0','15':'N'},{'11':'K'}]
+    if method=='peer_prune':
+        packets=[{'11':'S:0'},{'15':'N'},{'11':'K'}]
     class Recording(ScriptedModel):
         def generate(self, prompt, seed, *, json_schema=None):
             assert json_schema and 'enum' in next(iter(json_schema['properties'].values()))

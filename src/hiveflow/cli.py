@@ -50,6 +50,11 @@ def main():
     scifact_panel.add_argument('--data',required=True)
     scifact_panel.add_argument('--out',required=True)
     scifact_panel.add_argument('--root',default='.')
+    scifact_pruning=sub.add_parser('scifact-pruning-prepare')
+    scifact_pruning.add_argument('--config',default='configs/scifact-pruning-pilot.json')
+    scifact_pruning.add_argument('--data',required=True)
+    scifact_pruning.add_argument('--out',required=True)
+    scifact_pruning.add_argument('--root',default='.')
     scifact_run=sub.add_parser('scifact-preflight')
     scifact_run.add_argument('--data',required=True)
     scifact_run.add_argument('--out',required=True)
@@ -85,9 +90,10 @@ def main():
     elif args.command == 'contrast-sanity':
         from .sanity import contrast_sanity
         result = contrast_sanity(args.root,args.config,args.out)
-    elif args.command in {'scifact-prepare','scifact-panel-prepare'}:
+    elif args.command in {'scifact-prepare','scifact-panel-prepare','scifact-pruning-prepare'}:
         from .scifact_preflight import prepare_plan
-        manifest=prepare_plan(args.root,args.config,args.data,args.out,panel=args.command=='scifact-panel-prepare')
+        manifest=prepare_plan(args.root,args.config,args.data,args.out,panel=args.command=='scifact-panel-prepare',
+                              pruning=args.command=='scifact-pruning-prepare')
         result={'hash':manifest['hash'],'source':manifest['source'],
                 'scheduled':len(manifest['schedule']),'data_counts':manifest['data']['counts'],
                 'scope':manifest['scope']}

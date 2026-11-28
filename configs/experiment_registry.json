@@ -120,6 +120,13 @@
       "implemented": true,
       "validation": "e5a8f6e_103_contracts_3_real_tokenizer_prefix_EOS_fixtures_pass_128episode_T4_capture_running",
       "eligible_for_confirmation": false
+    },
+    {
+      "id": "E17",
+      "name": "fixed_source_scoped_pruning_controls",
+      "implemented": true,
+      "validation": "prepared_hosted_contracts_and_192_episode_pilot_pending",
+      "eligible_for_confirmation": false
     }
   ],
   "research_candidate": {

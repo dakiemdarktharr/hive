@@ -46,6 +46,8 @@ def package(raw_dir,raw_archive,destination,stem):
         keep['worker_reports']=[{k:c[k] for k in ('peer','doc_id','document_hash','evidence')}
                                 for c in row['reports']]
         keep['voter_predictions']=row.get('voter_predictions',[])
+        keep['before_pruning']=row.get('before_pruning')
+        keep['pruning_review']=row.get('pruning_review')
         entries['numerical/'+p.name]=json_bytes(keep)
     entries['README.txt']=(
         'Numerical subset of a private Colab experiment archive. Full task text, abstracts, '

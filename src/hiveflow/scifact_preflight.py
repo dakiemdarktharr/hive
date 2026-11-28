@@ -13,6 +13,7 @@ from .protocol import Ledger
 from .scifact import SciFactView, prepare_scifact, read_jsonl, score_evidence, summarize_scores, validate_predictions
 from .tools import ToolLedger
 from .scifact_format import CONTRACT, DECODER, SchemaModel, compact_schema, decode_compact_text, encode_compact
+from .scifact_pruning import prune_evidence
 
 
 INSTRUCTIONS=(
@@ -100,8 +101,10 @@ def vote_predictions(samples,documents):
 
 
 def run_case(model,view,claim_id,method,seed,budget,top_k,progress=None,output_contract='per_document_predictions_v2'):
-    if method not in {'direct','direct_refine','direct_vote','peer_union'}:
+    if method not in {'direct','direct_refine','direct_vote','peer_union','direct_prune','peer_prune'}:
         raise ValueError(method)
+    if method in {'direct_prune','peer_prune'} and output_contract!=CONTRACT:
+        raise ValueError('fixed pruning pilot requires the shared compact decoder')
     ledger=Ledger(budget['max_calls'],budget['max_tokens'])
     tools=ToolLedger(max_online_calls=budget['max_tool_calls'])
     def report(event):
@@ -117,13 +120,15 @@ def run_case(model,view,claim_id,method,seed,budget,top_k,progress=None,output_c
     documents=[]
     ranked=[]
     error=None
+    before_pruning=None
+    pruning_review=None
     try:
         ranked=tools.call({'op':'retrieve','claim_id':claim_id,'top_k':top_k},
                           lambda:view.retrieve(claim_id,top_k),label='BM25 retrieval')
         documents=[tools.call({'op':'read','doc_id':r['doc_id']},lambda r=r:view.document(r['doc_id']),
                               label='read public abstract') for r in ranked]
         claim=view.claims[str(claim_id)]['claim']
-        if method in {'direct','direct_refine'}:
+        if method in {'direct','direct_refine','direct_prune'}:
             prompt=prediction_prompt(claim,documents,output_contract)
             prediction,raw=predict_with_repair(model,prompt,documents,seed,'direct',ledger,output_contract)
             if method=='direct_refine':
@@ -149,38 +154,52 @@ def run_case(model,view,claim_id,method,seed,budget,top_k,progress=None,output_c
                                 'document_hash':digest(document),'evidence':evidence,'raw':raw})
                 if evidence is not None:
                     prediction[document['doc_id']]=evidence
+        if method in {'direct_prune','peer_prune'}:
+            before_pruning=prediction
+            # Rotating transient duty, not a privileged/fixed judge agent.
+            reviewer='peer-'+str(int(digest({'claim':claim_id,'seed':seed})[:8],16)%max(1,len(documents)))
+            prediction,pruning_review=prune_evidence(model,claim,documents,prediction,seed+300000,ledger,reviewer)
     except Exception as exc:
         error={'type':type(exc).__name__,'message':str(exc)}
         prediction={}
     return {'claim_id':claim_id,'method':method,'seed':seed,'error':error,
             'prediction':prediction,'retrieved':ranked,'reports':reports,'voter_predictions':voters,
+            'before_pruning':before_pruning,'pruning_review':pruning_review,
             'ledger':ledger.summary(),'calls':ledger.calls,'attempts':ledger.attempts,
             'protocol_events':ledger.protocol_events,
             'tool_ledger':tools.summary(),'tool_calls':tools.attempts,
             'wall_seconds':time.perf_counter()-started,
-            'scope':'independent-worker/direct preflight; no proposed-policy effectiveness inference'}
+            'scope':('fixed gold-free evidence-pruning control; no proposed-policy effectiveness inference'
+                     if method in {'direct_prune','peer_prune'} else
+                     'independent-worker/direct preflight; no proposed-policy effectiveness inference')}
 
 
-def prepare_plan(root,config_path,data_path,out,*,panel=False):
+def prepare_plan(root,config_path,data_path,out,*,panel=False,pruning=False):
     require_colab()
     root,out=Path(root),Path(out)
     config=json.loads((root/config_path).read_text())
-    stage='development_response_panel' if panel else 'development_preflight'
+    if panel and pruning:
+        raise ValueError('choose one development schedule type')
+    stage='development_pruning_pilot' if pruning else ('development_response_panel' if panel else 'development_preflight')
     if config['stage']!=stage or config['split']!='train' or config['confirmation_eligible']:
         raise ValueError('this entry point permits training-split development preflight only')
-    methods={'direct','direct_refine','peer_union'}|({'direct_vote'} if panel else set())
+    methods={'direct','direct_refine','peer_union'}|({'direct_vote'} if panel or pruning else set())
+    if pruning:
+        methods|={'direct_prune','peer_prune'}
     if set(config['methods'])!=methods or len(config['methods'])!=len(methods):
         raise ValueError('unexpected preflight methods')
     if config.get('output_contract') not in {'per_document_predictions_v2',CONTRACT} or config.get('schema_repair_attempts')!=1:
         raise ValueError('expected shared output contract and one bounded structural repair')
     if config['output_contract']==CONTRACT and config['model'].get('json_decoder')!=DECODER:
         raise ValueError('compact v3 requires pinned shared constrained decoder')
-    limit=32 if panel else 12
+    if pruning and config['output_contract']!=CONTRACT:
+        raise ValueError('pruning pilot requires shared compact contract')
+    limit=32 if panel or pruning else 12
     if type(config['case_count']) is not int or not 1<=config['case_count']<=limit:
         raise ValueError('training claim count exceeds the declared development limit')
     if not 1<=len(config['seeds'])<=3 or len(set(config['seeds']))!=len(config['seeds']):
         raise ValueError('preflight requires one to three unique seeds')
-    if panel and (len(config['seeds'])!=1 or not config.get('exclude_prior_development_ids')):
+    if (panel or pruning) and (len(config['seeds'])!=1 or not config.get('exclude_prior_development_ids')):
         raise ValueError('response panel requires one seed and explicit prior-development exclusions')
     out.mkdir(parents=True,exist_ok=False)
     source=prepare_scifact(data_path,config['data_url'],config['data_sha256'],config['data_bytes'])
@@ -200,7 +219,8 @@ def prepare_plan(root,config_path,data_path,out,*,panel=False):
               'created_utc':datetime.now(timezone.utc).isoformat(),
               'policy_input_contract':'id and claim only; no cited_doc_ids, evidence or labels',
               'evaluation_contract':'labels loaded only after all scheduled predictions are saved',
-              'scope':('development response panel for observation-model feasibility; not a proposed-policy comparison or confirmation'
+              'scope':('development fixed-pruning controls; not confirmation or a novel-policy comparison' if pruning else
+                       'development response panel for observation-model feasibility; not a proposed-policy comparison or confirmation'
                        if panel else 'development solver preflight; not confirmation or the proposed-policy comparison')}
     manifest['hash']=digest(manifest)
     atomic_json(out/'manifest.json',manifest)
