@@ -126,3 +126,11 @@ def test_inactive_record_keeps_zero_extra_cost():
     assert row['target_doc_id'] is None
     assert row['extra_ledger']['calls'] == 0
     assert row['prediction'] == row['initial_prediction']
+
+
+def test_inactive_repeat_has_a_scoreable_secondary_prediction():
+    row = run_replay_case(FakeModel([]), View(), base('K'), 'repeat_review', 197,
+                          {'max_calls': 2, 'max_tokens': 12000})
+    assert row['target_doc_id'] is None
+    assert row['prediction_any'] == row['prediction'] == row['initial_prediction']
+    assert row['extra_ledger']['calls'] == 0

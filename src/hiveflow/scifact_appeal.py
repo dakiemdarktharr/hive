@@ -126,7 +126,7 @@ def run_replay_case(model, view, base, arm, seed, extra_budget, progress=None):
     ledger.progress = report
     started = time.perf_counter()
     prediction = dict(base['prediction'])
-    prediction_any = None
+    prediction_any = dict(prediction) if arm == 'repeat_review' else None
     appeal = response = None
     repeat_votes = []
     error = base['error']
