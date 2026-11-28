@@ -19,3 +19,11 @@ The Qwen2.5-Coder-0.5B-Instruct campaign completed **8/8 scheduled episodes, 0 p
 Raw evidence ZIP: 257,326 bytes, SHA256 `74e3135367a904f5bfd91111634853a2b0ca1f582fc39cf1fd4495919f4ab6cc`. It contains 118 entries, including both process attempts, model prompts/outputs, manifests, tests and SQLite records. A lossless copy was embedded in the execution notebook, fetched through Drive, checksum-verified and extracted to the parent workspace's `results/hiveflow/` directory.
 
 Diagnosis: recipient output often echoed the input packet, with truncated code-fenced JSON. A separate contract bug allowed a commit before inspection. The next smoke uses clearer action-only prompts, accepts only a single complete JSON object (optionally fenced), and enforces inspection in both public and final checks. All arms receive those changes. The original eight outcomes remain in the record; a new campaign directory and source freeze are required.
+
+## Attempt 3 — source 40faf4148c66cfb091da4995c34a52ba0b8df9fd
+
+**27/27 Colab tests pass in 0.54 s**. Process evidence was reused only after its runtime and common-source hashes matched the previously tested files. The model campaign completed 8/8 episodes with zero pipeline errors and **0/8 task success** again. RICE used 2,944 tokens/episode and no-message 1,900 on this task/seed. These are descriptive development cells, not independent repetitions or evidence for an improvement.
+
+Raw archive: 349,627 bytes, SHA256 `b8050f0272dd014b8a2595f8eea7ad9f9e27056a000d34a44d1a6ab8e625bcae`. Freeze: `3c0fb3e5c9d190c4d2d671c53440f8ca53e5302b656395d799f2dc2e2f479abe`.
+
+The 0.5B model still emits unsupported actions or duplicate JSON keys and never completes inspection. Reject duplicate keys explicitly. Next, use six bounded episodes with the roadmap's intended 7B NF4 model to check solver/API compatibility. This changes model capacity, so it cannot isolate the prompt's effect or establish architectural superiority. No large external campaign has started.

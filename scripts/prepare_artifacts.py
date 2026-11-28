@@ -88,6 +88,58 @@ def build():
     study["cells"][0] = {**markdown("# HiveFlow — development campaign\nRun the smoke notebook first. This diagnostic campaign is NOT external validation.\nPersist /content/hiveflow-evidence to your own mounted Drive for long runs. Never share OAuth tokens in notebooks.\nAppWorld preflight and frozen official task IDs are required before an AppWorld campaign.\n"), "id": "hiveflow-0"}
     study["cells"][3]["source"] = SMOKE.replace("smoke", "development").splitlines(True)
     (directory / "Colab_Study.ipynb").write_text(json.dumps(study, indent=2), encoding="utf-8")
+    appworld_source = '''from google.colab import files
+import os, sys, pathlib, subprocess, json, time, traceback, shutil
+assert pathlib.Path('/content').exists()
+workspace=pathlib.Path('/content/HiveFlowAppWorld')
+evidence=pathlib.Path('/content/hiveflow-appworld-evidence')
+evidence.mkdir(exist_ok=True)
+if not (workspace/'.git').exists():
+    subprocess.run(['git','clone','https://github.com/dakiemdarktharr/hive.git',str(workspace)],check=True)
+os.chdir(workspace)
+SOURCE_REF='40faf4148c66cfb091da4995c34a52ba0b8df9fd'
+subprocess.run(['git','checkout','--detach',SOURCE_REF],check=True)
+sys.path.insert(0,str(workspace/'src'))
+venv=pathlib.Path('/content/hiveflow-appworld-venv')
+env={**os.environ,'APPWORLD_ROOT':'/content/hiveflow-appworld-data'}
+pathlib.Path(env['APPWORLD_ROOT']).mkdir(exist_ok=True)
+records=[]
+def command(args,label,timeout=900):
+    started=time.monotonic()
+    try:
+        result=subprocess.run(args,cwd=workspace,env=env,capture_output=True,text=True,timeout=timeout)
+    except subprocess.TimeoutExpired as exc:
+        out=exc.stdout.decode(errors='replace') if isinstance(exc.stdout,bytes) else (exc.stdout or '')
+        err=exc.stderr.decode(errors='replace') if isinstance(exc.stderr,bytes) else (exc.stderr or '')
+        (evidence/(label+'.txt')).write_text(out+err)
+        records.append({'command':args,'label':label,'returncode':None,'seconds':time.monotonic()-started,'status':'timeout'})
+        raise
+    (evidence/(label+'.txt')).write_text(result.stdout+result.stderr)
+    records.append({'command':args,'label':label,'returncode':result.returncode,'seconds':time.monotonic()-started})
+    print(label,result.returncode,result.stdout[-1200:],result.stderr[-1200:])
+    if result.returncode: raise RuntimeError(label+' failed; see retained console')
+try:
+    command([sys.executable,'-m','venv','--system-site-packages',str(venv)],'venv')
+    py=str(venv/'bin/python')
+    command([py,'-m','pip','install','-e',str(workspace)],'hiveflow-install')
+    command([py,'scripts/colab_appworld_setup.py'],'appworld-setup')
+    command([py,'-m','pip','freeze'],'packages')
+except Exception as exc:
+    (evidence/'failure.json').write_text(json.dumps({'type':type(exc).__name__,'message':str(exc),'traceback':traceback.format_exc()},indent=2))
+    print('Preflight failed; no LLM campaign started:',str(exc))
+finally:
+    for name in ('appworld-preflight-manifest.json','appworld-compatibility.json'):
+        if (pathlib.Path('/content')/name).exists(): shutil.copy2(pathlib.Path('/content')/name,evidence/name)
+    (evidence/'commands.json').write_text(json.dumps(records,indent=2))
+    (evidence/'source.json').write_text(json.dumps({'hiveflow_source':SOURCE_REF,'appworld_source':'42b5bcf3cd334fee33f0c37c02070a9f5807add5','runtime':'Colab hosted CPU','scope':'compatibility preflight only'},indent=2))
+    from hiveflow.colab_artifacts import embed_evidence
+    embed_evidence(evidence)
+'''
+    appworld = {"nbformat": 4, "nbformat_minor": 5,
+        "metadata": {"colab": {"provenance": []}, "kernelspec": {"name": "python3", "display_name": "Python 3"}},
+        "cells": [{**markdown('# HiveFlow — AppWorld CPU compatibility\nSelect a hosted CPU runtime. This notebook installs the pinned official SDK in a separate venv and tests one dev task. No model inference or paid API. Failure logs and a lossless evidence ZIP are saved in notebook outputs.\n'), 'id': 'appworld-0'},
+                  {**code(appworld_source), 'id': 'appworld-1'}]}
+    (directory / 'Colab_AppWorld_Preflight.ipynb').write_text(json.dumps(appworld,indent=2),encoding='utf-8')
     output = ROOT / "dist"
     output.mkdir(exist_ok=True)
     with ZipFile(output / "hiveflow-source.zip", "w", ZIP_DEFLATED) as bundle:

@@ -1,6 +1,15 @@
 import json
 
 
+def _unique_keys(pairs):
+    result = {}
+    for key, value in pairs:
+        if key in result:
+            raise ValueError('Duplicate action key: ' + key)
+        result[key] = value
+    return result
+
+
 def action_object(text):
     """Accept one object, optionally enclosed in one complete JSON code fence.
 
@@ -13,7 +22,7 @@ def action_object(text):
     elif source.startswith('```\n') and source.endswith('\n```'):
         source = source[4:-4].strip()
     try:
-        obj = json.loads(source)
+        obj = json.loads(source, object_pairs_hook=_unique_keys)
         if not isinstance(obj, dict):
             raise ValueError()
         return obj

@@ -149,6 +149,7 @@ def test_parser_accepts_only_one_complete_object():
     assert action_object('```json\n{"op":"inspect"}\n```') == {"op": "inspect"}
     assert action_object('Prefix {"op":"inspect"}')["op"] == "invalid"
     assert action_object('```json\n{"op":"inspect"}')["op"] == "invalid"
+    assert action_object('{"op":"inspect","op":"commit"}')["op"] == "invalid"
 
 
 def test_bad_schedule_is_rejected_before_model_download():
