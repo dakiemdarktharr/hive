@@ -1,0 +1,9 @@
+{
+  "stage": "authored_mechanism_diagnostic",
+  "confirmation_eligible": false,
+  "budgets": [1, 3],
+  "query_loss_per_unit": [0.01, 0.1],
+  "abstain_loss": 0.25,
+  "order_seed": 20261128,
+  "schedule_seed": 20261130
+}

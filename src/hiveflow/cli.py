@@ -50,6 +50,11 @@ def main():
     scifact_run.add_argument('--out',required=True)
     scifact_run.add_argument('--readiness',required=True)
     scifact_run.add_argument('--root',default='.')
+    diagnostics_run=sub.add_parser('evidence-diagnose')
+    diagnostics_run.add_argument('--config',default='configs/evidence-diagnostics.json')
+    diagnostics_run.add_argument('--out',required=True)
+    diagnostics_run.add_argument('--readiness',required=True)
+    diagnostics_run.add_argument('--root',default='.')
     args = parser.parse_args()
     if args.command == "freeze":
         from .study import freeze
@@ -84,6 +89,9 @@ def main():
     elif args.command == 'scifact-preflight':
         from .scifact_preflight import run_preflight
         result=run_preflight(args.root,args.out,args.data,args.readiness)
+    elif args.command == 'evidence-diagnose':
+        from .evidence_diagnostics import run_diagnostics
+        result=run_diagnostics(args.root,args.config,args.out,args.readiness)
     else:
         require_colab()
         from .appworld import AppWorldEnvironment

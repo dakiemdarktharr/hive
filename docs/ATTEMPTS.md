@@ -109,3 +109,17 @@ Tesla T4, Qwen2.5-Coder-7B-Instruct `c03e6d358207e414f1eca0bb1891e29f1db0e242`, 
 Every direct protocol error is a Markdown JSON fence containing an empty object, not the required native evidence mapping. A code-point audit confirms ordinary newline characters and correct fence handling by the existing parser; the initial diagnostic note misread the displayed string representation as literal backslashes. The actual failure is the missing `evidence` wrapper. Raw data and original scores are unchanged. The apparent worker advantage cannot establish novelty or peer synergy against this weak direct protocol. Next: use one per-document output contract and shared structural repair for both arms, and add a direct self-refinement control before a policy study. Do not reclassify the original failures or regenerate them silently.
 
 Raw archive: 183,860 bytes, SHA256 `389a56d63410b2c1bbed8f1a9da7e3729aaeac943f9f1d692065387148046881`, retained privately because prompts include SciFact source text. [Public numerical receipt](../evidence/scifact-2026-11-28/gpu-attempt1-receipt.json) and sanitized numerical archive preserve the full schedule, counts, failures, costs and source/model/data pins without republishing the corpus. No new result-bearing LaTeX was compiled.
+
+## SciFact attempt 2 — shared schema and stronger direct control
+
+Source `ce6ec8e37d3f3c9ce11b82a9ca980bb8724bbdc1`, freeze `aaf64f6d728d47999ea0b75a847c832a4c5c06dcae8cdca2fd8347485da693bb`. Same six development claims, model/data pins and seed as R1, now all arms use a per-document schema and one charged structural repair. A direct self-refinement control was added. Tests 81/81 in 1.458 s on hosted Colab T4. All 18 scheduled episodes were retained.
+
+| Baseline | Abstract F1 | Sentence F1 | Complete successes | Protocol errors | Calls | Total tokens | Sum episode seconds |
+|---|---:|---:|---:|---:|---:|---:|---:|
+| Direct | 0.4000 | 0.1600 | 2/6 | 1/6 | 7 | 13,058 | 61.892 |
+| Direct self-refinement | 0.4000 | 0.1600 | 2/6 | 1/6 | 12 | 22,807 | 101.194 |
+| Independent-worker union | 0.5000 | 0.2353 | 3/6 | 0/6 | 18 | 14,812 | 59.247 |
+
+All arms retrieved the four gold abstracts and used 24 retrieval/read attempts each. Both direct controls failed claim 199 with an invalid sentence reference even after repair; the error's empty fallback is not counted as a successful empty answer. Each invoked one repair request/attempt/completed call. Worker union used none. Shared infrastructure improved direct scores from R1, while worker complete successes fell from four to three; keep the regression. These six reused training cases and one seed cannot establish generalization, statistical significance, a topology advantage or novelty. Workers are independent, not the proposed ambiguity policy. The elapsed sums are serial episode times, not a multi-host latency result.
+
+Private raw archive: 291,677 bytes, SHA256 `859645800e93fe651db5c2248df6ae70cb6e8bf165fd31634384df940acad408`. [Public numerical receipt](../evidence/scifact-2026-11-28/gpu-attempt2-receipt.json), [numerical archive](../evidence/scifact-2026-11-28/gpu-attempt2-numerical.zip): 37,200 bytes, SHA256 `1693fb43b279d160df9fd15123924f5b0dc18b8e1559242554dcfb046bdd192b`. Full prompts/outputs remain private. No new LaTeX results draft was compiled.

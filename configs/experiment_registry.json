@@ -6,7 +6,7 @@
       "id": "E00",
       "name": "runtime_contracts",
       "implemented": true,
-      "validation": "colab_70_pass_1.866_seconds_6baa8a6",
+      "validation": "colab_81_pass_1.458_seconds_ce6ec8e",
       "eligible_for_confirmation": false
     },
     {
@@ -78,6 +78,20 @@
       "implemented": true,
       "validation": "bounded_diagnostic_only_not_new_algorithm",
       "eligible_for_confirmation": false
+    },
+    {
+      "id": "E11",
+      "name": "scifact_external_solver_preflight",
+      "implemented": true,
+      "validation": "ce6ec8e_18_of_18_retained_six_development_claims_baseline_only",
+      "eligible_for_confirmation": false
+    },
+    {
+      "id": "E12",
+      "name": "evidence_allocation_exact_diagnostics",
+      "implemented": true,
+      "validation": "new_code_static_parse_only_hosted_contracts_and_execution_pending",
+      "eligible_for_confirmation": false
     }
   ],
   "research_candidate": {
@@ -99,7 +113,7 @@
     "name": "evidence allocation under uncertain dependence",
     "implemented": "bounded kernel and serial peer/emulator harness only",
     "architecture": "docs/ADR-003-evidence-ambiguity.md",
-    "validation": "Colab 70/70 contracts; no external effectiveness experiment",
+    "validation": "bounded kernel contracts passed; external baseline preflight only; proposed-policy study pending",
     "novelty_status": "provisional; robust sequential planning inherited; classical overlap unresolved",
     "model_set_elicitation_implemented": false,
     "external_acquisition_adapter_implemented": false,
