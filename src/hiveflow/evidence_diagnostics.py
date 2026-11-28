@@ -15,6 +15,7 @@ import time
 
 from .common import atomic_json, digest, require_colab, source_manifest
 from .evidence import Atom, EvidenceModel, EvidencePlanner, Query
+from .evidence_commitment import FixedModelPlanner
 from .evidence_runtime import evidence_episode
 
 
@@ -79,7 +80,7 @@ def diagnostics():
 
 
 def policy_names(case):
-    return ['robust','bayesian','robust_myopic','centralized_robust',
+    return ['robust','bayesian','robust_myopic','centralized_robust','fixed_model','centralized_fixed_model',
             *['point:'+m.name for m in case.pool],
             'metadata_first','observation_first','random_scan','full_scan']
 
@@ -99,17 +100,19 @@ def simulate(case,atom,method,*,budget,cost_per_unit,abstain_loss,seed):
         pool=tuple(m for m in pool if m.name==method.split(':',1)[1])
         if not pool:
             raise ValueError('unknown point model')
-    adaptive=method in {'robust','bayesian','robust_myopic','centralized_robust'} or method.startswith('point:')
-    planner=EvidencePlanner(pool,case.queries,abstain_loss=abstain_loss,cost_per_unit=cost_per_unit,
-                            max_depth=1 if method=='robust_myopic' else 3)
+    fixed_model=method in {'fixed_model','centralized_fixed_model'}
+    adaptive=method in {'robust','bayesian','robust_myopic','centralized_robust','fixed_model','centralized_fixed_model'} or method.startswith('point:')
+    planner=(FixedModelPlanner(pool,case.queries,budget=budget,abstain_loss=abstain_loss,cost_per_unit=cost_per_unit)
+             if fixed_model else EvidencePlanner(pool,case.queries,abstain_loss=abstain_loss,cost_per_unit=cost_per_unit,
+                                                  max_depth=1 if method=='robust_myopic' else 3))
     def gateway(query):
         if query.name==case.failed_query:
             raise OSError('authored diagnostic tool failure')
         return atom.observations[query.name]
     if adaptive:
         trace=evidence_episode(planner,gateway,budget=budget,
-                              policy='bayesian' if method=='bayesian' else 'robust',
-                              topology='centralized_emulator' if method=='centralized_robust' else 'peer_pull')
+                              policy='fixed_model' if fixed_model else 'bayesian' if method=='bayesian' else 'robust',
+                              topology='centralized_emulator' if method in {'centralized_robust','centralized_fixed_model'} else 'peer_pull')
         return trace
     names=[q.name for q in case.queries]
     if method=='metadata_first':
@@ -165,6 +168,7 @@ def weighted_summary(rows,abstain_loss,cost_per_unit):
                                                   and r['terminal_loss']==1),
             'misspecification_probability':expectation(lambda r:r['trace']['final'].get('status')=='model_misspecification'),
             'tool_failure_probability':expectation(lambda r:r['trace']['error'] is not None),
+            'planning_failure_probability':expectation(lambda r:r['trace']['final'].get('status')=='planning_budget_exhausted'),
             'metadata_attempts':expectation(lambda r:sum(a['kind']=='provenance' for a in r['trace']['tool_attempts'])),
             'observation_attempts':expectation(lambda r:sum(a['kind']=='observation' for a in r['trace']['tool_attempts'])),
             'abstain_loss':abstain_loss,'query_loss_per_unit':cost_per_unit}
@@ -176,6 +180,8 @@ def run_diagnostics(root,config_path,out,readiness_path):
     config=json.loads((root/config_path).read_text())
     if config['stage']!='authored_mechanism_diagnostic' or config['confirmation_eligible']:
         raise ValueError('authored diagnostic cannot be confirmation')
+    if config.get('control_version')!='persistent_model_v2':
+        raise ValueError('expected persistent-model control version')
     if config['budgets']!=[1,3] or config['query_loss_per_unit']!=[.01,.1] or config['abstain_loss']!=.25:
         raise ValueError('unexpected diagnostic envelope; change the source contract explicitly')
     source=subprocess.check_output(['git','rev-parse','HEAD'],cwd=root,text=True).strip()
@@ -220,9 +226,10 @@ def run_diagnostics(root,config_path,out,readiness_path):
         atomic_json(out/'results'/(row['run_id']+'.json'),result)
         key=(case.name,generator.name,row['budget'],row['query_loss_per_unit'],row['method'])
         grouped.setdefault(key,[]).append(result)
-        if row['method'] in {'robust','centralized_robust'}:
+        if row['method'] in {'robust','centralized_robust','fixed_model','centralized_fixed_model'}:
             transcript={k:trace[k] for k in ('history','weighted_cost_units','tool_attempt_count','final','pool_hash')}
-            pair=(case.name,generator.name,row['atom_index'],row['budget'],row['query_loss_per_unit'])
+            family='fixed_model' if row['method'] in {'fixed_model','centralized_fixed_model'} else 'rectangular'
+            pair=(case.name,generator.name,row['atom_index'],row['budget'],row['query_loss_per_unit'],family)
             previous=observed.setdefault(pair,transcript)
             if previous!=transcript:
                 raise RuntimeError('peer/emulator policy mismatch')
