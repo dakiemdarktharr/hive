@@ -19,6 +19,11 @@ def _json(value):
     return (json.dumps(value, ensure_ascii=False, sort_keys=True, indent=2) + '\n').encode('utf-8')
 
 
+def _digest(value):
+    return hashlib.sha256(json.dumps(value, sort_keys=True, ensure_ascii=False,
+                                     separators=(',', ':')).encode()).hexdigest()
+
+
 def _error(value):
     if value is None:
         return None
@@ -29,17 +34,40 @@ def _error(value):
             'message_bytes': len(message.encode())}
 
 
+def _private_call(value):
+    if _digest(value['prompt']) != value['prompt_sha256']:
+        raise ValueError('private prompt hash mismatch')
+    keep = {key: value[key] for key in ('label', 'seed', 'input_tokens', 'output_tokens',
+            'seconds', 'cpu_seconds', 'peak_vram_bytes', 'decoding', 'started_utc',
+            'finished_utc', 'prompt_sha256')}
+    keep['prompt_bytes'] = len(value['prompt'].encode())
+    keep['text_sha256'] = hashlib.sha256(value['text'].encode()).hexdigest()
+    keep['text_bytes'] = len(value['text'].encode())
+    return keep
+
+
+def _private_attempt(value):
+    if _digest(value['prompt']) != value['prompt_sha256']:
+        raise ValueError('private attempt prompt hash mismatch')
+    keep = {key: value[key] for key in ('label', 'seed', 'input_tokens', 'output_tokens',
+            'status', 'started_utc', 'finished_utc', 'prompt_sha256')}
+    keep['prompt_bytes'] = len(value['prompt'].encode())
+    return keep
+
+
 def _projection(row):
     fields = ('run_id', 'freeze_hash', 'claim_id', 'base_method', 'arm', 'seed',
               'target_doc_id', 'appeal_actor', 'reviewer', 'repeat_votes',
               'prediction', 'prediction_any', 'secondary_scoring_prediction', 'initial_prediction',
-              'initial_proposal', 'initial_ledger', 'extra_ledger', 'extra_calls',
-              'extra_attempts', 'wall_seconds', 'scope', 'score', 'score_any',
+              'initial_proposal', 'initial_ledger', 'extra_ledger',
+              'wall_seconds', 'scope', 'score', 'score_any',
               'target_correct_offline')
     keep = {key: row[key] for key in fields if key in row}
-    required = set(fields) - {'score_any'}
+    required = set(fields) - {'score_any', 'secondary_scoring_prediction'}
     if not required <= set(keep):
         raise ValueError('missing scored row fields')
+    keep['extra_calls'] = [_private_call(item) for item in row['extra_calls']]
+    keep['extra_attempts'] = [_private_attempt(item) for item in row['extra_attempts']]
     keep['retrieved'] = [{key: item[key] for key in ('doc_id', 'score')}
                          for item in row['retrieved']]
     keep['error'] = _error(row['error'])
