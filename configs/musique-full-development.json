@@ -1,0 +1,19 @@
+{
+  "stage": "musique_full_development_preparation",
+  "repository": "StonyBrookNLP/musique",
+  "release_file_id": "1tGdADlNjWFaHLeZZGShh2IRcpO6Lv24h",
+  "zip_sha256": "98f839bf2fd5319f5c688aed77901a6d5c30b3b9f9f691ab9a8ecafb045ee0cd",
+  "train_member": "data/musique_full_v1.0_train.jsonl",
+  "train_sha256": "b1cd998f7e0e2838d6fda024e4ad1eb0e7fc3edefdadb0bd9b5b10b0907f2034",
+  "expected_train_rows": 39876,
+  "expected_train_groups": 19938,
+  "development_groups_per_hop": {
+    "2hop": 120,
+    "3hop": 120,
+    "4hop": 120
+  },
+  "selection_salt": "hiveflow-musique-full-development-v0",
+  "peer_count": 4,
+  "confirmation_eligible": false,
+  "scope": "Use official MuSiQue-Full train only for development. Keep the answerable/unanswerable pair for each selected group. Official dev and test members remain unopened. The policy sees question and paragraph text, never answerability, answers, supporting flags or decomposition. Selection uses group ID and hop stratum, not gold support coverage."
+}
