@@ -178,6 +178,7 @@ def main():
         return None
     details=[]
     pruning_counts=defaultdict(lambda:defaultdict(int))
+    pruning_packet_details=[]
     before_rows=defaultdict(list)
     variants=('completed_packets','accepted_partial_packets','same_label_sentence_union')
     for claim_id,group in sorted(groups.items()):
@@ -209,6 +210,13 @@ def main():
             if row['error'] is not None:
                 counts['review_or_extraction_error']+=1
                 counts['unresolved_packets_due_error']+=len(proposal)
+                for doc_id,packet in proposal.items():
+                    official_doc_id=int(doc_id)
+                    predicted=PredictedAbstract(official_doc_id,make_label(packet['label'],allow_NEI=False),packet['sentences'])
+                    pruning_packet_details.append({'claim_id':claim_id,'method':method,'doc_id':doc_id,
+                                                   'label':packet['label'],'verdict':None,
+                                                   'original_correct':is_correct(official_doc_id,predicted,claim)[1],
+                                                   'error':row['error']})
                 continue
             if not proposal:
                 if row['prediction'] or row.get('pruning_review')!={}:
@@ -226,8 +234,13 @@ def main():
                 official_doc_id=int(doc_id)
                 predicted=PredictedAbstract(official_doc_id,make_label(packet['label'],allow_NEI=False),packet['sentences'])
                 correct=is_correct(official_doc_id,predicted,claim)[1]
-                counts[('kept_' if verdict[doc_id]=='K' else 'removed_')+
-                       ('correct' if correct else 'incorrect')]+=1
+                action='kept' if verdict[doc_id]=='K' else 'removed'
+                quality='correct' if correct else 'incorrect'
+                counts[action+'_'+quality]+=1
+                counts[action+'_'+packet['label'].lower()+'_'+quality]+=1
+                pruning_packet_details.append({'claim_id':claim_id,'method':method,'doc_id':doc_id,
+                                               'label':packet['label'],'verdict':verdict[doc_id],
+                                               'original_correct':correct,'error':None})
         def pool(items,partials):
             result=defaultdict(list)
             def add(packet):
@@ -324,6 +337,8 @@ def main():
             'limits':['Official gold is accessed only after the complete prediction package is frozen.',
                       'Correct means original rationalized abstract correctness, not all scientific truth.',
                       'Review failures and missing proposals are not reclassified as deliberate drops.']})
+        atomic_json(out/'pruning-packets-private.json',{'scope':'OFFLINE_GOLD_DIAGNOSTIC_ONLY',
+                    'capture_freeze_hash':manifest['hash'],'packets':pruning_packet_details})
     result={'source':source,'capture_source':manifest['source'],'capture_freeze_hash':manifest['hash'],
             'input_package_ref':args.package_ref,'input_package_path':args.package_path,
             'input_package_sha256':args.package_sha256,'tasks':32,'methods':list(methods),
