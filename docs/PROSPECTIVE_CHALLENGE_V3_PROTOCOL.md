@@ -1,6 +1,6 @@
 # Prospective peer challenge: v3 development protocol
 
-**Status:** 48-episode, eight-case Colab T4 diagnostic scheduled at source commit `96660ab6139b276aca3e3a67cf8dabb4b88a1afe`. Frozen manifest SHA-256 `79132b19bd01cea8eab554048bd12677f989dd3c521f230e40f8694a46235c84`. The case set was already inspected in v1/v2, so this run can guide implementation only. It cannot establish generalization, novelty or IJCAI readiness. [V2's negative result](COUNTERCLAIM_V2_DEV_REPORT.md) and the [post-v2 prior-art audit](sources/post-v2-admission-and-harm-audit-2026-11-29.md) set the scope.
+**Status:** the 48-episode, eight-case Colab T4 diagnostic completed and [failed its advantage gate](PROSPECTIVE_CHALLENGE_V3_DEV_REPORT.md). It was scheduled at source commit `96660ab6139b276aca3e3a67cf8dabb4b88a1afe`, frozen manifest SHA-256 `79132b19bd01cea8eab554048bd12677f989dd3c521f230e40f8694a46235c84`. The case set was already inspected in v1/v2, so this run can guide implementation only. It cannot establish generalization, novelty or IJCAI readiness. [V2's negative result](COUNTERCLAIM_V2_DEV_REPORT.md) and the [post-v2 prior-art audit](sources/post-v2-admission-and-harm-audit-2026-11-29.md) set the scope.
 
 ```mermaid
 flowchart LR
