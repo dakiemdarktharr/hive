@@ -1,7 +1,7 @@
 """Evaluator-only audit of a frozen HotpotQA pilot capture on Colab.
 
 Follows the published HotpotQA answer/support/joint formulas. No new model calls.
-Source: https://github.com/hotpotqa/hotpot/blob/master/hotpot_evaluate_v1.py
+Source: https://github.com/hotpotqa/hotpot/blob/3635853403a8735609ee997664e1528f4480762a/hotpot_evaluate_v1.py
 """
 import argparse
 from collections import Counter, defaultdict
@@ -14,6 +14,9 @@ import string
 import subprocess
 
 from hiveflow.common import atomic_json, digest, require_colab, source_manifest
+
+
+OFFICIAL_SCORER_COMMIT = '3635853403a8735609ee997664e1528f4480762a'
 
 
 def sha(path):
@@ -121,6 +124,7 @@ def audit(root, capture, out):
         groups[row['arm']].append(scored)
     summary = {'capture_source': manifest['source'], 'capture_freeze': frozen_hash,
                'audit_source': source, 'audit_source_hashes': source_manifest(root),
+               'official_scorer_commit': OFFICIAL_SCORER_COMMIT,
                'completed': len(seen), 'scheduled': len(expected),
                'scorer': 'HotpotQA official answer/support/joint formulas; original capture joint_f1 product repaired',
                'original_score_disagreements': disagreements, 'groups': {},
