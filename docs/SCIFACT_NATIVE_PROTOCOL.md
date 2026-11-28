@@ -14,7 +14,7 @@ python -m hiveflow.cli scifact-pruning-prepare --config configs/scifact-pruning-
 python -m hiveflow.cli scifact-preflight --data /content/hiveflow-scifact-data --out /content/NEW_NATIVE_PRUNING_PLAN --readiness /content/CONTRACTS/manifest.json
 ```
 
-[Full compact regression](SCIFACT_COMPACT_CAPTURE_REPORT.md), [fixed pruning rules](SCIFACT_PRUNING_CONTROLS.md), [novelty/risk limits](sources/undermind-adaptive-risk-audit-2026-11-28.md). The repaired native-format CPU readiness passed; the model pilot is pending. No new result-bearing manuscript is compiled.
+[Full compact regression](SCIFACT_COMPACT_CAPTURE_REPORT.md), [fixed pruning rules](SCIFACT_PRUNING_CONTROLS.md), [novelty/risk limits](sources/undermind-adaptive-risk-audit-2026-11-28.md). The repaired native-format CPU readiness passed, and the later [192-episode T4 pilot](SCIFACT_NATIVE_PRUNING_PILOT_REPORT.md) completed. No new result-bearing manuscript is compiled.
 
 ## Readiness attempt 1: decoder failure retained
 
