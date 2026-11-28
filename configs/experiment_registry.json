@@ -6,7 +6,7 @@
       "id": "E00",
       "name": "runtime_contracts",
       "implemented": true,
-      "validation": "a9a310c_Colab_CPU_95_pass_2.110s",
+      "validation": "e5a8f6e_Colab_CPU_103_pass_4.670s",
       "eligible_for_confirmation": false
     },
     {
@@ -111,14 +111,14 @@
       "id": "E15",
       "name": "gold_only_fragment_ceiling",
       "implemented": true,
-      "validation": "a9a310c_completed26_partial27_of32_budget_feasible_oracle_only_singleton_breakdown_pending",
+      "validation": "e5a8f6e_oracle_only_26_completed27_partial_zero_tasks_require_multiple_methods",
       "eligible_for_confirmation": false
     },
     {
       "id": "E16",
       "name": "shared_compact_constrained_output",
       "implemented": true,
-      "validation": "static_prepared_hosted_tests_and_tokenizer_audit_pending",
+      "validation": "e5a8f6e_103_contracts_3_real_tokenizer_prefix_EOS_fixtures_pass_128episode_T4_capture_running",
       "eligible_for_confirmation": false
     }
   ],

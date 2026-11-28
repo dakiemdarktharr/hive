@@ -159,3 +159,7 @@ Source `a9a310c`, hosted CPU Colab: 95/95 tests, 2.110 s; 792/792 metric compari
 ## Shared decoder contracts attempt 1 — failed before inference
 
 Source `6316f06`, Colab CPU: 102 passed, one failed in 6.110 s. The new fixture incorrectly used sparse sentence IDs 0,2; native SciFact validation correctly rejects sentence 2 for a two-sentence document. The fix makes the fixture native-valid and explicitly rejects non-contiguous public IDs before a model call. Tokenizer audit, singleton oracle rerun and GPU capture did not execute. [Retained failure archive and receipt](../evidence/compact-protocol-2026-11-28/attempt1-receipt.json). No failed result was discarded or converted into a positive result.
+
+## Shared decoder contracts attempt 2 — readiness passed
+
+Source `e5a8f6e`, hosted Colab CPU: 103/103 tests in 4.670 s. Three pinned Qwen tokenizer prefix/EOS fixtures pass without weights (11.479 s setup). The full native audit again matches 792 comparisons. Singleton completed-output pruning oracles are direct/refine/vote/worker 24/22/22/25 of 32 including free empty; accepted partial vote reaches 26. Zero tasks require multiple methods under the gold-only oracle. [Receipt](../evidence/compact-protocol-2026-11-28/attempt2-receipt.json). No inference in this CPU audit. A separate frozen 128-episode T4 common-decoder recapture has started; results pending.
