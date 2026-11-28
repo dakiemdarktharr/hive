@@ -41,3 +41,15 @@ Hosted T4, Qwen2.5-Coder-7B-Instruct NF4, model revision `c03e6d358207e414f1eca0
 Tokens/episode on this task/seed: single-agent 1,003; self-refine 3,566; RICE 3,791. This negative result is not a topology comparison or a reason to discard the task. Remove the repeated read-action example from the prompt and expose the public workflow phase explicitly. Probe one episode before another grid.
 
 Raw archive: 418,711 bytes, SHA256 `d6b541bab9ce852ffc95ca199e14f436b12fbda0eafd350a30b9f39645752ca9`. Freeze: `0c77e651d68e9e5c3a774ff3b3f9f787e95f7b46040825dd4821c744ba717e0e`.
+
+## Attempt 5 — source badb43db97fa888804e8eb4b3f001b2b7dda1347
+
+Hosted T4, same pinned 7B NF4 model. **28 tests pass in 1.65 s**. One single-agent episode completed without a pipeline error but failed the task (0/1): it inspected, then twice selected the optimal item while omitting the required `version` field. Both commits were rejected by the unchanged public schema. Cost: 950 input + 60 output tokens. This is a solver/schema integration failure, not evidence against or for peer coordination.
+
+Raw archive: 441,722 bytes, SHA256 `4b273402cc15bb199d8350becdfd392981cc1009266738eec77b86e73681bf4f`. Freeze: `062097bb9947be6a05be914dfa45117743007e39b50d67960a5705b21a7d3842`. Next probe states required fields and version type explicitly and returns schema repair details. Every arm receives the same contract; the validator and final success rule are not relaxed.
+
+## AppWorld CPU preflight, attempt 2
+
+Hosted CPU Python 3.13.18. Venv creation and editable HiveFlow installation succeeded. Installing the pinned SDK succeeded, but `appworld install` failed on import: its private Pydantic patch has the two-argument `match_type(self, obj)` signature, whereas the inherited runtime calls a three-argument form. No official task or LLM campaign ran.
+
+Archive: 6,112 bytes; SHA256 `c95faf52a64e7953f5e908aae93eec9b7819b6991faeb48350904240e5c5941a`. Next attempt pins Pydantic 2.12.5, which satisfies the SDK's declared `>=2.12.0` requirement and has the expected signature. This is a compatibility hypothesis pending Colab validation, not a completed fix.

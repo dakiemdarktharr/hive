@@ -24,6 +24,8 @@ class Diagnostic:
         self.contract = {"goal": f"Select the cheapest available {family} item; break ties by id. "
                                 "Inspect the current list before committing.",
                          "actions": [{"op": "inspect"}, {"op": "commit", "id": "observed-item-id", "version": 0}],
+                         "required_fields": {"inspect": ["op"], "commit": ["op", "id", "version"]},
+                         "argument_rule": "Every commit MUST include version as an integer copied from the inspected item, as well as op and id. Do not omit required fields.",
                          "completion": "one successful commit", "public_checks": "schema, availability, version only"}
 
     def snapshot(self):
@@ -33,7 +35,7 @@ class Diagnostic:
     def view(self):
         return {"contract": self.contract, "remaining": 4 - self.attempts,
                 "phase": "choose_and_commit" if self.inspected else "inspection_required",
-                "next_step": ("Use the observed items in history to choose and commit the cheapest available item."
+                "next_step": ("Choose the cheapest available item from history. Return a commit with ALL required fields: op, id, and integer version from that item."
                               if self.inspected else "Inspect the current items before making a commitment.")}
 
     def donor_view(self):
@@ -55,7 +57,9 @@ class Diagnostic:
         if action == {"op": "inspect"}:
             return {"valid": True, "reason": "read_only"}
         if set(action) != {"op", "id", "version"} or action.get("op") != "commit":
-            return {"valid": False, "reason": "action_schema"}
+            return {"valid": False, "reason": "action_schema",
+                    "required_commit_fields": ["op", "id", "version"],
+                    "version_rule": "integer copied from the inspected item"}
         for row in state["rows"]:
             if row["id"] == action["id"]:
                 valid = (not state["done"] and state["inspected"] and row["available"] and
