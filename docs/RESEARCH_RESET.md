@@ -16,6 +16,8 @@ The first new search returned 257 papers and motivated a monotonicity/assumption
 
 A further search now examines evidence ancestry and useful independent contributions: when multiple agreeing peers inherit the same observation, can a workflow avoid double-counting and buy genuinely additional evidence at lower total cost? This is an open selection question. Ancestry does not prove statistical independence, and classical distributed fusion and modern evidence-aware LLM methods are required disconfirming comparisons. Do not implement a provenance graph and call it novel without this audit.
 
+That audit completed with 170 papers and six targeted full-text answers, including CAMA, Epistemic Sybil Resistance, CPB, GraphEcho and JABER. Simple provenance voting and active retrieval are already covered. [ADR-003](ADR-003-evidence-ambiguity.md) selects a **development candidate** around a model set, conditional decision stability and the choice between investigating provenance and buying another observation. A bounded kernel and serial equal-peer/emulator harness are implemented and awaiting Colab validation. Generic robust planning is inherited; high novelty and external effectiveness are still unproven. [External benchmark feasibility](EXTERNAL_EVIDENCE_FEASIBILITY.md) records native permissions and the prohibition on exposing scorer-only lineage as a query result.
+
 ## Selection gates
 
 1. State one practical failure of existing strong controls, and a mechanism that could address it. Identify the closest prior algorithm and the exact difference; label inherited primitives.
