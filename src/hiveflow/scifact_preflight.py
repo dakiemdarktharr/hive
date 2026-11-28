@@ -12,7 +12,8 @@ from .parsing import action_object
 from .protocol import Ledger
 from .scifact import SciFactView, prepare_scifact, read_jsonl, score_evidence, summarize_scores, validate_predictions
 from .tools import ToolLedger
-from .scifact_format import CONTRACT, DECODER, SchemaModel, compact_schema, decode_compact_text, encode_compact
+from .scifact_format import (CONTRACT, NATIVE_CONTRACT, DECODER, SchemaModel, compact_schema,
+                            native_schema, decode_compact_text, encode_compact)
 from .scifact_pruning import prune_evidence
 
 
@@ -34,7 +35,7 @@ def prediction_prompt(claim,documents,output_contract='per_document_predictions_
                 'forming a complete rationale. Examples illustrate format only. '
                 'Use only the actual supplied IDs; no explanations or Markdown.\nTASK DATA: '
                 +canonical({'claim':claim,'documents':documents})+'\nJSON:\n')
-    if output_contract!='per_document_predictions_v2':
+    if output_contract not in {'per_document_predictions_v2',NATIVE_CONTRACT}:
         raise ValueError('unknown output contract')
     schema={'type':'object','required':['predictions'],'additionalProperties':False,
             'properties':{'predictions':{'type':'array','minItems':len(documents),'maxItems':len(documents),
@@ -53,6 +54,8 @@ def prediction_prompt(claim,documents,output_contract='per_document_predictions_
 def predict_with_repair(model,prompt,documents,seed,label,ledger,output_contract='per_document_predictions_v2'):
     if output_contract==CONTRACT:
         model=SchemaModel(model,compact_schema(documents))
+    elif output_contract==NATIVE_CONTRACT:
+        model=SchemaModel(model,native_schema(documents))
     def validate(raw):
         return (decode_compact_text(raw,documents) if output_contract==CONTRACT else
                 validate_predictions(action_object(raw),documents))
@@ -103,8 +106,8 @@ def vote_predictions(samples,documents):
 def run_case(model,view,claim_id,method,seed,budget,top_k,progress=None,output_contract='per_document_predictions_v2'):
     if method not in {'direct','direct_refine','direct_vote','peer_union','direct_prune','peer_prune'}:
         raise ValueError(method)
-    if method in {'direct_prune','peer_prune'} and output_contract!=CONTRACT:
-        raise ValueError('fixed pruning pilot requires the shared compact decoder')
+    if method in {'direct_prune','peer_prune'} and output_contract not in {CONTRACT,NATIVE_CONTRACT}:
+        raise ValueError('fixed pruning pilot requires the shared constrained decoder')
     ledger=Ledger(budget['max_calls'],budget['max_tokens'])
     tools=ToolLedger(max_online_calls=budget['max_tool_calls'])
     def report(event):
@@ -188,12 +191,12 @@ def prepare_plan(root,config_path,data_path,out,*,panel=False,pruning=False):
         methods|={'direct_prune','peer_prune'}
     if set(config['methods'])!=methods or len(config['methods'])!=len(methods):
         raise ValueError('unexpected preflight methods')
-    if config.get('output_contract') not in {'per_document_predictions_v2',CONTRACT} or config.get('schema_repair_attempts')!=1:
+    if config.get('output_contract') not in {'per_document_predictions_v2',CONTRACT,NATIVE_CONTRACT} or config.get('schema_repair_attempts')!=1:
         raise ValueError('expected shared output contract and one bounded structural repair')
-    if config['output_contract']==CONTRACT and config['model'].get('json_decoder')!=DECODER:
-        raise ValueError('compact v3 requires pinned shared constrained decoder')
-    if pruning and config['output_contract']!=CONTRACT:
-        raise ValueError('pruning pilot requires shared compact contract')
+    if config['output_contract'] in {CONTRACT,NATIVE_CONTRACT} and config['model'].get('json_decoder')!=DECODER:
+        raise ValueError('constrained output requires pinned shared decoder')
+    if pruning and config['output_contract'] not in {CONTRACT,NATIVE_CONTRACT}:
+        raise ValueError('pruning pilot requires shared constrained contract')
     limit=32 if panel or pruning else 12
     if type(config['case_count']) is not int or not 1<=config['case_count']<=limit:
         raise ValueError('training claim count exceeds the declared development limit')

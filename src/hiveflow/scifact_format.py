@@ -12,8 +12,38 @@ from .scifact import validate_predictions
 
 
 CONTRACT = 'per_document_compact_v3'
+NATIVE_CONTRACT = 'per_document_predictions_v2_constrained'
 DECODER = 'lm-format-enforcer==0.11.3'
 MAX_ENUM_VALUES = 250000
+
+
+def native_schema(documents):
+    """Constrain original full-label JSON, preserving its prompt and answer space.
+
+    Exact document multiplicity, N/empty consistency and duplicate sentences
+    remain post-validation duties. The decoder never supplies semantic evidence.
+    """
+    if not documents:
+        raise ValueError('native contract requires public documents')
+    branches = []
+    seen = set()
+    for doc in documents:
+        key = str(doc['doc_id'])
+        ids = [s['id'] for s in doc['sentences']]
+        if not key.isdecimal() or key in seen:
+            raise ValueError('unique numeric public document IDs required')
+        if not ids or any(type(i) is not int for i in ids) or ids != list(range(len(ids))):
+            raise ValueError('contiguous zero-based public sentence IDs required')
+        seen.add(key)
+        branches.append({'type': 'object', 'required': ['doc_id', 'label', 'sentences'],
+                         'additionalProperties': False,
+                         'properties': {'doc_id': {'enum': [key]},
+                                        'label': {'enum': ['SUPPORT', 'CONTRADICT', 'NOT_ENOUGH_INFO']},
+                                        'sentences': {'type': 'array', 'maxItems': 3,
+                                                      'items': {'type': 'integer', 'enum': ids}}}})
+    return {'type': 'object', 'required': ['predictions'], 'additionalProperties': False,
+            'properties': {'predictions': {'type': 'array', 'minItems': len(documents),
+                                            'maxItems': len(documents), 'items': {'anyOf': branches}}}}
 
 
 def compact_schema(documents):

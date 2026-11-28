@@ -1,0 +1,17 @@
+# Original-label structural decoding after compact regression
+
+Compact v3 removed malformed outputs but regressed rationalized F1. Its 128-episode result and the unlaunched compact six-arm prototype remain intact. The next six-arm development pilot uses `per_document_predictions_v2_constrained`: the **original v2 full-label prediction prompt**, with a decoder-side structural schema. No shorthand labels or rationale-string recoding is used. Direct, refinement, voting, worker union, direct-prune and peer-prune all receive the same model, decoder, validator, repairs, tools and budgets.
+
+The model still emits the familiar `predictions` list with `doc_id`, full `SUPPORT`/`CONTRADICT`/`NOT_ENOUGH_INFO` labels and a sentence array. The public schema requires the list length and object fields, enumerates actual document IDs, and binds each document branch to its available zero-based sentence IDs. Every normalized valid old answer remains expressible, including arbitrary document/sentence order. Document multiplicity, duplicated rationale sentences and label/empty consistency still require native post-validation; the decoder is not advertised as enforcing every cross-field rule or semantic truth. One bounded charged repair remains available to all arms.
+
+This separates the original prompt from the compact representation intervention, although constrained sampling itself can still change semantics. Do not attribute the prior regression to shorthand alone. Real data must verify identical original extraction prompt hashes across old and new arms. The new tests check prompt equality, every arm's native constrained interface and costs, legal old answer shapes, reference guards and the continuing need for post-validation. A six-fixture real tokenizer audit covers both historical compact and native schemas before weights load. Quality remains unverified until the complete frozen schedule and evaluator finish.
+
+The prepared schedule is 32 reused training tasks × six arms = 192 episodes, seed 197, common four-call/24k-token/eight-tool maxima. It is neither confirmation nor a novel adaptive HiveFlow method. Gold remains evaluator-only after all predictions. A repaired syntax contract is insufficient evidence of a gain, and the stronger original-format F1 baseline stays in every release report. The fixed pruning reviewer remains fallible, equal-rank and available identically to direct and peer controls.
+
+```bash
+# Hosted Colab only; passing same-source contracts and tokenizer audit first.
+python -m hiveflow.cli scifact-pruning-prepare --config configs/scifact-pruning-native-pilot.json --data /content/hiveflow-scifact-data --out /content/NEW_NATIVE_PRUNING_PLAN
+python -m hiveflow.cli scifact-preflight --data /content/hiveflow-scifact-data --out /content/NEW_NATIVE_PRUNING_PLAN --readiness /content/CONTRACTS/manifest.json
+```
+
+[Full compact regression](SCIFACT_COMPACT_CAPTURE_REPORT.md), [fixed pruning rules](SCIFACT_PRUNING_CONTROLS.md), [novelty/risk limits](sources/undermind-adaptive-risk-audit-2026-11-28.md). Native-format readiness and model pilot are pending; no new result-bearing manuscript is compiled.

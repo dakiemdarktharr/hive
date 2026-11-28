@@ -7,7 +7,8 @@ import subprocess
 import time
 
 from hiveflow.common import atomic_json, digest, require_colab
-from hiveflow.scifact_format import DECODER, compact_schema, decode_compact_text
+from hiveflow.scifact_format import DECODER, compact_schema, decode_compact_text, native_schema
+from hiveflow.scifact import validate_predictions
 
 
 def main():
@@ -40,10 +41,18 @@ def main():
     prompt = tokenizer.apply_chat_template([{'role': 'user', 'content': 'Public structural test. JSON:'}],
                                            tokenize=True, add_generation_prompt=True)
     rows = []
-    for text in ('{"11":"S:0,2","15":"N"}', '{"15":"C:0","11":"N"}',
-                 '{ "11": "N", "15": "S:0" }'):
-        decode_compact_text(text, documents)
-        fn = build_transformers_prefix_allowed_tokens_fn(data, JsonSchemaParser(schema))
+    fixtures=[('compact',text,schema) for text in
+              ('{"11":"S:0,2","15":"N"}', '{"15":"C:0","11":"N"}',
+               '{ "11": "N", "15": "S:0" }')]
+    native=native_schema(documents)
+    fixtures += [('native',text,native) for text in (
+        '{"predictions":[{"doc_id":"11","label":"SUPPORT","sentences":[0,2]},{"doc_id":"15","label":"NOT_ENOUGH_INFO","sentences":[]}]}',
+        '{"predictions":[{"label":"CONTRADICT","sentences":[0],"doc_id":"15"},{"sentences":[],"doc_id":"11","label":"NOT_ENOUGH_INFO"}]}',
+        '{"predictions":[{"doc_id":"11","sentences":[2,0,1],"label":"SUPPORT"},{"doc_id":"15","sentences":[0],"label":"CONTRADICT"}]}')]
+    for contract,text,fixture_schema in fixtures:
+        if contract=='compact':decode_compact_text(text, documents)
+        else:validate_predictions(json.loads(text),documents)
+        fn = build_transformers_prefix_allowed_tokens_fn(data, JsonSchemaParser(fixture_schema))
         generated = []
         expected = tokenizer.encode(text, add_special_tokens=False)
         if tokenizer.decode(expected) != text:
@@ -56,7 +65,8 @@ def main():
         allowed = fn(0, torch.tensor(prompt + generated))
         if tokenizer.eos_token_id not in allowed:
             raise RuntimeError('decoder cannot terminate a complete output')
-        rows.append({'text_sha256': digest(text), 'tokens_checked': len(expected), 'eos_allowed': True})
+        rows.append({'contract':contract,'schema_sha256':digest(fixture_schema),
+                     'text_sha256': digest(text), 'tokens_checked': len(expected), 'eos_allowed': True})
     out = Path(args.out)
     if out.exists():
         raise FileExistsError('new decoder audit output required')

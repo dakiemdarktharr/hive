@@ -51,7 +51,7 @@ def main():
     scifact_panel.add_argument('--out',required=True)
     scifact_panel.add_argument('--root',default='.')
     scifact_pruning=sub.add_parser('scifact-pruning-prepare')
-    scifact_pruning.add_argument('--config',default='configs/scifact-pruning-pilot.json')
+    scifact_pruning.add_argument('--config',default='configs/scifact-pruning-native-pilot.json')
     scifact_pruning.add_argument('--data',required=True)
     scifact_pruning.add_argument('--out',required=True)
     scifact_pruning.add_argument('--root',default='.')
