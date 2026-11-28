@@ -2,6 +2,8 @@
 
 Status: development candidate, not a high-novelty or effectiveness claim. Supersedes CMT as the direction being prototyped; CMT and all historical evidence remain available.
 
+The first exact diagnostic is complete. It exposes a risk/coverage tradeoff, silent misspecification and a rectangularity counterexample; it does not establish superiority over Bayesian planning. Keep this kernel as a control while developing the model-set construction and external interface. [Numerical report and next development gates](MECHANISM_REPORT_2026-11-28.md).
+
 ## Why this candidate
 
 The lineage audit returned 170 papers. CAMA already combines dependence inference and active retrieval; Epistemic Sybil Resistance distinguishes ancestry from statistical independence; GraphEcho shows that reducing repeats can lose useful evidence; JABER already plans evidence acquisition with a joint shared-bias belief. [Audit and metadata](sources/undermind-lineage-fulltext-2026-11-28.md), [additional comparisons](sources/undermind-robust-acquisition-fulltext-2026-11-28.md).

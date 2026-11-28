@@ -6,7 +6,7 @@
       "id": "E00",
       "name": "runtime_contracts",
       "implemented": true,
-      "validation": "colab_81_pass_1.458_seconds_ce6ec8e",
+      "validation": "colab_84_pass_2.344_seconds_d1fcc1a",
       "eligible_for_confirmation": false
     },
     {
@@ -90,7 +90,7 @@
       "id": "E12",
       "name": "evidence_allocation_exact_diagnostics",
       "implemented": true,
-      "validation": "new_code_static_parse_only_hosted_contracts_and_execution_pending",
+      "validation": "d1fcc1a_colab_2376_of_2376_exact_weighted_cases_248_emulator_matches_tradeoffs_only",
       "eligible_for_confirmation": false
     }
   ],
