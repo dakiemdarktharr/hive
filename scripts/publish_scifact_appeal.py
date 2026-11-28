@@ -32,7 +32,7 @@ def _error(value):
 def _projection(row):
     fields = ('run_id', 'freeze_hash', 'claim_id', 'base_method', 'arm', 'seed',
               'target_doc_id', 'appeal_actor', 'reviewer', 'repeat_votes',
-              'prediction', 'prediction_any', 'initial_prediction',
+              'prediction', 'prediction_any', 'secondary_scoring_prediction', 'initial_prediction',
               'initial_proposal', 'initial_ledger', 'extra_ledger', 'extra_calls',
               'extra_attempts', 'wall_seconds', 'scope', 'score', 'score_any',
               'target_correct_offline')
