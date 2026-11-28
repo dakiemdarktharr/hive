@@ -109,6 +109,8 @@ def analyze_panel(raw_directory,out,*,analysis_source):
                     'error':row['error'] is not None})
         equality=[[None if a['error'] is not None or b['error'] is not None else
                     bool(encode_public_packet(a,[b])['equal_to_observed']) for b in packets] for a in packets]
+        if any(equality[a][b] is True and quality[a]!=quality[b] for a,b in itertools.combinations(range(4),2)):
+            raise ValueError('identical valid native outputs have inconsistent recorded quality')
         panels.append({'claim_id':claim_id,'scope':'OFFLINE_CALIBRATION_ONLY',
                        'quality_mask':sum(int(q)<<i for i,q in enumerate(quality)),
                        'candidates':candidates,'full_panel_equality':equality})

@@ -35,7 +35,8 @@ def capture(tmp_path):
         error={'type':'ValueError'} if item['claim_id']==10 and item['method']=='direct' else None
         # Failed direct's empty fallback deliberately has scorer success=True.
         complete=item['claim_id']==10 or item['method']=='peer_union'
-        row={**item,'freeze_hash':manifest['hash'],'prediction':{},'error':error,
+        prediction={'11':{'label':'SUPPORT','sentences':[0]}} if item['claim_id']==20 and item['method']!='peer_union' else {}
+        row={**item,'freeze_hash':manifest['hash'],'prediction':prediction,'error':error,
              'score':{'complete_abstract_success':complete},'ledger':{'calls':1,'input_tokens':9,'output_tokens':1},
              'tool_ledger':{'online_calls':4}}
         (p/'scored'/(item['run_id']+'.json')).write_text(json.dumps(row))
@@ -58,4 +59,13 @@ def test_panel_analysis_rejects_partial_capture_instead_of_dropping_a_row(captur
     # Test fixture only; this does not touch retained research data.
     rows[0].rename(rows[0].with_suffix('.missing'))
     with pytest.raises(ValueError,match='all and only scheduled'):
+        analyze_panel(capture,tmp_path/'analysis',analysis_source='b'*40)
+
+
+def test_panel_analysis_rejects_inconsistent_scores_for_identical_valid_outputs(capture,tmp_path):
+    p=capture/'scifact-plan/scored/20-direct.json'
+    row=json.loads(p.read_text())
+    row['prediction']={}  # Same as the successful peer, inconsistent saved score.
+    p.write_text(json.dumps(row))
+    with pytest.raises(ValueError,match='inconsistent recorded quality'):
         analyze_panel(capture,tmp_path/'analysis',analysis_source='b'*40)
