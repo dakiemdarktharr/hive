@@ -77,7 +77,8 @@ def test_adaptive_prompt_discloses_first_warrant_only_to_second_peer():
     adaptive = probe_prompt(case, peers[1], initial, {'falsifier': 'Beta evidence'}, first)
     assert first['span_id'] not in parallel
     assert first['span_id'] in adaptive
-    assert 'your_private_source_windows' in both
+    assert 'your_private_source_windows' in parallel
+    assert 'your_private_source_windows' in adaptive
 
 
 def test_episode_retains_raw_revision_and_gate_action():
