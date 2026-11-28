@@ -1,0 +1,13 @@
+{
+  "stage": "contraqa_conflict_development_preparation",
+  "repository": "EN555/ContraQA",
+  "revision": "71864ed8d3913b879e9032755458cd411084c6b5",
+  "dataset_file": "data/v1.0/ContraQA.json",
+  "expected_rows": 855,
+  "expected_topics": 267,
+  "development_topics": 100,
+  "peer_count": 4,
+  "split_salt": "hiveflow-contraqa-v1",
+  "confirmation_eligible": false,
+  "scope": "The public v1.0 repository has 855 rows, unlike the 677-instance paper subset; scores must not be compared directly to paper tables. Split by topic_id hash before tuning. Policy sees only question and paragraph text; answer and conflict annotations are scorer-only. No model inference is authorized by this configuration."
+}
