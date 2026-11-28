@@ -2,8 +2,9 @@
 
 import pytest
 
-from hiveflow.musique_data import holder, partition_row, select_groups
-from hiveflow.musique_retrieval import initial_peer_top1, paragraph_scores, ranked_indices
+from hiveflow.musique_data import holder, partition_row, peer_view, select_groups
+from hiveflow.musique_retrieval import (initial_peer_prompt_view, initial_peer_top1,
+                                       paragraph_scores, ranked_indices)
 from scripts.musique_profile import profile_case
 
 
@@ -55,6 +56,19 @@ def test_owner_and_group_selection_are_deterministic():
     counts = {'2hop': 1, '3hop': 1, '4hop': 1}
     assert select_groups(ids, counts, 'fixed') == select_groups(ids, counts, 'fixed')
     assert len(select_groups(ids, counts, 'fixed')) == 3
+
+
+def test_each_peer_view_contains_only_its_own_paragraphs():
+    public, _ = partition_row(_row(), 4)
+    views = [peer_view(public, i) for i in range(4)]
+    assert sum(len(view['paragraphs']) for view in views) == len(public['paragraphs'])
+    assert all(p['holder'] == view['peer_id'] for view in views for p in view['paragraphs'])
+    assert all(set(view) == {'case_id', 'question', 'peer_id', 'paragraphs'} for view in views)
+    prompt_views = [initial_peer_prompt_view(public, i) for i in range(4)]
+    assert all(len(view['paragraphs']) <= 1 for view in prompt_views)
+    assert {p['idx'] for view in prompt_views for p in view['paragraphs']} == set(initial_peer_top1(public))
+    with pytest.raises(ValueError, match='peer id'):
+        peer_view(public, 4)
 
 
 def test_ranker_and_profile_account_for_global_control():

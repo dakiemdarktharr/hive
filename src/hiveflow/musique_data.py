@@ -83,3 +83,16 @@ def partition_row(raw, peer_count):
             'support_idxs': [p['idx'] for p in paragraphs if p['is_supporting']],
             'question_decomposition': raw['question_decomposition']}
     return public, gold
+
+
+def peer_view(public, peer_id):
+    """Only this holder's source bytes enter one peer's model context."""
+    if not isinstance(peer_id, int) or isinstance(peer_id, bool) or not 0 <= peer_id < public['peer_count']:
+        raise ValueError('invalid peer id')
+    own = f'peer-{peer_id}'
+    allowed = {'case_id', 'question', 'peer_count', 'paragraphs'}
+    if set(public) != allowed:
+        raise ValueError('unexpected public policy fields')
+    return {'case_id': public['case_id'], 'question': public['question'],
+            'peer_id': own,
+            'paragraphs': [p for p in public['paragraphs'] if p['holder'] == own]}

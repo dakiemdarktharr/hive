@@ -141,6 +141,13 @@
       "implemented": true,
       "validation": "bcc04bc_48of48_65ddaae_official_audit_peer_and_source_blind_identical_8of8_negative",
       "eligible_for_confirmation": false
+    },
+    {
+      "id": "E20",
+      "name": "musique_full_train_readiness_and_bm25_missing_hop_profile",
+      "implemented": true,
+      "validation": "06131a1_Colab_CPU_192_pass_2_skip_360_paired_groups_720_variants_global_topK_47of360_vs_peer_top1_33of360_answerable_no_model",
+      "eligible_for_confirmation": false
     }
   ],
   "research_candidate": {
@@ -157,16 +164,15 @@
     "current_scope": "serial logical peers, private observed history, shared-history control; not concurrent autonomous decomposition",
     "validation": "Colab contract tests; no external LLM transfer study"
   },
-  "active_research_scope": "docs/SOURCE_OBLIGATION_SPEC.md",
+  "active_research_scope": "docs/MUSIQUE_OBLIGATION_PROTOCOL.md",
   "development_candidate": {
-    "name": "receiver-specific source-bound obligation acquisition",
-    "implemented": "HotpotQA train pilot and six controls completed; source-aware title routing retired after zero delta over source blind",
-    "architecture": "docs/SOURCE_OBLIGATION_SPEC.md",
-    "validation": "48/48 T4 episodes; official scorer audit; 133/137/138 hosted contracts at capture/audit/publication sources; negative mechanism gate",
-    "novelty_status": "weak for tested title/root router; witness contracts and provenance-aware retrieval already covered",
-    "receiver_bound_witness_implemented": true,
-    "external_acquisition_adapter_implemented": true,
-    "hosted_model_inference": true,
+    "name": "equal-rank bounded evidence obligation closure on MuSiQue-Full",
+    "implemented": "data adapter and retrieval diagnostic only; no model peer protocol",
+    "architecture": "docs/MUSIQUE_OBLIGATION_PROTOCOL.md",
+    "validation": "192 hosted contracts, 720 development variants, private archive SHA verified; source-aware Hotpot title routing previously retired after zero delta",
+    "novelty_status": "unproven; XpandA, SPD-RAG, ReAgent and matched-token single-agent are close controls; full-PDF disconfirmation pending quota reset",
+    "private_peer_view_implemented": true,
+    "hosted_model_inference": false,
     "confirmation_eligible": false
   }
 }

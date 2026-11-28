@@ -7,6 +7,8 @@ from collections import Counter
 import math
 import re
 
+from .musique_data import peer_view
+
 
 _TOKEN = re.compile(r"[a-z0-9]+")
 
@@ -48,3 +50,14 @@ def initial_peer_top1(public):
     holders = sorted({p['holder'] for p in paragraphs})
     return [ranked_indices([p for p in paragraphs if p['holder'] == owner], scores)[0]
             for owner in holders]
+
+
+def initial_peer_prompt_view(public, peer_id):
+    """Question plus at most one initially surfaced local paragraph."""
+    local = peer_view(public, peer_id)
+    paragraphs = local['paragraphs']
+    if paragraphs:
+        scores = paragraph_scores(public['question'], public['paragraphs'])
+        best_idx = ranked_indices(paragraphs, scores)[0]
+        local['paragraphs'] = [p for p in paragraphs if p['idx'] == best_idx]
+    return local
