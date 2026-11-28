@@ -1,0 +1,10 @@
+{
+  "archive_bytes": 17091,
+  "archive_sha256": "e1af39e32dc3690558bf83e2b0b8b30ad3e429f1dcb3108ea65f4e05aa8f33bb",
+  "source": "e16a7e7f0468ae0da4db7f3f7648f40d3cf6a2c1",
+  "freeze": "2c30e920ca81e909de0558271b0cb618b0a4d4ff4bda3443d5924db797dc1a99",
+  "scheduled": 12,
+  "tests_passed": 78,
+  "pytest_seconds": 2.498,
+  "scope": "CPU contracts and data/schema readiness; no inference"
+}
