@@ -1,0 +1,28 @@
+{
+  "source": "4c28bd9aa395f2e3be22c1a8893288fb3f41fe9b",
+  "capture_source": "25f3beef0ee675c7c7f78c9ff286c5d07df11200",
+  "capture_freeze_hash": "aaa2d9fa368b198283c9ede473977e9fff7ea24da657de94ba18371ea76cc96b",
+  "input_package_ref": "866a30ac316ce2ee51e116d61f7f5f2f1c49edbc",
+  "input_package_sha256": "b959779c6d67f02f882d72642b284d3bebf008b3678331081277d8b59057e41f",
+  "raw_private_bytes": 334248,
+  "raw_private_sha256": "e16d8c0c7ec41a7e60264cc137e5c076a719f5b7d4dd2e10e384c275d2d31931",
+  "public_numerical_bytes": 12738,
+  "public_numerical_sha256": "2003ecd3e522e9da7d8031f211baa25e6d65b3fc3ac56c24125d2444cde190c2",
+  "official_metric_comparisons": 1188,
+  "official_metric_mismatches": 0,
+  "pre_pruning_metric_comparisons": 12,
+  "pre_pruning_metric_mismatches": 0,
+  "tests": [
+    {
+      "name": "pytest",
+      "errors": "0",
+      "failures": "0",
+      "skipped": "0",
+      "tests": "117",
+      "time": "4.499",
+      "timestamp": "2026-11-28T12:58:26.881552+00:00",
+      "hostname": "bd4d525caff1"
+    }
+  ],
+  "scope": "hosted, evaluator-only development audit; no new inference or proposed policy"
+}
