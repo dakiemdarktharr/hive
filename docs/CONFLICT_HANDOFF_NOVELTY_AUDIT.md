@@ -23,7 +23,7 @@ These studies address related but different tasks. Their published numbers are *
 
 ## Candidate question worth testing
 
-Can an equal-rank, source-partitioned group preserve *both endpoints of a split conflict* through a bounded peer exchange, then make a correct semantic conflict decision, without reducing ordinary-case quality or relying on a privileged leader?
+Can an equal-rank, source-partitioned group preserve *both endpoints of a split conflict* through a bounded peer exchange, then make a correct semantic conflict decision, without collapsing compatible but distinct non-contradictory answer groups or relying on a privileged leader? ConfRAG's `contradicts=False` cases may still have multiple gold groups; a binary conflict/no-conflict rule cannot solve its grouping task.
 
 Provisional protocol: each source owner emits a source-local claim card with an answer, an uncertainty state, and byte-restorable evidence. A deterministic public router identifies potentially incompatible card pairs from **only the cards**, without reading gold. For a routed pair, both peers receive the two claims and their original evidence and independently return a typed relation: same answer, incompatible answer, scope difference, or insufficient evidence. Both relation records and original cards remain visible in an append-only record. Any final grouping must explain every joined or separated pair; unresolved or asymmetric pair judgments remain explicit. Every agent runs the same code and may be a source owner or a peer reviewer; a deterministic formatter, not an LLM judge, produces the final object.
 
