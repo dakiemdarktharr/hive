@@ -1,6 +1,6 @@
 # Source-bound obligation pilot (development candidate)
 
-**Status:** implementation probe, not an IJCAI novelty or effectiveness claim. The [full-text audit](sources/undermind-postnegative-scope-2026-11-28.md) finds major overlap with Consilience, CAMA, Preregistered Belief Revision Contracts and RIRS. A receiver-bound witness check and iterative metadata routing both exist in prior work. The unresolved question is whether *active acquisition of a missing source by an equal peer* yields useful quality at bounded cost.
+**Status:** completed negative development probe; see the [48-episode report](HOTPOT_OBLIGATION_PILOT_REPORT.md). The peer and source-blind arms made identical source selections and final predictions on all eight cases, so this title/root router is retired as a research candidate. The [full-text audit](sources/undermind-postnegative-scope-2026-11-28.md) finds major overlap with Consilience, CAMA, Preregistered Belief Revision Contracts and RIRS. A receiver-bound witness check and iterative metadata routing both exist in prior work.
 
 ## Agent and workflow contract
 

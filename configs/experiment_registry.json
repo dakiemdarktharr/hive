@@ -139,7 +139,7 @@
       "id": "E19",
       "name": "hotpot_source_obligation_development_pilot",
       "implemented": true,
-      "validation": "code_and_frozen_config_written_hosted_contracts_and_inference_pending",
+      "validation": "bcc04bc_48of48_65ddaae_official_audit_peer_and_source_blind_identical_8of8_negative",
       "eligible_for_confirmation": false
     }
   ],
@@ -160,13 +160,13 @@
   "active_research_scope": "docs/SOURCE_OBLIGATION_SPEC.md",
   "development_candidate": {
     "name": "receiver-specific source-bound obligation acquisition",
-    "implemented": "HotpotQA development pilot code and six controls written; no hosted validation yet",
+    "implemented": "HotpotQA train pilot and six controls completed; source-aware title routing retired after zero delta over source blind",
     "architecture": "docs/SOURCE_OBLIGATION_SPEC.md",
-    "validation": "pending Colab contract and model pilot",
-    "novelty_status": "uncertain; witness contracts and provenance-aware retrieval already covered; current title router is only a probe",
+    "validation": "48/48 T4 episodes; official scorer audit; 133/137/138 hosted contracts at capture/audit/publication sources; negative mechanism gate",
+    "novelty_status": "weak for tested title/root router; witness contracts and provenance-aware retrieval already covered",
     "receiver_bound_witness_implemented": true,
     "external_acquisition_adapter_implemented": true,
-    "hosted_model_inference": false,
+    "hosted_model_inference": true,
     "confirmation_eligible": false
   }
 }
