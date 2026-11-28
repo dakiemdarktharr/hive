@@ -118,14 +118,14 @@
       "id": "E16",
       "name": "shared_compact_constrained_output",
       "implemented": true,
-      "validation": "e5a8f6e_103_contracts_3_real_tokenizer_prefix_EOS_fixtures_pass_128episode_T4_capture_running",
+      "validation": "e5a8f6e_128of128_zero_protocol_errors_direct_worker_F1_regressed_0.1887_0.2400",
       "eligible_for_confirmation": false
     },
     {
       "id": "E17",
       "name": "fixed_source_scoped_pruning_controls",
       "implemented": true,
-      "validation": "b644aca_109_hosted_contracts_pass_192episode_pilot_not_launched",
+      "validation": "b644aca_109_contracts_pass_compact_192episode_pilot_not_launched_after_quality_gate_failure",
       "eligible_for_confirmation": false
     }
   ],

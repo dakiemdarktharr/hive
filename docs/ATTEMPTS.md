@@ -167,3 +167,7 @@ Source `e5a8f6e`, hosted Colab CPU: 103/103 tests in 4.670 s. Three pinned Qwen 
 ## Fixed pruning contracts attempt 1 — passed
 
 Source `b644aca`, Colab CPU: 109/109 tests in 4.310 s. New direct/peer fixed pruning controls share source access, decoder, review prompt and budget accounting; tests include drop-only outputs and denied repair calls. No new inference or scorer execution. [Receipt](../evidence/pruning-controls-2026-11-28/cpu-attempt1-receipt.json). The preceding 128-episode compact-output capture continues at pinned source `e5a8f6e`; the six-arm pruning pilot has not launched.
+
+## Compact capture attempt 1 — complete, semantic quality gate failed
+
+Source `e5a8f6e`, freeze `eeb4fedc260b5ee3d167b4ffc53e99ccf97cd328d8b6cb7794f7f5f62affdb61`, T4: 128/128 retained after 103 tests. Direct/refine/vote/workers abstract F1 .1887/.1786/.1887/.2400, complete counts 5/5/5/12, protocol errors all zero; tokens 53,806/109,981/161,408/69,176. Direct/worker F1 regresses versus original .3793/.3692. The [report](SCIFACT_COMPACT_CAPTURE_REPORT.md) keeps this failure and empty-answer dominance explicit. Whole-output model oracle is 13/32; with free empty it is 17/32. The original compact six-arm pruning prototype is not launched after this quality regression. Raw private xz 177,156 bytes SHA256 `f7d7520e931d187c29a749c81626ebc26b493b8e2cda535c4ad95423e10c86ea`; [public receipt](../evidence/compact-protocol-2026-11-28/capture-attempt1-receipt.json). No new positive-results manuscript or PDF.
