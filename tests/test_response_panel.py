@@ -35,9 +35,9 @@ def capture(tmp_path):
         error={'type':'ValueError'} if item['claim_id']==10 and item['method']=='direct' else None
         # Failed direct's empty fallback deliberately has scorer success=True.
         complete=item['claim_id']==10 or item['method']=='peer_union'
-        prediction={'11':{'label':'SUPPORT','sentences':[0]}} if item['claim_id']==20 and item['method']!='peer_union' else {}
+        prediction={'11':{'label':'SUPPORT','sentences':[0]}} if item['claim_id']==20 and item['method']=='peer_union' else {}
         row={**item,'freeze_hash':manifest['hash'],'prediction':prediction,'error':error,
-             'score':{'complete_abstract_success':complete},'ledger':{'calls':1,'input_tokens':9,'output_tokens':1},
+             'score':{'complete_abstract_success':complete,'empty_gold':item['claim_id']==10},'ledger':{'calls':1,'input_tokens':9,'output_tokens':1},
              'tool_ledger':{'online_calls':4}}
         (p/'scored'/(item['run_id']+'.json')).write_text(json.dumps(row))
     return root
@@ -65,7 +65,21 @@ def test_panel_analysis_rejects_partial_capture_instead_of_dropping_a_row(captur
 def test_panel_analysis_rejects_inconsistent_scores_for_identical_valid_outputs(capture,tmp_path):
     p=capture/'scifact-plan/scored/20-direct.json'
     row=json.loads(p.read_text())
-    row['prediction']={}  # Same as the successful peer, inconsistent saved score.
+    row['prediction']={'11':{'label':'SUPPORT','sentences':[0]}}  # Same as successful peer, inconsistent score.
     p.write_text(json.dumps(row))
     with pytest.raises(ValueError,match='inconsistent recorded quality'):
         analyze_panel(capture,tmp_path/'analysis',analysis_source='b'*40)
+
+
+def test_zero_call_empty_evidence_baseline_is_separate_from_failed_model_outputs(capture,tmp_path):
+    for method in ('direct_refine','direct_vote','peer_union'):
+        p=capture/('scifact-plan/scored/10-'+method+'.json')
+        row=json.loads(p.read_text())
+        row['prediction']={'11':{'label':'SUPPORT','sentences':[0]}}
+        row['score']['complete_abstract_success']=False
+        p.write_text(json.dumps(row))
+    report=analyze_panel(capture,tmp_path/'analysis',analysis_source='b'*40)
+    assert report['oracle_successes']==1 and report['no_correct_candidate_tasks']==1
+    assert report['empty_evidence_zero_call_successes']==1 and report['empty_evidence_native_f1']==0
+    assert report['oracle_with_empty_evidence_successes']==2
+    assert report['best_fixed_including_empty_successes']==1 and report['oracle_gap_including_empty_count']==1

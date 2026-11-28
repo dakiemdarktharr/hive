@@ -98,6 +98,14 @@ def analyze_panel(raw_directory,out,*,analysis_source):
     for claim_id,group in sorted(grouped.items(),key=lambda x:int(x[0])):
         packets=[{k:group[method][k] for k in ('prediction','error')} for method in METHODS]
         quality=[_quality(group[method]) for method in METHODS]
+        empty_values=[group[method]['score']['empty_gold'] for method in METHODS]
+        if any(type(v) is not bool for v in empty_values) or len(set(empty_values))!=1:
+            raise ValueError('inconsistent native gold-emptiness records')
+        empty_correct=empty_values[0]
+        for packet,correct in zip(packets,quality):
+            if packet['error'] is None and ((not packet['prediction'] and correct!=empty_correct)
+                                           or (packet['prediction'] and empty_correct and correct)):
+                raise ValueError('native output quality inconsistent with recorded gold emptiness')
         candidates=[]
         for i,method in enumerate(METHODS):
             row=group[method]
@@ -113,6 +121,7 @@ def analyze_panel(raw_directory,out,*,analysis_source):
             raise ValueError('identical valid native outputs have inconsistent recorded quality')
         panels.append({'claim_id':claim_id,'scope':'OFFLINE_CALIBRATION_ONLY',
                        'quality_mask':sum(int(q)<<i for i,q in enumerate(quality)),
+                       'empty_evidence_correct':empty_correct,
                        'candidates':candidates,'full_panel_equality':equality})
     successes={method:sum(p['candidates'][i]['quality'] for p in panels) for i,method in enumerate(METHODS)}
     pairs=[]
@@ -127,11 +136,18 @@ def analyze_panel(raw_directory,out,*,analysis_source):
                       'valid_packet_pairs':valid,
                       'equal_valid_packets':sum(p['full_panel_equality'][a][b] is True for p in panels)})
     oracle=sum(p['quality_mask']!=0 for p in panels)
+    empty_successes=sum(p['empty_evidence_correct'] for p in panels)
+    oracle_with_empty=sum(p['quality_mask']!=0 or p['empty_evidence_correct'] for p in panels)
     best=max(successes.values())
     report={'capture_source':manifest['source'],'analysis_source':analysis_source,'capture_freeze_hash':supplied,
             'model':config['model'],'task_blocks':len(panels),'scheduled_episodes':len(scheduled),
             'complete_abstract_successes':successes,'oracle_successes':oracle,
             'oracle_gap_to_best_fixed_count':oracle-best,
+            'empty_evidence_zero_call_successes':empty_successes,
+            'empty_evidence_native_f1':0.0,
+            'oracle_with_empty_evidence_successes':oracle_with_empty,
+            'best_fixed_including_empty_successes':max(best,empty_successes),
+            'oracle_gap_including_empty_count':oracle_with_empty-max(best,empty_successes),
             'no_correct_candidate_tasks':len(panels)-oracle,
             'quality_count_histogram':dict(sorted(Counter(p['quality_mask'].bit_count() for p in panels).items())),
             'pairs':pairs,'capture_metrics':summary['methods'],
@@ -139,6 +155,7 @@ def analyze_panel(raw_directory,out,*,analysis_source):
                       'Empirical task-block associations do not prove source or error independence.',
                       'Coarsened packet observation sufficiency and live replay assumptions remain unvalidated.',
                       'Native complete-abstract success is a declared quality event; sentence/F1 metrics remain separate.',
+                      'A valid empty-evidence baseline is a task answer, distinct from abstention or invalid-output fallback.',
                       'No confidence interval, learned-controller or confirmation claim from this development analysis.']}
     out.mkdir(parents=True,exist_ok=False)
     atomic_json(out/'summary.json',report)

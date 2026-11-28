@@ -26,6 +26,8 @@ The frozen capture (`221bb6c`, hash `95db716afe4ee76b951ab76e043238261cd536a349c
 
 The separate `response_panel` analysis reads only saved scored rows after the complete frozen schedule. It does not load a model or a gold/corpus file. It reports the attainable selection ceiling, all-wrong tasks, candidate quality diversity, errors/costs and empirical error associations. Its oracle upper bound is never an online method. Quality masks and full-panel equality tables are marked offline-calibration-only; the online encoder accepts only a received native prediction/public error and already observed packets. It rejects quality/score fields and never assigns an ID using unqueried outputs. Sentence order is normalized only for equality of already observed, validated native packets.
 
+Always include a separate valid empty-evidence answer with zero model calls as a control. Its native abstract/sentence F1 is zero, but it correctly answers gold-empty tasks. It is not abstention and must not be conflated with an invalid model's empty fallback. The analyzer reports this baseline and the oracle ceiling both with and without that free candidate. This prevents an apparent candidate-selection accuracy gain from concealing an easy no-evidence class or an omitted zero-cost option.
+
 Run after the capture completes:
 
 ```bash
