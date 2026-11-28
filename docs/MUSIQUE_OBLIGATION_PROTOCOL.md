@@ -2,6 +2,8 @@
 
 **Status:** candidate architecture, not a novel-method or quality claim. The first hosted release prepares data and measures retrieval only. No LLM peer protocol or confirmation run has been executed. [MuSiQue's official repository](https://github.com/StonyBrookNLP/musique) supplies paragraph support, answerability and an evaluator. Its unanswerable contrasts are constructed by removing support, so they test missing evidence rather than natural contradiction ([paper](https://arxiv.org/html/2108.00573)).
 
+**Mechanism correction:** the [first bridge-offer screen](MUSIQUE_BRIDGE_SCREEN_DEV_REPORT.md) improved on static BM25 but lost to matched central adaptive (96 versus 108 answerable complete-support cases at β=1 and six surfaced paragraphs). Entity-term routing alone fails the promotion gate. The remaining obligation/negative-receipt idea still needs full-text novelty disconfirmation and model evidence.
+
 ## Scientific question
 
 Can equal-rank source holders spend a fixed reread budget on an **open evidence obligation**: a specific missing relation and bound entity needed to finish a multi-hop chain? A request asks another holder to search paragraphs not yet shown to the requester. The response carries a source-backed candidate or a bounded-search receipt. The hoped-for effect is better answer and support quality on genuinely missing-hop cases while avoiding extra rereads on initially sufficient and ordinary cases. The exact centralized emulator must reproduce the method; an intrinsic quality advantage over an ideal emulator is not claimed.

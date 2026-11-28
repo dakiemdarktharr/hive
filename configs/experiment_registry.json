@@ -148,6 +148,13 @@
       "implemented": true,
       "validation": "06131a1_Colab_CPU_192_pass_2_skip_360_paired_groups_720_variants_global_topK_47of360_vs_peer_top1_33of360_answerable_no_model",
       "eligible_for_confirmation": false
+    },
+    {
+      "id": "E21",
+      "name": "musique_bridge_offer_retrieval_screen",
+      "implemented": true,
+      "validation": "de20075_Colab_CPU_196_pass_2_skip_720_dev_variants_peer_beta1_96of360_vs_global_static_70of360_vs_matched_central_adaptive_108of360_answerable_support_sets_negative_peer_gate_no_model",
+      "eligible_for_confirmation": false
     }
   ],
   "research_candidate": {
@@ -169,8 +176,8 @@
     "name": "equal-rank bounded evidence obligation closure on MuSiQue-Full",
     "implemented": "data adapter and retrieval diagnostic only; no model peer protocol",
     "architecture": "docs/MUSIQUE_OBLIGATION_PROTOCOL.md",
-    "validation": "192 hosted contracts, 720 development variants, private archive SHA verified; source-aware Hotpot title routing previously retired after zero delta",
-    "novelty_status": "unproven; XpandA, SPD-RAG, ReAgent and matched-token single-agent are close controls; full-PDF disconfirmation pending quota reset",
+    "validation": "196 hosted contracts, 720 development variants, private raw archive SHA verified; bridge-offer retrieval lost to matched central adaptive 96 vs 108 answerable complete-support cases at beta 1",
+    "novelty_status": "unproven; entity-term bridge routing rejected; XpandA, SPD-RAG, ReAgent and matched-token single-agent are close controls; full-PDF disconfirmation pending quota reset",
     "private_peer_view_implemented": true,
     "hosted_model_inference": false,
     "confirmation_eligible": false
