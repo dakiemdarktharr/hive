@@ -63,3 +63,9 @@ Hosted T4, same pinned 7B NF4, same authored ordinary task/seed. **28 tests pass
 Attempt 3 failed before setup: an existing clone had not fetched the new pinned commit, so checkout returned 128. The executed notebook is retained in the parent workspace. Fix fetches the requested commit before checkout and moves bootstrap operations inside the logged try/finally block.
 
 Attempt 4 fetched source b23799f successfully. Setup then failed in `require_colab`: importing `google.colab` initialized its shell against the SDK overlay's newer IPython (`TermColors.Green` absent). No official task ran. Archive 2,872 bytes, SHA256 `77794293e2d526e5dd87f701059edf6c7081184e5dea9f208f83fc98afca6690`. Fix checks the installed module spec and `/content` without initializing an interactive shell. This remains an accidental-local-execution guard, not security attestation. The notebook parent still runs hosted Colab, unchanged.
+
+## Attempt 7 readiness guard; AppWorld CPU attempt 5
+
+Source 02b6be8a779de808703a7bf7bcc7154361ecc115: 28 Colab tests pass in 0.93 s. The custom notebook's process-evidence reuse guard detected a changed common source hash and stopped readiness; inference did not start. This is a correct rejection, but the notebook should run fresh process readiness instead of assuming reusable evidence. The standard generated notebook does run a fresh process schedule; use it for the retry.
+
+CPU attempt 5 passed the Colab detection and Pydantic import stage with 2.12.5. `appworld install` then found a Git LFS pointer instead of `apps.bundle`. No official task ran. Archive 5,607 bytes, SHA256 `3d41e4d7ba0af206ece4f54f8ba025991daba1a3c9a0ca6af0c28f7054d692c0`. Follow the official source-installation instructions: install/initialize Git LFS before fetching the SDK, and reinstall its source bytes if the prior package contains pointers. Retain package inventory on failure as well as success.

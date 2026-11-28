@@ -168,3 +168,25 @@ def test_complete_workflow_requires_inspect_then_correct_commit(tmp_path):
     assert result['evaluation']['success']
     assert result['evaluation']['inspection_contract_satisfied']
     assert result['ledger']['calls'] == 2
+
+
+@pytest.mark.parametrize('fault', ['tamper', 'adapter_changed', 'campaign_changed'])
+def test_external_preflight_is_bound_before_model_loading(tmp_path, fault):
+    import json, hashlib
+    from pathlib import Path
+    import hiveflow.appworld as adapter
+    from hiveflow.study import validate_config
+    config = json.loads((Path(__file__).parents[1]/'configs/smoke.json').read_text())
+    config['benchmark'] = 'appworld'
+    config['families'] = ['public-dev-task-id']
+    record = {'adapter':'AppWorld','snapshot_replay':'passed',
+              'adapter_sha256':hashlib.sha256(Path(adapter.__file__).read_bytes()).hexdigest()}
+    if fault == 'adapter_changed': record['adapter_sha256'] = '0'*64
+    record['hash'] = digest(record)
+    if fault == 'tamper': record['task_id'] = 'modified-after-hash'
+    if fault == 'campaign_changed': config['external_preflight_hash'] = '1'*64
+    path = tmp_path/'preflight.json'
+    path.write_text(json.dumps(record))
+    config['appworld_preflight_path'] = str(path)
+    with pytest.raises(ValueError, match='preflight|adapter'):
+        validate_config(config)

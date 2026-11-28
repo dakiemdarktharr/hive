@@ -84,6 +84,10 @@ def build():
     directory = ROOT / "notebooks"
     directory.mkdir(exist_ok=True)
     (directory / "Colab_Smoke.ipynb").write_text(json.dumps(notebook, indent=2), encoding="utf-8")
+    solver = json.loads(json.dumps(notebook))
+    solver['cells'][0] = {**markdown('# HiveFlow — bounded 7B workflow smoke\nSix development episodes: single-agent, self-refine and binary RICE at two logical schedulers, one authored ordinary task/seed. Not external benchmark evidence.\n'), 'id':'hiveflow-0'}
+    solver['cells'][3]['source'] = SMOKE.replace('smoke','solver-smoke').splitlines(True)
+    (directory/'Colab_Solver_Smoke.ipynb').write_text(json.dumps(solver,indent=2),encoding='utf-8')
     # Main campaign intentionally requires a fresh development/confirmation decision.
     study = json.loads(json.dumps(notebook))
     study["cells"][0] = {**markdown("# HiveFlow — development campaign\nRun the smoke notebook first. This diagnostic campaign is NOT external validation.\nPersist /content/hiveflow-evidence to your own mounted Drive for long runs. Never share OAuth tokens in notebooks.\nAppWorld preflight and frozen official task IDs are required before an AppWorld campaign.\n"), "id": "hiveflow-0"}
@@ -95,7 +99,7 @@ assert pathlib.Path('/content').exists()
 workspace=pathlib.Path('/content/HiveFlowAppWorld')
 evidence=pathlib.Path('/content/hiveflow-appworld-evidence')/time.strftime('%Y%m%d-%H%M%S')
 evidence.mkdir(parents=True,exist_ok=False)
-SOURCE_REF='b23799f61ca18b6f179d18bd2656f1415abb4311'
+SOURCE_REF='02b6be8a779de808703a7bf7bcc7154361ecc115'
 sys.path.insert(0,str(workspace/'src'))
 venv=pathlib.Path('/content/hiveflow-appworld-venv')
 env={**os.environ,'APPWORLD_ROOT':'/content/hiveflow-appworld-data'}
@@ -131,6 +135,10 @@ except Exception as exc:
     (evidence/'failure.json').write_text(json.dumps({'type':type(exc).__name__,'message':str(exc),'traceback':traceback.format_exc()},indent=2))
     print('Preflight failed; no LLM campaign started:',str(exc))
 finally:
+    try:
+        if (venv/'bin/python').exists(): command([str(venv/'bin/python'),'-m','pip','freeze'],'packages-final')
+    except Exception:
+        pass  # Retain the primary failure even if package inventory also fails.
     for name in ('appworld-preflight-manifest.json','appworld-compatibility.json'):
         if (pathlib.Path('/content')/name).exists(): shutil.copy2(pathlib.Path('/content')/name,evidence/name)
     (evidence/'commands.json').write_text(json.dumps(records,indent=2))

@@ -39,8 +39,16 @@ def validate_config(config):
         if not path or not Path(path).is_file():
             raise ValueError('Run and save the AppWorld compatibility preflight before model loading')
         preflight = json.loads(Path(path).read_text())
+        if preflight.get('hash') != digest({k:v for k,v in preflight.items() if k != 'hash'}):
+            raise ValueError('AppWorld preflight hash mismatch')
         if preflight.get('snapshot_replay') != 'passed' or preflight.get('adapter') != 'AppWorld':
             raise ValueError('AppWorld compatibility preflight did not pass')
+        import hashlib
+        adapter_hash = hashlib.sha256(Path(__file__).with_name('appworld.py').read_bytes()).hexdigest()
+        if preflight.get('adapter_sha256') != adapter_hash:
+            raise ValueError('AppWorld adapter changed after compatibility preflight')
+        if config.get('external_preflight_hash', preflight['hash']) != preflight['hash']:
+            raise ValueError('AppWorld preflight differs from the frozen campaign')
         validated_preflight = preflight.get('hash')
     if set(config['conditions']) - {'ordinary','stale','conflicting'}:
         raise ValueError('Unsupported task condition')
@@ -114,6 +122,7 @@ def _run(root, frozen_path, output, limit=None):
     root, output = Path(root), Path(output)
     manifest = json.loads(Path(frozen_path).read_text())
     verify_freeze(manifest)
+    validate_config(manifest['config'])
     if source_manifest(root) != manifest["sources"]:
         raise RuntimeError("Source changed after schedule freeze")
     output.mkdir(parents=True, exist_ok=True)
