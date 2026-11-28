@@ -26,8 +26,8 @@ def compact_schema(documents):
         if not key.isdecimal() or key in properties:
             raise ValueError('unique numeric public document IDs required')
         ids = [s['id'] for s in doc['sentences']]
-        if not ids or any(type(i) is not int or i < 0 for i in ids) or len(set(ids)) != len(ids):
-            raise ValueError('unique nonnegative public sentence IDs required')
+        if not ids or any(type(i) is not int for i in ids) or ids != list(range(len(ids))):
+            raise ValueError('contiguous zero-based public sentence IDs required by native SciFact')
         count = 1 + 2 * sum(math.comb(len(ids), n) for n in range(1, min(3, len(ids)) + 1))
         total += count
         if total > MAX_ENUM_VALUES:

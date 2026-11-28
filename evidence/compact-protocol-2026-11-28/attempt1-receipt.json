@@ -1,0 +1,12 @@
+{
+  "source": "6316f06d0b561a038fc120934a6f1d7042b66934",
+  "status": "failed_before_inference",
+  "tests_passed": 102,
+  "tests_failed": 1,
+  "test_seconds": 6.11,
+  "archive_bytes": 12228,
+  "archive_sha256": "9170a803683fa09e738a5edee6e207289e41445f1c9882d6e7150c706f305674",
+  "cause": "New fixture used sparse sentence IDs 0,2 while native SciFact requires 0..n-1; native post-validation rejected it.",
+  "next": "Correct fixture, reject non-contiguous public IDs before calls, rerun hosted checks from new source.",
+  "inference_run": false
+}

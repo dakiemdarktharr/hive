@@ -34,7 +34,7 @@ def main():
     tokenizer = AutoTokenizer.from_pretrained(model['id'], revision=model['revision'], trust_remote_code=False)
     data = build_token_enforcer_tokenizer_data(tokenizer)
     setup = time.perf_counter() - started
-    documents = [{'doc_id': '11', 'sentences': [{'id': 0}, {'id': 2}]},
+    documents = [{'doc_id': '11', 'sentences': [{'id': 0}, {'id': 1}, {'id': 2}]},
                  {'doc_id': '15', 'sentences': [{'id': 0}]}]
     schema = compact_schema(documents)
     prompt = tokenizer.apply_chat_template([{'role': 'user', 'content': 'Public structural test. JSON:'}],

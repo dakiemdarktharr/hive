@@ -8,7 +8,7 @@ from hiveflow.scifact_format import CONTRACT, SchemaModel, compact_schema, decod
 from hiveflow.scifact_preflight import run_case
 
 
-DOCS = [{'doc_id': '11', 'sentences': [{'id': 0, 'text': 'A.'}, {'id': 2, 'text': 'B.'}]},
+DOCS = [{'doc_id': '11', 'sentences': [{'id': 0, 'text': 'A.'}, {'id': 1, 'text': 'B.'}, {'id': 2, 'text': 'D.'}]},
         {'doc_id': '15', 'sentences': [{'id': 0, 'text': 'C.'}]}]
 
 
@@ -17,7 +17,7 @@ def test_compact_keeps_native_evidence_and_rejects_ambiguous_or_nonpublic_refere
     assert decode_compact_text('{"11":"S:0,2","15":"N"}', DOCS) == prediction
     assert encode_compact(prediction, DOCS) == {'11': 'S:0,2', '15': 'N'}
     for text in ('{"11":"S:0","11":"C:0","15":"N"}',
-                 '{"11":"S:1","15":"N"}', '{"11":"S:0,0","15":"N"}',
+                 '{"11":"S:3","15":"N"}', '{"11":"S:0,0","15":"N"}',
                  '{"11":"S:2,0","15":"N"}', '{"11":"N"}',
                  '{"11":"N","15":"N","999":"N"}'):
         with pytest.raises(ValueError):
@@ -31,10 +31,12 @@ def test_public_schema_contains_all_legal_choices_and_no_content_dependent_filte
         for sent in doc['sentences']:
             sent['text'] = 'Different text.'
     assert compact_schema(DOCS) == compact_schema(other)
-    assert set(compact_schema(DOCS)['properties']['11']['enum']) == {
-        'N', 'S:0', 'C:0', 'S:2', 'C:2', 'S:0,2', 'C:0,2'}
+    values = compact_schema(DOCS)['properties']['11']['enum']
+    assert len(values) == 15 and {'N', 'S:0,2', 'C:0,1,2'} <= set(values)
     with pytest.raises(ValueError):
         compact_schema([DOCS[0], DOCS[0]])
+    with pytest.raises(ValueError, match='contiguous'):
+        compact_schema([{'doc_id': '11', 'sentences': [{'id': 0}, {'id': 2}]}])
     with pytest.raises(ValueError, match='size limit'):
         compact_schema([{'doc_id': '11', 'sentences': [{'id': i} for i in range(100)]}])
 
@@ -86,5 +88,5 @@ def test_real_decoder_schema_accepts_legal_output_and_blocks_invalid_reference()
         return parser.can_end()
     assert accepts('{"11":"S:0,2","15":"N"}')
     assert accepts('{"15":"C:0","11":"N"}')
-    assert not accepts('{"11":"S:1","15":"N"}')
+    assert not accepts('{"11":"S:3","15":"N"}')
     assert not accepts('{"11":"N"}')

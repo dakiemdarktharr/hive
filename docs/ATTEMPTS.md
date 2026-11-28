@@ -155,3 +155,7 @@ Source `eeecb0a`, hosted CPU Colab: 95/95 tests in 2.197 s. The original hash-ve
 ## Fragment audit attempt 1 — full native parity passed, oracle only
 
 Source `a9a310c`, hosted CPU Colab: 95/95 tests, 2.110 s; 792/792 metric comparisons match for the complete 128-prediction panel. No model calls. Gold-guided completed-packet/partial-packet/sentence-union ceilings are 26/27/27 of 32, both unlimited and within the captured common budget. All include 14 free valid empty-gold answers. Successful nonempty minimum-cost choices each use one captured method; no need for cross-method composition is demonstrated. Gold-only pruning is a diagnostic, never a deployed HiveFlow result. [Full report and next gates](SCIFACT_FRAGMENT_AUDIT.md), [receipt](../evidence/fragment-audit-2026-11-28/attempt1-receipt.json). Raw archive 184,372 bytes, SHA256 `14617e97480bf0aa58f905c5a7f46ea173129ebecc0b278379f1bbb802b5707c`, verified privately.
+
+## Shared decoder contracts attempt 1 — failed before inference
+
+Source `6316f06`, Colab CPU: 102 passed, one failed in 6.110 s. The new fixture incorrectly used sparse sentence IDs 0,2; native SciFact validation correctly rejects sentence 2 for a two-sentence document. The fix makes the fixture native-valid and explicitly rejects non-contiguous public IDs before a model call. Tokenizer audit, singleton oracle rerun and GPU capture did not execute. [Retained failure archive and receipt](../evidence/compact-protocol-2026-11-28/attempt1-receipt.json). No failed result was discarded or converted into a positive result.
