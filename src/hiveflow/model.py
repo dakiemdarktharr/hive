@@ -6,6 +6,7 @@ import shutil
 import subprocess
 from .common import require_colab
 from .protocol import Reply
+from .common import digest
 
 
 class TransformersModel:
@@ -31,6 +32,17 @@ class TransformersModel:
         self.model = AutoModelForCausalLM.from_pretrained(config["id"], **options)
         self.model.eval()
         self.lock = threading.Lock()
+        self.decoder_data = None
+        self.decoder_setup_seconds = 0.
+        if config.get('json_decoder'):
+            from importlib.metadata import version
+            from .scifact_format import DECODER
+            if config['json_decoder'] != DECODER or version('lm-format-enforcer') != '0.11.3':
+                raise ValueError('pinned shared JSON decoder required')
+            from lmformatenforcer.integrations.transformers import build_token_enforcer_tokenizer_data
+            started = time.perf_counter()
+            self.decoder_data = build_token_enforcer_tokenizer_data(self.tokenizer)
+            self.decoder_setup_seconds = time.perf_counter() - started
 
     def tokens(self, prompt):
         text = self.tokenizer.apply_chat_template([{"role": "user", "content": prompt}],
@@ -40,7 +52,7 @@ class TransformersModel:
     def reservation(self, prompt):
         return self.tokens(prompt)["input_ids"].shape[1] + self.config["max_new_tokens"]
 
-    def generate(self, prompt, seed):
+    def generate(self, prompt, seed, *, json_schema=None):
         from transformers import set_seed
         with self.lock:
             set_seed(seed)
@@ -52,16 +64,29 @@ class TransformersModel:
             self.torch.cuda.reset_peak_memory_stats()
             start = time.perf_counter()
             cpu_start = time.process_time()
+            options = {}
+            decoding = None
+            if json_schema is not None:
+                if self.decoder_data is None:
+                    raise RuntimeError('JSON schema requested without configured shared decoder')
+                from lmformatenforcer import JsonSchemaParser
+                from lmformatenforcer.integrations.transformers import build_transformers_prefix_allowed_tokens_fn
+                options['prefix_allowed_tokens_fn'] = build_transformers_prefix_allowed_tokens_fn(
+                    self.decoder_data, JsonSchemaParser(json_schema))
+                decoding = {'decoder': self.config['json_decoder'], 'schema_sha256': digest(json_schema),
+                            'schema_setup_seconds': time.perf_counter() - start,
+                            'semantic_guarantee': False}
             with self.torch.inference_mode():
                 output = self.model.generate(**inputs, do_sample=self.config.get("temperature", 0) > 0,
                     max_new_tokens=self.config["max_new_tokens"],
                     pad_token_id=self.tokenizer.eos_token_id,
+                    **options,
                     **({"temperature": self.config["temperature"]} if self.config.get("temperature", 0) > 0 else {}))
             self.torch.cuda.synchronize()
             seconds = time.perf_counter() - start
             new = output[0, count:]
             return Reply(self.tokenizer.decode(new, skip_special_tokens=True), count, len(new), seconds,
-                         self.torch.cuda.max_memory_allocated(), time.process_time() - cpu_start)
+                         self.torch.cuda.max_memory_allocated(), time.process_time() - cpu_start, decoding)
 
     def metadata(self):
         import transformers
@@ -74,6 +99,8 @@ class TransformersModel:
                 "transformers": transformers.__version__,
                 "gpu": self.torch.cuda.get_device_name(), "cuda": self.torch.version.cuda,
                 "driver_record": driver, "free_disk_bytes": shutil.disk_usage('/content').free,
+                'json_decoder': self.config.get('json_decoder'),
+                'decoder_tokenizer_setup_seconds': self.decoder_setup_seconds,
                 "determinism": "seeded, not guaranteed bitwise across hardware/sessions"}
 
 
@@ -85,7 +112,7 @@ class ScriptedModel:
     def reservation(self, prompt):
         return len(prompt) + 300
 
-    def generate(self, prompt, seed):
+    def generate(self, prompt, seed, *, json_schema=None):
         text = next(self.replies)
         text = json.dumps(text) if isinstance(text, dict) else text
         return Reply(text, len(prompt), len(text), 0)

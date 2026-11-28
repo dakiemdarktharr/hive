@@ -1,0 +1,96 @@
+{
+  "started_utc": "2026-11-28T09:46:37.484537+00:00",
+  "runtime": "hosted Colab CPU",
+  "scope": "contract tests only; no effectiveness or novelty evidence",
+  "python": "3.13.18 (main, Oct 26 2026, 15:28:15) [GCC 13.3.0]",
+  "expected_source": "a9a310c036216cfe190d0768bfda5ed1d854e1b9",
+  "commands": [
+    {
+      "name": "source",
+      "command": [
+        "git",
+        "rev-parse",
+        "HEAD"
+      ],
+      "returncode": 0,
+      "seconds": 0.0024331929998879787
+    },
+    {
+      "name": "worktree",
+      "command": [
+        "git",
+        "status",
+        "--porcelain"
+      ],
+      "returncode": 0,
+      "seconds": 0.008087958000032813
+    },
+    {
+      "name": "tests",
+      "command": [
+        "/usr/bin/python3",
+        "-m",
+        "pytest",
+        "-q",
+        "--junitxml",
+        "/content/hiveflow-fragment-audit/20261128-094626/contracts/tests.xml"
+      ],
+      "returncode": 0,
+      "seconds": 4.253192279000359
+    },
+    {
+      "name": "packages",
+      "command": [
+        "/usr/bin/python3",
+        "-m",
+        "pip",
+        "freeze"
+      ],
+      "returncode": 0,
+      "seconds": 0.8507096600005752
+    }
+  ],
+  "source": "a9a310c036216cfe190d0768bfda5ed1d854e1b9",
+  "source_hashes": {
+    "src/hiveflow/__init__.py": "75ff3040aec07c1254a6931ee5c4e08a40d357856c04e9b36eb2c3d0be511b10",
+    "src/hiveflow/analysis.py": "69865f676c9ae900c4ee7dcd4faf0ba60d716045b85e119cac2046b8dae06609",
+    "src/hiveflow/appworld.py": "ad9c4e78dab3cb0e606bf0add1b7a0d060c53adf5074278217098d52650f679f",
+    "src/hiveflow/cli.py": "285a6943b871d7fd375d76cd658897f74e24783584f4b70164b0ad63733b8c9c",
+    "src/hiveflow/colab_artifacts.py": "2f90b65a60276199a26f2969aeaceeceb83bfeac28d3f938b88e2fa3fc028f8d",
+    "src/hiveflow/common.py": "b33ac0d1153132f28cd6f9fb2783334676001ee46dbb71ab073d6c6d2c1087cd",
+    "src/hiveflow/contrast.py": "ba42f29645bf2d013630241118496fceb3fbb17c55ffb8cc5f95e39ed95b3c0a",
+    "src/hiveflow/evidence.py": "47b038d7a046afc9b1d2a2aa2302dec6414738c9ce008bbfd24a4b3c1b4c7a92",
+    "src/hiveflow/evidence_commitment.py": "138520f669faa8a86854ecdf04b052054312638bee17bee65c68f269d239983e",
+    "src/hiveflow/evidence_diagnostics.py": "8f8650cc4cf5981e4dc4e3f927115d7158bfdd3ea30f9c0feb61416db3292500",
+    "src/hiveflow/evidence_runtime.py": "4145efa1f102d816950d2603fc466402e4d281a24f4b170febf9f223ca1f1853",
+    "src/hiveflow/experiments.py": "a6623fec0c3d5b1a5d172003c7706e66707f1aec15977d68aaff0c988745f27f",
+    "src/hiveflow/graph.py": "67cb8ebd160a2da332743f7afb1584cc5f9252ce3ac51f3952bb0927ee70e238",
+    "src/hiveflow/model.py": "e82b29fd04054e17d439c3c8684aa4b6a285ba4779b2c3bb72a73a82fe3192b2",
+    "src/hiveflow/parsing.py": "99fff31f873ad825e14338510bc8cf6e069ed016572734eda26f22d07287108a",
+    "src/hiveflow/process_lab.py": "f409eb0f1d3a8602e595385a15b607c366e2cefd5731a20787e5df35a5cc9f5a",
+    "src/hiveflow/protocol.py": "feab2fb7358b6fce0e1fba04535792a74d7cc9bbfefdb4b68ec85b386113d275",
+    "src/hiveflow/response_panel.py": "07583d3730e46353eba8f7a743684a6b5682af0f8bb4b2c10bc6dfaf6492185c",
+    "src/hiveflow/runtime.py": "6b1cdead68a5a1b28e92711567d7fce36770d1f7e983bdc288758ca6320b7102",
+    "src/hiveflow/sanity.py": "50bfa95bb04553d65be10d1f4577f5df7a95b9d1b85b48dc798b7181fc71f8c5",
+    "src/hiveflow/scheduler.py": "4e45a240e20dcb39241f79c23cf35e5c5a1f70283004ac9fafe0a2a553f7dfa8",
+    "src/hiveflow/scifact.py": "9574d4ecbe3c2f35407cf99d958e7ff3c4babaff50f480780012ba45c238c673",
+    "src/hiveflow/scifact_preflight.py": "b413198128e14920f4855cfc5d023ddd9f0a039cee96033f2b23024199e988dc",
+    "src/hiveflow/secondary_studies.py": "fb3f5cae9b558d8e9d9cd4c3817c7e753d8447e6ea88410a527929545ea5cce2",
+    "src/hiveflow/study.py": "477dbb12b934b1f1a457d7a4403f0fd27ef24ae1cb6a125fee87df42fe3c2dd7",
+    "src/hiveflow/tasks.py": "4e300152fe01a108914c4c354f30ef42dd0d09dc0b8ef4877d529d3d19d47e6e",
+    "src/hiveflow/tools.py": "cd1f642f4acc8d393ac0596dff3ad2942a77967f2570a44024ce1f2a00c27ec9",
+    "tests/test_contracts.py": "fa38b07b7681691f86c0fe78e0958c1e6642c57e3a08f63851bb71ff46374eaa",
+    "tests/test_contrast.py": "e602b7bc19718a22e06ab93e2ed83335f80c8fac276fc98cfecd96000637e258",
+    "tests/test_evidence.py": "0160b66bbf2c6bbce0291beb515939141488c6d7d0d01c51093d9f894e700c98",
+    "tests/test_evidence_commitment.py": "915e80ef3d0c98622530565fc5c9e159ed95af6915e0eb2949bb3e7c6117d5ca",
+    "tests/test_evidence_diagnostics.py": "343d71e4f184cb114988b290d7ddd04c95f9f94365dfb05d5e869e02a64ea3b9",
+    "tests/test_experiments.py": "6a2cd2c0232309e9d3143154cab7a12ec778e003dbd511a0c6ac9128265f36cf",
+    "tests/test_memory.py": "795b99cdda39190f4ab4c6278ee916f1503cc43b57b119e339a53d4c7cb3cea7",
+    "tests/test_response_panel.py": "7417917601f9ea565180548aa4720ff684741cd326be41ff61eba028db83c6af",
+    "tests/test_scifact.py": "b2a6c2e788590546ed84a9587f2d7b78c59e1d72ffe36c610e3fe88f2521489d",
+    "tests/test_study_design.py": "b26dfc2db84eaf690af516f1607b3923521f2fa4a080bae6ab842153159a6549"
+  },
+  "status": "passed",
+  "finished_utc": "2026-11-28T09:46:42.602916+00:00",
+  "wall_seconds": 5.118400639999891
+}

@@ -12,6 +12,7 @@ from .parsing import action_object
 from .protocol import Ledger
 from .scifact import SciFactView, prepare_scifact, read_jsonl, score_evidence, summarize_scores, validate_predictions
 from .tools import ToolLedger
+from .scifact_format import CONTRACT, DECODER, SchemaModel, compact_schema, decode_compact_text, encode_compact
 
 
 INSTRUCTIONS=(
@@ -21,7 +22,19 @@ INSTRUCTIONS=(
     'zero-based. Use at most three sentences for each selected abstract. Do not use outside knowledge. ')
 
 
-def prediction_prompt(claim,documents):
+def prediction_prompt(claim,documents,output_contract='per_document_predictions_v2'):
+    if output_contract==CONTRACT:
+        compact_schema(documents)  # Public size/reference guard before any model call.
+        return (INSTRUCTIONS+'\nGive exactly one entry for EACH supplied document. Return a JSON object '
+                'whose keys are the supplied document IDs and whose values are strings: '
+                '"N" for NOT_ENOUGH_INFO; "S:0,2" for SUPPORT using sentences 0 and 2; '
+                '"C:1" for CONTRADICT using sentence 1. Missing evidence uses "N". '
+                'Positive/negative evidence needs one to three distinct sentence IDs in ascending order, '
+                'forming a complete rationale. Examples illustrate format only. '
+                'Use only the actual supplied IDs; no explanations or Markdown.\nTASK DATA: '
+                +canonical({'claim':claim,'documents':documents})+'\nJSON:\n')
+    if output_contract!='per_document_predictions_v2':
+        raise ValueError('unknown output contract')
     schema={'type':'object','required':['predictions'],'additionalProperties':False,
             'properties':{'predictions':{'type':'array','minItems':len(documents),'maxItems':len(documents),
                 'items':{'type':'object','required':['doc_id','label','sentences'],'additionalProperties':False,
@@ -36,10 +49,15 @@ def prediction_prompt(claim,documents):
             +canonical({'claim':claim,'documents':documents})+'\nJSON:\n')
 
 
-def predict_with_repair(model,prompt,documents,seed,label,ledger):
+def predict_with_repair(model,prompt,documents,seed,label,ledger,output_contract='per_document_predictions_v2'):
+    if output_contract==CONTRACT:
+        model=SchemaModel(model,compact_schema(documents))
+    def validate(raw):
+        return (decode_compact_text(raw,documents) if output_contract==CONTRACT else
+                validate_predictions(action_object(raw),documents))
     raw=ledger.call(model,prompt,seed,label)
     try:
-        return validate_predictions(action_object(raw),documents),raw
+        return validate(raw),raw
     except (ValueError,TypeError) as exc:
         ledger.protocol_events.append({'kind':'schema_repair','label':label,
                                        'invalid_output_hash':digest(raw),'public_schema_error':str(exc)})
@@ -48,7 +66,7 @@ def predict_with_repair(model,prompt,documents,seed,label,ledger):
                 'Correct its format/references using the same supplied abstracts; no hidden answer is provided.\n'
                 'PREVIOUS OUTPUT: '+raw+'\nCONTRACT ERROR: '+str(exc)+'\nCorrect JSON only:\n')
         raw=ledger.call(model,repair,seed+100000,label+':schema_repair')
-        return validate_predictions(action_object(raw),documents),raw
+        return validate(raw),raw
 
 
 class DocumentPeer:
@@ -56,9 +74,9 @@ class DocumentPeer:
     def __init__(self,identity):
         self.identity=identity
 
-    def extract(self,model,claim,document,seed,ledger):
-        evidence,raw=predict_with_repair(model,prediction_prompt(claim,[document]),[document],seed,
-                                         'extract:'+self.identity,ledger)
+    def extract(self,model,claim,document,seed,ledger,output_contract='per_document_predictions_v2'):
+        evidence,raw=predict_with_repair(model,prediction_prompt(claim,[document],output_contract),[document],seed,
+                                         'extract:'+self.identity,ledger,output_contract)
         return evidence.get(document['doc_id']),raw
 
 
@@ -81,7 +99,7 @@ def vote_predictions(samples,documents):
     return combined
 
 
-def run_case(model,view,claim_id,method,seed,budget,top_k,progress=None):
+def run_case(model,view,claim_id,method,seed,budget,top_k,progress=None,output_contract='per_document_predictions_v2'):
     if method not in {'direct','direct_refine','direct_vote','peer_union'}:
         raise ValueError(method)
     ledger=Ledger(budget['max_calls'],budget['max_tokens'])
@@ -106,25 +124,27 @@ def run_case(model,view,claim_id,method,seed,budget,top_k,progress=None):
                               label='read public abstract') for r in ranked]
         claim=view.claims[str(claim_id)]['claim']
         if method in {'direct','direct_refine'}:
-            prompt=prediction_prompt(claim,documents)
-            prediction,raw=predict_with_repair(model,prompt,documents,seed,'direct',ledger)
+            prompt=prediction_prompt(claim,documents,output_contract)
+            prediction,raw=predict_with_repair(model,prompt,documents,seed,'direct',ledger,output_contract)
             if method=='direct_refine':
                 previous={'predictions':[{'doc_id':d['doc_id'],**prediction.get(d['doc_id'],
                              {'label':'NOT_ENOUGH_INFO','sentences':[]})} for d in documents]}
+                if output_contract==CONTRACT:
+                    previous=encode_compact(prediction,documents)
                 review=(prompt+'\nReview your previous predictions for direction, negation, scope, '
                         'and whether each rationale is complete. Keep correct choices. Use only the supplied '
                         'abstracts and return the same JSON schema.\nPREVIOUS PREDICTIONS: '+canonical(previous)+'\nJSON:\n')
-                prediction,raw=predict_with_repair(model,review,documents,seed+200000,'direct:self_refine',ledger)
+                prediction,raw=predict_with_repair(model,review,documents,seed+200000,'direct:self_refine',ledger,output_contract)
         elif method=='direct_vote':
-            prompt=prediction_prompt(claim,documents)
+            prompt=prediction_prompt(claim,documents,output_contract)
             for i in range(3):
-                evidence,raw=predict_with_repair(model,prompt,documents,seed+i,'direct:vote-'+str(i),ledger)
+                evidence,raw=predict_with_repair(model,prompt,documents,seed+i,'direct:vote-'+str(i),ledger,output_contract)
                 voters.append({'voter':'peer-'+str(i),'evidence':evidence,'raw_output_hash':digest(raw)})
             prediction=vote_predictions([p['evidence'] for p in voters],documents)
         else:
             for i,document in enumerate(documents):
                 peer=DocumentPeer('peer-'+str(i))
-                evidence,raw=peer.extract(model,claim,document,seed+i,ledger)
+                evidence,raw=peer.extract(model,claim,document,seed+i,ledger,output_contract)
                 reports.append({'peer':peer.identity,'doc_id':document['doc_id'],
                                 'document_hash':digest(document),'evidence':evidence,'raw':raw})
                 if evidence is not None:
@@ -151,8 +171,10 @@ def prepare_plan(root,config_path,data_path,out,*,panel=False):
     methods={'direct','direct_refine','peer_union'}|({'direct_vote'} if panel else set())
     if set(config['methods'])!=methods or len(config['methods'])!=len(methods):
         raise ValueError('unexpected preflight methods')
-    if config.get('output_contract')!='per_document_predictions_v2' or config.get('schema_repair_attempts')!=1:
-        raise ValueError('expected shared v2 output contract and one bounded structural repair')
+    if config.get('output_contract') not in {'per_document_predictions_v2',CONTRACT} or config.get('schema_repair_attempts')!=1:
+        raise ValueError('expected shared output contract and one bounded structural repair')
+    if config['output_contract']==CONTRACT and config['model'].get('json_decoder')!=DECODER:
+        raise ValueError('compact v3 requires pinned shared constrained decoder')
     limit=32 if panel else 12
     if type(config['case_count']) is not int or not 1<=config['case_count']<=limit:
         raise ValueError('training claim count exceeds the declared development limit')
@@ -221,7 +243,8 @@ def run_preflight(root,output,data_path,readiness_path):
             def progress(packet,row=row):
                 atomic_json(out/'progress'/(row['run_id']+'.json'),{**row,**packet})
             result=run_case(model,view,row['claim_id'],row['method'],row['seed'],
-                            manifest['config']['budget'],manifest['config']['top_k'],progress)
+                            manifest['config']['budget'],manifest['config']['top_k'],progress,
+                            output_contract=manifest['config']['output_contract'])
             result.update(run_id=row['run_id'],freeze_hash=manifest['hash'])
             atomic_json(target,result)
             rows.append(result)

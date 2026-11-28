@@ -33,7 +33,8 @@ def package(raw_dir,raw_archive,destination,stem):
         entries['contracts/'+name]=(raw_dir/'contracts'/name).read_bytes()
     for name in ('bootstrap-commands.json','gpu-gate.txt','fetch.txt','checkout.txt','install.txt'):
         entries[name]=(raw_dir/name).read_bytes()
-    call_fields={'label','seed','input_tokens','output_tokens','inference_seconds','prompt_hash','text_hash'}
+    call_fields={'label','seed','input_tokens','output_tokens','inference_seconds','prompt_hash','text_hash',
+                 'seconds','cpu_seconds','peak_vram_bytes','prompt_sha256','decoding'}
     attempt_fields={'label','seed','status','error','input_tokens','reserved_tokens','started_utc','finished_utc'}
     for p in sorted((plan/'scored').glob('*.json')):
         row=json.loads(p.read_text(encoding='utf-8'))

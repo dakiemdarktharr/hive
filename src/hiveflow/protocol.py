@@ -13,6 +13,7 @@ class Reply:
     seconds: float
     peak_vram_bytes: int | None = None
     cpu_seconds: float | None = None
+    decoding: dict | None = None
 
 
 class Model(Protocol):

@@ -6,7 +6,7 @@
       "id": "E00",
       "name": "runtime_contracts",
       "implemented": true,
-      "validation": "colab_95_pass_2.197_seconds_eeecb0a",
+      "validation": "a9a310c_Colab_CPU_95_pass_2.110s",
       "eligible_for_confirmation": false
     },
     {
@@ -104,7 +104,21 @@
       "id": "E14",
       "name": "native_scifact_reference_scorer_parity",
       "implemented": true,
-      "validation": "eeecb0a_126_of126_old_six_task_comparisons_match_no_inference_rerun",
+      "validation": "a9a310c_792_of792_full_32task_capture_comparisons_match_no_inference_rerun",
+      "eligible_for_confirmation": false
+    },
+    {
+      "id": "E15",
+      "name": "gold_only_fragment_ceiling",
+      "implemented": true,
+      "validation": "a9a310c_completed26_partial27_of32_budget_feasible_oracle_only_singleton_breakdown_pending",
+      "eligible_for_confirmation": false
+    },
+    {
+      "id": "E16",
+      "name": "shared_compact_constrained_output",
+      "implemented": true,
+      "validation": "static_prepared_hosted_tests_and_tokenizer_audit_pending",
       "eligible_for_confirmation": false
     }
   ],

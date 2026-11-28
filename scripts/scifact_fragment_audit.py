@@ -171,7 +171,7 @@ def main():
         items=[group[m] for m in METHODS]
         record={'claim_id':claim_id,'scope':'OFFLINE_ORACLE_ONLY','empty_gold':not bool(claim.evidence),
                 'gold_abstracts':len(claim.evidence),'retrieved_gold_abstracts':len({str(k) for k in claim.evidence}&retrieved),
-                'variants':{}}
+                'variants':{},'singleton_oracles':{}}
         for variant in variants:
             unlimited=compose(items,variant)
             best=None
@@ -183,6 +183,13 @@ def main():
                 rank=(candidate['complete'],candidate['covered_gold_abstracts'],-cost['model_calls'],-cost['model_tokens'])
                 if best is None or rank>best[0]:best=(rank,candidate)
             record['variants'][variant]={'unlimited':unlimited,'within_captured_envelope':best[1]}
+            record['singleton_oracles'][variant]={}
+            for row in items:
+                cost=feasible([row])
+                value=compose([row],variant)
+                record['singleton_oracles'][variant][row['method']]={
+                    **value,'cost':cost,
+                    'feasible_complete':not claim.evidence or cost is not None and value['complete']}
         fixed_feasible=not claim.evidence or any(row['error'] is None and row['score']['complete_abstract_success']
                                               and feasible([row]) is not None for row in items)
         if fixed_feasible and not record['variants']['completed_packets']['within_captured_envelope']['complete']:
@@ -203,6 +210,12 @@ def main():
             'nonempty_tasks_with_all_gold_retrieved':sum(not r['empty_gold'] and r['gold_abstracts']==r['retrieved_gold_abstracts'] for r in details),
             'oracle_complete_counts':{v:{scope:sum(r['variants'][v][scope]['complete'] for r in details)
                                         for scope in ('unlimited','within_captured_envelope')} for v in variants},
+            'singleton_pruning_oracle_counts':{v:{m:sum(r['singleton_oracles'][v][m]['feasible_complete']
+                                                        for r in details) for m in METHODS} for v in variants},
+            'tasks_requiring_multiple_captured_methods':{
+                v:sum(r['variants'][v]['within_captured_envelope']['complete'] and
+                      not any(x['feasible_complete'] for x in r['singleton_oracles'][v].values()) for r in details)
+                for v in variants},
             'components_with_incomplete_cost':sum(r['ledger']['cost_incomplete'] for r in rows),
             'limits':['Evaluator-only gold-guided choices, not a method or an online feature.',
                       'Every oracle includes the explicit free valid empty-evidence answer.',
