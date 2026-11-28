@@ -1,5 +1,5 @@
 {
-  "version": "2026-11-28",
+  "version": "2026-11-29",
   "objective": "equal-rank workflow and budgeted evidence allocation under uncertain dependence; legacy communication controls retained",
   "experiments": [
     {
@@ -127,6 +127,20 @@
       "implemented": true,
       "validation": "b644aca_109_contracts_pass_compact_192episode_pilot_not_launched_after_quality_gate_failure",
       "eligible_for_confirmation": false
+    },
+    {
+      "id": "E18",
+      "name": "contestable_veto_replay",
+      "implemented": true,
+      "validation": "9437c3b_192of192_raw_7c7dacc_audit_peer_0of5_correct_rescues_negative",
+      "eligible_for_confirmation": false
+    },
+    {
+      "id": "E19",
+      "name": "hotpot_source_obligation_development_pilot",
+      "implemented": true,
+      "validation": "code_and_frozen_config_written_hosted_contracts_and_inference_pending",
+      "eligible_for_confirmation": false
     }
   ],
   "research_candidate": {
@@ -143,15 +157,16 @@
     "current_scope": "serial logical peers, private observed history, shared-history control; not concurrent autonomous decomposition",
     "validation": "Colab contract tests; no external LLM transfer study"
   },
-  "active_research_scope": "docs/RESEARCH_RESET.md",
+  "active_research_scope": "docs/SOURCE_OBLIGATION_SPEC.md",
   "development_candidate": {
-    "name": "evidence allocation under uncertain dependence",
-    "implemented": "bounded kernel and serial peer/emulator harness only",
-    "architecture": "docs/ADR-003-evidence-ambiguity.md",
-    "validation": "bounded kernel contracts passed; external baseline preflight only; proposed-policy study pending",
-    "novelty_status": "provisional; robust sequential planning inherited; classical overlap unresolved",
-    "model_set_elicitation_implemented": false,
-    "external_acquisition_adapter_implemented": false,
+    "name": "receiver-specific source-bound obligation acquisition",
+    "implemented": "HotpotQA development pilot code and six controls written; no hosted validation yet",
+    "architecture": "docs/SOURCE_OBLIGATION_SPEC.md",
+    "validation": "pending Colab contract and model pilot",
+    "novelty_status": "uncertain; witness contracts and provenance-aware retrieval already covered; current title router is only a probe",
+    "receiver_bound_witness_implemented": true,
+    "external_acquisition_adapter_implemented": true,
+    "hosted_model_inference": false,
     "confirmation_eligible": false
   }
 }

@@ -1,5 +1,7 @@
 # HiveFlow: roadmap nghiên cứu và phát triển đến IJCAI 2027
 
+**Cập nhật 29/11/2026:** CMT và typed veto appeal không qua các gate hiệu quả/novelty đã nêu. [Replay 192 episode](SCIFACT_CONTESTABLE_VETO_REPLAY_REPORT.md) là kết quả âm tính; không dùng để claim ưu thế. [Rà soát Undermind hậu kết quả](sources/undermind-postnegative-scope-2026-11-28.md) chỉ ra cả receiver-bound witness cũng đã có trong prior art. Ứng viên thăm dò hiện tại là [source-bound obligation trên HotpotQA](SOURCE_OBLIGATION_SPEC.md): chọn nguồn còn thiếu giữa các peer đồng cấp và kiểm tra chứng cứ theo từng người nhận. Heuristic title/root hiện mới là probe, chưa đủ novelty cho IJCAI. Chỉ chuyển sang confirmation và bản thảo có kết quả nếu probe dẫn đến một thuật toán khác biệt, thắng các baseline mạnh theo lịch đã khóa. Các mốc ngày dưới đây là lịch dự kiến ban đầu, không phải bằng chứng gate đã qua.
+
 Chốt ngày 28/11/2026. Tác giả duy nhất: **Lưu Anh Khôi, UEH**. Đây là kế hoạch nghiên cứu; mức cạnh tranh và kết luận phụ thuộc dữ liệu. Chạy kiểm thử và suy luận trên **Colab Pro+ của daethphate@gmail.com**. Không thuê GPU, không gọi API model trả phí. Bản này thay thế lịch dùng local/cloud thuê trong roadmap 17/11, giữ nguyên mục tiêu agent đồng cấp.
 
 ## Điểm cuối và scope

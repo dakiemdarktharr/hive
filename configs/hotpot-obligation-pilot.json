@@ -1,0 +1,35 @@
+{
+  "stage": "development_source_obligation_pilot",
+  "confirmation_eligible": false,
+  "dataset": "hotpotqa/hotpot_qa",
+  "dataset_revision": "1908d6afbbead072334abe2965f91bd2709910ab",
+  "dataset_config": "distractor",
+  "split": "train",
+  "dataset_rows": 90447,
+  "case_count": 8,
+  "offset_seed": 20261207,
+  "schedule_seed": 20261208,
+  "peer_count": 4,
+  "max_witnesses": 2,
+  "arms": ["no_message", "self_reflect", "source_blind", "peer_obligation", "full_info", "full_info_reflect"],
+  "episodes": 48,
+  "budget": {"max_calls": 2, "max_tokens": 20000},
+  "model": {
+    "id": "Qwen/Qwen2.5-7B-Instruct",
+    "revision": "a09a35458c702b33eeacc393d103063234e8bc28",
+    "quantization": "nf4",
+    "context_limit": 16384,
+    "max_new_tokens": 384,
+    "temperature": 0.5,
+    "json_decoder": "lm-format-enforcer==0.11.3"
+  },
+  "development_gate": {
+    "peer_vs_source_blind_answer_f1_min_delta": 0.05,
+    "peer_vs_self_reflect_answer_f1_min_delta": 0.05,
+    "peer_vs_full_info_reflect_answer_f1_min_delta": -0.05,
+    "peer_vs_full_info_reflect_input_token_ratio_max": 0.75,
+    "zero_invalid_or_false_citations": true,
+    "interpretation": "Pilot is diagnostic only; eight training cases and one run cannot pass a paper gate"
+  },
+  "scope": "HotpotQA training subset selected without gold; 10 recorded paragraphs split by title hash among rotating equal peers; one GPU process is not physical decentralized deployment"
+}
