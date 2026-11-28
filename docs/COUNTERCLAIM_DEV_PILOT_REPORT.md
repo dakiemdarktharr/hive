@@ -25,7 +25,7 @@ The Colab runtime copied results to the author's Google Drive as they arrived, t
 
 These are **custom normalized answer-set scores**, not the official RAMDocs or ContraQA scores. Inference seconds sum model-call time, not network or distributed-system latency.
 
-| Arm | n | Exact | Answer F1 | Conflict detection | Calls | Input tokens | Output tokens | Inference seconds | Errors |
+| Arm | n | Exact | Answer F1 | Resolution proxy* | Calls | Input tokens | Output tokens | Inference seconds | Errors |
 | --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
 | `no_message` | 8 | 0.125 | 0.2708 | 0.500 | 8 | 6,688 | 419 | 43.0 | 0 |
 | `full_info` | 8 | 0.000 | 0.1875 | 0.500 | 8 | 16,367 | 984 | 112.6 | 3 |
@@ -33,6 +33,8 @@ These are **custom normalized answer-set scores**, not the official RAMDocs or C
 | `contrast` | 8 | 0.125 | 0.2708 | 0.500 | 33 | 23,358 | 3,511 | 377.9 | 0 |
 
 `contrast − flat` and `contrast − no_message` were **0 exact and 0 F1**, with 0 wins, 0 losses and 8 ties each. Against `full_info`, `contrast` had +0.125 exact and +0.0833 F1 (1 win, 0 losses, 7 ties), but the one-call comparator had **three validation errors** and much lower cost. This is not credible superiority evidence. Eight selected development cases do not support a population-level effect estimate.
+
+*The “resolution proxy” column is retained from the frozen scorer but **should not be interpreted as conflict-detection correctness**. A later v2 audit found that `resolution` was often inconsistent with answer cardinality and that ordinary questions can have several non-conflicting valid answers. V1 did not independently validate this field; a future contract must use a separate typed conflict flag. Exact/F1 do not rely on `resolution`.*
 
 Both ContraQA conflict cases and both ordinary cases had exact 0 and F1 0 **in every arm**. For four RAMDocs cases, `contrast`, `flat` and `no_message` each had exact 0.25 and F1 0.5417; `full_info` had exact 0 and F1 0.375, with one error. Sampled ContraQA conflict gold was `[True, False]`, while the output contract requested free-form text answers. Another ordinary case had sentence-length gold. This task-output mismatch makes the ContraQA floor hard to interpret as reasoning failure. The schema isolation check did not establish score compatibility.
 

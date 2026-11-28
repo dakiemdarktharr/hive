@@ -24,7 +24,7 @@ The Drive copies were re-read and hash-verified; the synchronization thread repo
 
 These are **custom normalized answer-set scores**, not the datasets' official paper scores. Inference seconds sum model calls. Failures remain in each arm's eight-case denominator.
 
-| Arm | n | Exact | Answer F1 | Conflict detection | Calls | Input tokens | Output tokens | Inference seconds | Errors | Selected / rejected warrants |
+| Arm | n | Exact | Answer F1 | Resolution proxy* | Calls | Input tokens | Output tokens | Inference seconds | Errors | Selected / rejected warrants |
 | --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
 | `no_message` | 8 | 0.250 | 0.5000 | 0.625 | 8 | 6,820 | 307 | 34.5 | 0 | 0 / 0 |
 | `full_info` | 8 | 0.125 | 0.5833 | 0.375 | 8 | 16,531 | 517 | 64.5 | 0 | 0 / 0 |
@@ -32,6 +32,8 @@ These are **custom normalized answer-set scores**, not the datasets' official pa
 | `contrast` | 8 | 0.250 | 0.6307 | 0.625 | 38 | 30,916 | 1,298 | 139.0 | 0 | 15 / 3 |
 
 Paired `contrast − flat`: **0 exact**, **−0.0152 F1**, 0 exact wins/0 losses/8 ties. `contrast − no_message`: **0 exact**, **+0.1307 F1**, 1 exact win/1 loss/6 ties, at 38 versus 8 calls and 32,214 versus 7,127 total tokens. `contrast − full_info`: +0.125 exact, +0.0473 F1, 1 win/0 losses/7 ties, but the eight-case central all-document arm used eight calls and 17,048 total tokens. None establishes a cost-adjusted advantage; adaptive central retrieval and IMP-style controls have not yet been run.
+
+*The recorded “resolution proxy” is **not a valid conflict-detection measure**. The scorer compared `resolution=multiple` with the dataset conflict label, but `multiple` also describes more than one non-conflicting answer, and the model sometimes returned one answer with `multiple` or several with `unresolved`. A post-capture audit of the raw outputs found resolution/cardinality mismatches in **2/8 `no_message`, 4/8 `full_info`, 5/8 `flat` and 5/8 `contrast`** episodes. These numeric proxy values are retained as originally computed, not used for scientific conclusions. The next output contract must ask for an independent typed conflict flag and validate it. Exact/F1 values above do not depend on `resolution` and remain unchanged.*
 
 | Stratum (cases per arm) | `no_message` exact / F1 | `full_info` exact / F1 | `flat` exact / F1 | `contrast` exact / F1 |
 | --- | --- | --- | --- | --- |
@@ -45,7 +47,7 @@ All four arms scored better than their v1 counterparts after the **shared** outp
 
 ## Strengths, limits, paper readiness and next release
 
-The strengths are exact original-source byte transfer without model quote copying, equal software/decoder rules across arms, complete capture, independent score agreement and verified private retention. The weak points are an unchanged exact score versus `flat`, a harmful conflict flip, higher compute cost, only eight development cases, two difficult long-form ordinary cases, no evidence-entailment audit and no strong adaptive central/IMP control. No run-level confidence bound from this pilot would justify generalization. **This version is not ready for a result-bearing IJCAI draft or confirmation.** It also gives no physical HA evidence.
+The strengths are exact original-source byte transfer without model quote copying, equal software/decoder rules across arms, complete capture, independent answer-score agreement and verified private retention. The weak points are an unchanged exact score versus `flat`, a harmful conflict flip, higher compute cost, only eight development cases, an invalid conflict proxy, two difficult long-form ordinary cases, no evidence-entailment audit and no strong adaptive central/IMP control. No run-level confidence bound from this pilot would justify generalization. **This version is not ready for a result-bearing IJCAI draft or confirmation.** It also gives no physical HA evidence.
 
 The next release will (1) retire the present Jaccard/divergence ranker as a paper claim; (2) implement and freeze a genuinely different peer admission rule only after a closer method-level audit against [IMP, ExComm, ArbGraph and Best-of-Evidence](sources/post-hotpot-prior-art-and-conflict-scope-2026-11-29.md); (3) build fair all-document, adaptive central, IMP-style, flat and exact-emulator controls with the same source registry, output contract, model and budget; (4) run a larger balanced **development** schedule with RAMDocs ordinary/ambiguity/misinformation cells and ContraQA conflict/ordinary cells, including all failures; and (5) audit source entailment and decide a task-compatible metric before any sealed confirmation. If no rule beats `flat` and central adaptive retrieval without harming ordinary cases, narrow or abandon the algorithmic claim rather than tuning the holdout. Only a successful frozen confirmation could justify compiling new result-bearing LaTeX.
 
