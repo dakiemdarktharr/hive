@@ -1,0 +1,33 @@
+{
+  "status": "passed_analysis_regression",
+  "source": "b30105b58e0a759f14fa9515fcdfecda52f24cbd",
+  "runtime": "hosted Colab CPU",
+  "raw_private_archive": {
+    "path": "D:/hive/results/hiveflow/pruning-analysis-contracts-b301.tar.xz",
+    "bytes": 220700,
+    "sha256": "f03ae601d0c845d63b5bbde1b0ff7c3f06019654da2607f843d50b101630ee9f"
+  },
+  "public_summary": {
+    "path": "evidence/pruning-controls-2026-11-28/analysis-regression-attempt1-summary.json",
+    "bytes": 4310,
+    "sha256": "689c6f1a427653cf0f46d49ebc454c701cc196196ce5f5e538e552b28e7ee939"
+  },
+  "contracts": {
+    "passed": 117,
+    "failed": 0,
+    "seconds": 4.99
+  },
+  "capture_source": "e5a8f6ed5bf06a9dee7166401daf7acf6908f025",
+  "capture_freeze_hash": "eeb4fedc260b5ee3d167b4ffc53e99ccf97cd328d8b6cb7794f7f5f62affdb61",
+  "captured_methods": [
+    "direct",
+    "direct_refine",
+    "direct_vote",
+    "peer_union"
+  ],
+  "original_scorer_comparisons": 792,
+  "original_scorer_mismatches": 0,
+  "new_model_inference": false,
+  "pruning_transition_path_exercised": false,
+  "scope": "Complete compact four-arm regression of updated scorer/paired analysis; six-arm transition path awaits pilot capture."
+}
