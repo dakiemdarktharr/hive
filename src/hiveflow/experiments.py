@@ -58,6 +58,7 @@ def paired_handoff(model, factory, capsule, seed, budget, altered_message=None, 
     results = []
     for variant, message in variants:
         env = restore_environment(factory, capsule)
+        env.tools.max_online_calls = budget.get('max_tool_calls',10000)
         history = copy.deepcopy(capsule["history_before"])
         ledger = Ledger(budget["max_calls"], budget["max_tokens"],
                         progress=(lambda event: progress({"variant": variant, **event})) if progress else None)
@@ -83,6 +84,8 @@ def paired_handoff(model, factory, capsule, seed, budget, altered_message=None, 
             "checkpoint_hash": digest(capsule["checkpoint"]), "evaluation": evaluation,
             "error": error, "steps": steps, "calls": ledger.calls, "attempts": ledger.attempts,
             "ledger": ledger.summary(), "wall_seconds": time.perf_counter() - started})
+        results[-1]['tool_calls'] = env.tools.attempts
+        results[-1]['tool_ledger'] = env.tools.summary()
     absent = results[0]["evaluation"]["success"]
     for result in results:
         current = result["evaluation"]["success"]

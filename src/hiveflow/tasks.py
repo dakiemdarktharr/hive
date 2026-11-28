@@ -4,6 +4,7 @@ import json
 import random
 from .common import digest
 from .parsing import action_object
+from .tools import ToolLedger
 
 
 class Diagnostic:
@@ -21,6 +22,7 @@ class Diagnostic:
         self.selected = None
         self.attempts = 0
         self.inspected = False
+        self.tools = ToolLedger()
         self.contract = {"goal": f"Select the cheapest available {family} item; break ties by id. "
                                 "Inspect the current list before committing.",
                          "actions": [{"op": "inspect"}, {"op": "commit", "id": "observed-item-id", "version": 0}],
@@ -69,9 +71,28 @@ class Diagnostic:
 
     def preview(self, snapshot, action):
         # No expected optimal id, reference answer or final test enters this public API.
-        return self._check(snapshot, action)
+        return self.tools.call(action,lambda:self._check(snapshot,action),label='public_preview')
+
+    @property
+    def api_invocations(self):
+        return len(self.tools.attempts)
+
+    def probe_cost(self, snapshot, action):
+        return 1
+
+    def probe(self, snapshot, action):
+        if digest(self.snapshot()) != digest(snapshot):
+            raise RuntimeError('stale_probe_checkpoint')
+        if action != {'op':'inspect'}:
+            return {'valid':False,'data_available':False,'reason':'probe_not_read_only'}
+        return self.tools.call(action,lambda:{'valid':True,'data_available':True,
+            'data':{'items':copy.deepcopy(snapshot['rows'])},
+            'capability':{'method':'READ','basis':'authored inspect contract'}},label='contrast_probe')
 
     def step(self, action, expected):
+        return self.tools.call(action,lambda:self._step(action,expected),label='live')
+
+    def _step(self, action, expected):
         if digest(self.snapshot()) != digest(expected):
             return {"valid": False, "reason": "stale_state"}
         check = self._check(expected, action)

@@ -129,8 +129,9 @@ try:
     command([sys.executable,'-m','venv','--without-pip','--system-site-packages',str(venv)],'venv')
     py=str(venv/'bin/python')
     command([sys.executable,'-m','pip','--python',str(venv),'install','-e',str(workspace)],'hiveflow-install')
-    command([py,'scripts/colab_appworld_setup.py'],'appworld-setup')
+    command([sys.executable,'-m','pip','--python',str(venv),'install','pytest==8.4.2'],'test-dependencies')
     command([py,'-m','pytest','-q','tests','--junitxml='+str(evidence/'tests.xml')],'tests')
+    command([py,'scripts/colab_appworld_setup.py'],'appworld-setup')
     command([py,'-m','hiveflow.cli','process-smoke','--out',str(evidence/'process')],'process-readiness')
     command([py,'-m','pip','freeze'],'packages')
 except Exception as exc:

@@ -1,0 +1,48 @@
+{
+  "stage": "smoke",
+  "benchmark": "diagnostic",
+  "model": {
+    "id": "Qwen/Qwen2.5-Coder-7B-Instruct",
+    "revision": "c03e6d358207e414f1eca0bb1891e29f1db0e242",
+    "quantization": "nf4",
+    "context_limit": 16384,
+    "max_new_tokens": 512,
+    "temperature": 0.2
+  },
+  "seeds": [
+    173
+  ],
+  "families": [
+    "inventory"
+  ],
+  "conditions": [
+    "ordinary"
+  ],
+  "methods": [
+    "single_agent",
+    "blind_share",
+    "rice",
+    "cmt",
+    "cmt_self_pair",
+    "single_refute",
+    "cmt_random",
+    "cmt_full_scan"
+  ],
+  "topologies": [
+    "peer_pull",
+    "centralized_ha"
+  ],
+  "schedule_seed": 20261128,
+  "budget": {
+    "max_steps": 4,
+    "max_calls": 18,
+    "max_tokens": 64000,
+    "max_tool_calls": 128
+  },
+  "memory_policy": "peer_local",
+  "message_source": "observed_history",
+  "contrast": {
+    "max_probes": 3,
+    "max_probe_api_calls": 24
+  }
+}

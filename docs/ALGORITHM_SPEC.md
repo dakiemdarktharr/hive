@@ -1,6 +1,6 @@
 # CMT: đặc tả ứng viên và gate triển khai
 
-Trạng thái 28/11/2026: **chưa triển khai, chưa chứng minh mới, chưa có kết quả CMT**. `protocol.py` chỉ triển khai RICE nhị phân và controls. Đây là đặc tả để tránh viết code hoặc chạy campaign trước khi biết cần kiểm tra giả thuyết nào.
+Trạng thái 28/11/2026: **prototype đang được kiểm thử Colab; chưa chứng minh mới, chưa có kết quả LLM CMT**. `contrast.py` triển khai DSL, đăng ký test plan và probe controller; `protocol.py` có CMT và controls. [Quyết định triển khai và lịch validation](ADR-002-contrast-and-memory.md). Dữ liệu v0.1 vẫn chỉ đo binary RICE, không được đổi nhãn thành kết quả CMT.
 
 ## Câu hỏi hẹp
 

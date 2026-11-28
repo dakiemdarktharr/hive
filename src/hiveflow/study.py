@@ -26,8 +26,18 @@ def validate_config(config):
             raise ValueError('Empty or duplicate schedule values: ' + key)
     if set(config['topologies']) - {'peer_pull', 'centralized_ha'}:
         raise ValueError('Unknown topology')
-    if set(config['methods']) - {'single_agent','no_message','blind_share','public_gate','self_check','self_refine','rice','rice_budgeted','rice_unbound'}:
+    if set(config['methods']) - {'single_agent','no_message','blind_share','public_gate','self_check','self_refine','rice','rice_budgeted','rice_unbound',
+                                 'cmt','cmt_random','cmt_full_scan','cmt_self_pair','single_refute'}:
         raise ValueError('Unknown method')
+    if config.get('memory_policy','shared_history') not in {'shared_history','peer_local'}:
+        raise ValueError('Unknown memory policy')
+    if config.get('message_source','observed_history') not in {'observed_history','authored_donor'}:
+        raise ValueError('Unknown message source')
+    if 'max_tool_calls' in config['budget'] and (type(config['budget']['max_tool_calls']) is not int or config['budget']['max_tool_calls']<1):
+        raise ValueError('Invalid tool budget')
+    if any(type(config.get('contrast',{}).get(k,default)) is not int or config.get('contrast',{}).get(k,default)<1
+           for k,default in [('max_probes',3),('max_probe_api_calls',48)]):
+        raise ValueError('Invalid contrast budget')
     if any(type(config['budget'].get(key)) is not int or config['budget'][key] <= 0
            for key in ('max_steps','max_calls','max_tokens')):
         raise ValueError('Budgets must be positive integers')
@@ -52,6 +62,9 @@ def validate_config(config):
         validated_preflight = preflight.get('hash')
     if set(config['conditions']) - {'ordinary','stale','conflicting'}:
         raise ValueError('Unsupported task condition')
+    if set(config['conditions']) != {'ordinary'} and (
+            config['benchmark']=='appworld' or config.get('message_source','observed_history')!='authored_donor'):
+        raise ValueError('Stale/conflicting conditions currently require the authored diagnostic donor; no natural perturbation is implemented')
     for policy in config.get('public_check_policies', []):
         if policy.get('mode') not in {'identity','noise','timeout','uninformative'} or not 0 <= policy.get('rate', -1) <= 1:
             raise ValueError('Invalid public check policy')
@@ -165,6 +178,9 @@ def _run(root, frozen_path, output, limit=None):
                 result = {**episode(model, env, row["method"], row["seed"], graph,
                     scheduler=scheduler, progress=lambda event: atomic_json(active, {**row, "session": session_id, **event}),
                     preview_policy=perturbation,
+                    memory_policy=manifest['config'].get('memory_policy','shared_history'),
+                    message_source=manifest['config'].get('message_source','observed_history'),
+                    contrast_options=manifest['config'].get('contrast',{}),
                     **manifest["config"]["budget"]), **row, "session": session_id}
                 result["public_check_interventions"] = perturbation.events
             except Exception as exc:

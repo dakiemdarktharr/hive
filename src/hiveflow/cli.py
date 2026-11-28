@@ -68,6 +68,14 @@ def main():
         live = env.step(action, state)
         if preview != live or not preview["valid"]:
             raise RuntimeError("AppWorld replay/public-check preflight failed")
+        state = env.snapshot()
+        get_probe = env.probe(state,action)
+        if get_probe.get('valid') is not True or get_probe.get('data_available') is not True:
+            raise RuntimeError('AppWorld documented-GET probe failed')
+        if env.snapshot()!=state: raise RuntimeError('AppWorld probe changed live state')
+        write_probe = env.probe(state,{'app':'supervisor','api':'complete_task','arguments':{}})
+        if write_probe.get('valid') is not False or env.snapshot()!=state:
+            raise RuntimeError('AppWorld mutating probe was not rejected')
         # Exercise error handling and a completion marker through the same adapter.
         # This still does not validate arbitrary app mutations or solve the task.
         state = env.snapshot()
@@ -85,7 +93,8 @@ def main():
         result = {"snapshot_replay": "passed", "evaluation": evaluation,
                   "adapter": "AppWorld", "task_id": args.task,
                   "capabilities": {'discovery_replay':True, 'error_isolation':True,
-                                   'completion_marker_replay':True},
+                                   'completion_marker_replay':True,'structured_tool_output':True,
+                                   'documented_get_probe':True,'mutating_probe_rejected':True},
                   "unvalidated": ['arbitrary app writes', 'long trajectories', 'LLM solver quality'],
                   "status": "compatibility only; not solver quality or benchmark success"}
         if args.out:

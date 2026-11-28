@@ -43,4 +43,4 @@ The sole author is **Lưu Anh Khôi, UEH**. `paper/named.tex` and `paper/anonymo
 
 The PDFs are a scaffold, with tasks for the author and audited result tables. They do not contain an AI-written initial manuscript. The [current CFP](https://2027.ijcai.org/ijcai-2027-call-for-papers-main-track/) permits AI research assistance and polishing author-written text, but prohibits AI-generated initial paper text. Record assisted experiments/analysis and recheck the policy before submission.
 
-Binary RICE fails the strong [novelty gate](docs/NOVELTY_GATE.md). The narrower [CMT specification](docs/ALGORITHM_SPEC.md) is not implemented or established as highly novel. This is a tested foundation, not all future paper experiments. Acceptance and broad superiority are not implied by smoke tests.
+Binary RICE fails the strong [novelty gate](docs/NOVELTY_GATE.md). The narrower [CMT prototype](docs/ALGORITHM_SPEC.md) and peer-local memories are now under Colab validation; they are not established as highly novel. The published v0.1 results do not include CMT. Acceptance and broad superiority are not implied by smoke tests.
