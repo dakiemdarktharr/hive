@@ -1,0 +1,25 @@
+{
+  "adapter": "AppWorld",
+  "adapter_sha256": "ad9c4e78dab3cb0e606bf0add1b7a0d060c53adf5074278217098d52650f679f",
+  "capabilities": {
+    "completion_marker_replay": true,
+    "discovery_replay": true,
+    "documented_get_probe": true,
+    "error_isolation": true,
+    "mutating_probe_rejected": true,
+    "structured_tool_output": true
+  },
+  "hash": "204abd405c4012a0d89a90f1255c1da403416422e2f594554012c5c82250a1ab",
+  "snapshot_replay": "passed",
+  "status": "compatibility only; not solver quality or benchmark success",
+  "task_id": "0d8a4ee_1",
+  "unvalidated": [
+    "arbitrary app writes",
+    "long trajectories",
+    "LLM solver quality"
+  ],
+  "hiveflow_source": "78c6dad7b55cc857ef90e06d7b5b4db0194b18d5",
+  "raw_archive_sha256": "99285eedf55b6c24eae5d47e02e7d3217b440ddc2a88145f423d0ad995d2c6a9",
+  "raw_archive_bytes": 400072,
+  "raw_distribution": "author workspace; official task/evaluator content excluded from public package"
+}

@@ -31,6 +31,11 @@ def validate_config(config):
         raise ValueError('Unknown method')
     if config.get('memory_policy','shared_history') not in {'shared_history','peer_local'}:
         raise ValueError('Unknown memory policy')
+    memories = config.get('memory_policies',[config.get('memory_policy','shared_history')])
+    if not isinstance(memories,list) or not memories or any(m not in {'shared_history','peer_local'} for m in memories) or len(set(memories))!=len(memories):
+        raise ValueError('Invalid memory policy schedule')
+    if 'memory_policy' in config and 'memory_policies' in config:
+        raise ValueError('Choose memory_policy or memory_policies, not both')
     if config.get('message_source','observed_history') not in {'observed_history','authored_donor'}:
         raise ValueError('Unknown message source')
     if 'max_tool_calls' in config['budget'] and (type(config['budget']['max_tool_calls']) is not int or config['budget']['max_tool_calls']<1):
@@ -91,9 +96,10 @@ def freeze(root, config_path, destination):
                 for method in config["methods"]:
                     for topology in config["topologies"]:
                         for check in config.get("public_check_policies", [{"mode": "identity", "rate": 0}]):
-                            row = dict(seed=seed, family=family, condition=condition,
-                                       method=method, topology=topology, public_check_policy=check)
-                            schedule.append({**row, "run_id": digest(row)[:20]})
+                            for memory in config.get('memory_policies',[config.get('memory_policy','shared_history')]):
+                                row = dict(seed=seed, family=family, condition=condition,
+                                           method=method, topology=topology, public_check_policy=check,memory_policy=memory)
+                                schedule.append({**row, "run_id": digest(row)[:20]})
     random.Random(config["schedule_seed"]).shuffle(schedule)
     manifest = {"schema": 1, "created_utc": time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime()),
                 "config": config, "schedule": schedule, "sources": source_manifest(root),
@@ -178,7 +184,7 @@ def _run(root, frozen_path, output, limit=None):
                 result = {**episode(model, env, row["method"], row["seed"], graph,
                     scheduler=scheduler, progress=lambda event: atomic_json(active, {**row, "session": session_id, **event}),
                     preview_policy=perturbation,
-                    memory_policy=manifest['config'].get('memory_policy','shared_history'),
+                    memory_policy=row.get('memory_policy',manifest['config'].get('memory_policy','shared_history')),
                     message_source=manifest['config'].get('message_source','observed_history'),
                     contrast_options=manifest['config'].get('contrast',{}),
                     **manifest["config"]["budget"]), **row, "session": session_id}
