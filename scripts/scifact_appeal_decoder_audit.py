@@ -39,15 +39,15 @@ def main():
     target, allowed = '38587347', [0, 5, 24]
     fixtures = [
         ('appeal', json.dumps({'doc_id': target, 'sentence_ids': [5, 24],
-          'claim_facet': 'survival increases', 'contradiction_explanation': 'The source reports no increase.',
-          'plausible_veto_reason': 'The cohort may be narrower.'}, separators=(',', ':')),
+          'claim_facet': 'survival increases', 'contradiction_explanation': 'The source reports no increase',
+          'plausible_veto_reason': 'The cohort may be narrower'}, separators=(',', ':')),
          appeal_schema(target, allowed), lambda raw: validate_appeal(raw, target, allowed)),
         ('response_K', json.dumps({'doc_id': target, 'decision': 'K', 'sentence_ids': [5],
-          'reason_code': 'explicit_refutation', 'explanation': 'The source states no increase.'},
+          'reason_code': 'explicit_refutation', 'explanation': 'The source states no increase'},
           separators=(',', ':')),
          response_schema(target, allowed), lambda raw: validate_response(raw, target, allowed)),
         ('response_U', json.dumps({'doc_id': target, 'decision': 'U', 'sentence_ids': [],
-          'reason_code': 'uncertain', 'explanation': 'Scope remains unresolved.'}, separators=(',', ':')),
+          'reason_code': 'uncertain', 'explanation': 'Scope remains unresolved'}, separators=(',', ':')),
          response_schema(target, allowed), lambda raw: validate_response(raw, target, allowed)),
         ('repeat', json.dumps({target: 'K'}, separators=(',', ':')),
          repeat_schema(target), lambda raw: validate_repeat(raw, target)),
@@ -63,7 +63,8 @@ def main():
         for index, token in enumerate(expected):
             allowed_tokens = fn(0, torch.tensor(prompt + emitted))
             if token not in allowed_tokens:
-                raise RuntimeError(f'legal {name} token forbidden at {index}: {tokenizer.decode([token])!r}')
+                raise RuntimeError(f'legal {name} token forbidden at {index}: {tokenizer.decode([token])!r}; '
+                                   f'accepted_prefix={tokenizer.decode(emitted)[-100:]!r}')
             emitted.append(token)
         if tokenizer.eos_token_id not in fn(0, torch.tensor(prompt + emitted)):
             raise RuntimeError(f'cannot terminate legal {name} output')
