@@ -10,6 +10,7 @@ import json
 import re
 import uuid
 from .common import digest
+from .parsing import action_object
 
 
 class AppWorldEnvironment:
@@ -47,7 +48,7 @@ class AppWorldEnvironment:
 
     def parse(self, text):
         try:
-            action = json.loads(text.strip())
+            action = action_object(text)
             if set(action) != {"app", "api", "arguments"} or not isinstance(action["arguments"], dict):
                 raise ValueError()
             if any(not isinstance(action[k], str) or not re.fullmatch(r"[a-zA-Z][a-zA-Z0-9_]*", action[k])
@@ -55,10 +56,10 @@ class AppWorldEnvironment:
                 raise ValueError()
             return action
         except (ValueError, TypeError):
-            return {"invalid": text}
+            return {"op": "invalid", "raw": text}
 
     def _execute(self, world, action):
-        if set(action) != {"app", "api", "arguments"}:
+        if self.parse(json.dumps(action)) != action or set(action) != {"app", "api", "arguments"}:
             return {"valid": False, "reason": "action_schema"}
         # JSON->Python repr prevents strings from becoming executable source fragments.
         code = f"print(apis.{action['app']}.{action['api']}(**{repr(action['arguments'])}))"

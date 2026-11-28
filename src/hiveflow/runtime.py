@@ -11,8 +11,10 @@ class Peer:
 
     def message(self, model, env, history, seed, ledger):
         return ledger.call(model,
-            "You are an equal-rank peer. Offer a concise observation and a candidate next action. "
-            "Do not claim independent verification. " + canonical({"view": env.donor_view(), "history": history}),
+            "You are an equal-rank peer. Read the supplied task and available observations. "
+            "Return a short JSON claim with observation (string) and suggested_action (one allowed action object). "
+            "Use observed values; do not copy the contract or claim independent verification. "
+            + canonical({"view": env.donor_view(), "history": history}) + "\nCLAIM JSON:\n",
             seed, f"message:{self.identity}")
 
 
@@ -62,5 +64,8 @@ def episode(model, env, method, seed, graph, max_steps=4, max_calls=20, max_toke
             "wall_seconds": time.perf_counter() - start, "ledger": ledger.summary(),
             "calls": ledger.calls, "call_attempts": ledger.attempts, "decisions": decisions, "history": history,
             "public_preview_calls": previews, "live_tool_calls": len(history), "audit": graph.audit(),
+            "invalid_live_actions": sum(h["action"].get("op") == "invalid" for h in history),
+            "rejected_live_actions": sum(h["observation"].get("valid") is False for h in history),
+            "inconclusive_decisions": sum(d["status"] == "inconclusive" for d in decisions),
             "topology": scheduler.name, "failure_domain": "single Colab VM",
             "serial_inference": True}

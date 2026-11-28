@@ -8,14 +8,17 @@ from hiveflow.common import require_colab, atomic_json
 require_colab()
 # Separate environment: AppWorld's dependency pins can conflict with the inference stack.
 # This script stops on dependency problems; it never reports an installation as a benchmark run.
-subprocess.run([sys.executable, "-m", "pip", "install", "appworld"], check=True)
-subprocess.run(["appworld", "install"], check=True)
-subprocess.run(["appworld", "download", "data"], check=True)
+APPWORLD_COMMIT = '42b5bcf3cd334fee33f0c37c02070a9f5807add5'
+subprocess.run([sys.executable, "-m", "pip", "install", 'git+https://github.com/StonyBrookNLP/appworld.git@'+APPWORLD_COMMIT], check=True)
+appworld_cli = str(Path(sys.executable).parent / 'appworld')
+subprocess.run([appworld_cli, "install"], check=True)
+subprocess.run([appworld_cli, "download", "data"], check=True)
 from appworld import load_task_ids
 import importlib.metadata
 ids = sorted(load_task_ids("dev"))
 atomic_json("/content/appworld-preflight-manifest.json", {
-    "version": importlib.metadata.version("appworld"), "split": "dev", "task_ids": ids,
+    "version": importlib.metadata.version("appworld"), "source_commit": APPWORLD_COMMIT, "split": "dev", "task_ids": ids,
     "status": "downloaded; run appworld-preflight on a frozen task before policy evaluation"})
 print("AppWorld dev tasks:", len(ids), "First task:", ids[0])
-subprocess.run([sys.executable, "-m", "hiveflow.cli", "appworld-preflight", "--task", ids[0]], check=True)
+subprocess.run([sys.executable, "-m", "hiveflow.cli", "appworld-preflight", "--task", ids[0],
+                "--out", "/content/appworld-compatibility.json"], check=True)

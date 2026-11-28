@@ -1,6 +1,9 @@
 import json
 import threading
 import time
+import os
+import shutil
+import subprocess
 from .common import require_colab
 from .protocol import Reply
 
@@ -8,6 +11,7 @@ from .protocol import Reply
 class TransformersModel:
     def __init__(self, config):
         require_colab()
+        os.environ.setdefault("USE_TF", "0")
         import torch
         from transformers import AutoModelForCausalLM, AutoTokenizer, BitsAndBytesConfig
         if not torch.cuda.is_available():
@@ -20,7 +24,7 @@ class TransformersModel:
         self.tokenizer = AutoTokenizer.from_pretrained(config["id"], revision=revision,
                                                        trust_remote_code=False)
         options = {"revision": revision, "trust_remote_code": False, "device_map": "auto",
-                   "torch_dtype": torch.float16}
+                   "dtype": torch.float16}
         if config.get("quantization") == "nf4":
             options["quantization_config"] = BitsAndBytesConfig(load_in_4bit=True,
                 bnb_4bit_quant_type="nf4", bnb_4bit_compute_dtype=torch.float16)
@@ -45,7 +49,9 @@ class TransformersModel:
             if count + self.config["max_new_tokens"] > self.config["context_limit"]:
                 raise RuntimeError("context_limit_exceeded; no silent truncation")
             self.torch.cuda.synchronize()
+            self.torch.cuda.reset_peak_memory_stats()
             start = time.perf_counter()
+            cpu_start = time.process_time()
             with self.torch.inference_mode():
                 output = self.model.generate(**inputs, do_sample=self.config.get("temperature", 0) > 0,
                     max_new_tokens=self.config["max_new_tokens"],
@@ -54,13 +60,20 @@ class TransformersModel:
             self.torch.cuda.synchronize()
             seconds = time.perf_counter() - start
             new = output[0, count:]
-            return Reply(self.tokenizer.decode(new, skip_special_tokens=True), count, len(new), seconds)
+            return Reply(self.tokenizer.decode(new, skip_special_tokens=True), count, len(new), seconds,
+                         self.torch.cuda.max_memory_allocated(), time.process_time() - cpu_start)
 
     def metadata(self):
         import transformers
+        try:
+            driver = subprocess.check_output(['nvidia-smi', '--query-gpu=name,driver_version,memory.total',
+                                               '--format=csv,noheader'], text=True, timeout=5).strip()
+        except (OSError, subprocess.SubprocessError):
+            driver = None
         return {"model": self.config, "torch": self.torch.__version__,
                 "transformers": transformers.__version__,
                 "gpu": self.torch.cuda.get_device_name(), "cuda": self.torch.version.cuda,
+                "driver_record": driver, "free_disk_bytes": shutil.disk_usage('/content').free,
                 "determinism": "seeded, not guaranteed bitwise across hardware/sessions"}
 
 

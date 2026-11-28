@@ -15,11 +15,52 @@ from .scheduler import CentralizedHA, PeerPull
 from .tasks import Diagnostic
 
 
+def validate_config(config):
+    if config.get('stage') not in {'smoke', 'development', 'confirmation'}:
+        raise ValueError('Unknown experiment stage')
+    if config.get('benchmark') not in {'diagnostic', 'appworld'}:
+        raise ValueError('No validated adapter for the requested benchmark')
+    for key in ('seeds', 'families', 'conditions', 'methods', 'topologies'):
+        values = config.get(key, [])
+        if not values or len(set(values)) != len(values):
+            raise ValueError('Empty or duplicate schedule values: ' + key)
+    if set(config['topologies']) - {'peer_pull', 'centralized_ha'}:
+        raise ValueError('Unknown topology')
+    if set(config['methods']) - {'single_agent','no_message','blind_share','public_gate','self_check','self_refine','rice','rice_budgeted','rice_unbound'}:
+        raise ValueError('Unknown method')
+    if any(type(config['budget'].get(key)) is not int or config['budget'][key] <= 0
+           for key in ('max_steps','max_calls','max_tokens')):
+        raise ValueError('Budgets must be positive integers')
+    if config['benchmark'] == 'diagnostic' and set(config['families']) - {'inventory','booking','expenses'}:
+        raise ValueError('Unknown diagnostic family')
+    validated_preflight = None
+    if config['benchmark'] == 'appworld':
+        path = config.get('appworld_preflight_path')
+        if not path or not Path(path).is_file():
+            raise ValueError('Run and save the AppWorld compatibility preflight before model loading')
+        preflight = json.loads(Path(path).read_text())
+        if preflight.get('snapshot_replay') != 'passed' or preflight.get('adapter') != 'AppWorld':
+            raise ValueError('AppWorld compatibility preflight did not pass')
+        validated_preflight = preflight.get('hash')
+    if set(config['conditions']) - {'ordinary','stale','conflicting'}:
+        raise ValueError('Unsupported task condition')
+    for policy in config.get('public_check_policies', []):
+        if policy.get('mode') not in {'identity','noise','timeout','uninformative'} or not 0 <= policy.get('rate', -1) <= 1:
+            raise ValueError('Invalid public check policy')
+    if config['stage'] == 'confirmation':
+        if not config.get('preregistration') or not validated_preflight or config['benchmark'] == 'diagnostic':
+            raise ValueError('Confirmation requires external preflight and preregistered task IDs/endpoints')
+
+
 def freeze(root, config_path, destination):
     root, destination = Path(root), Path(destination)
     if destination.exists():
         raise FileExistsError("Never overwrite a frozen schedule")
     config = json.loads(Path(config_path).read_text(encoding="utf-8"))
+    validate_config(config)
+    if config['benchmark'] == 'appworld':
+        preflight = json.loads(Path(config['appworld_preflight_path']).read_text())
+        config['external_preflight_hash'] = preflight['hash']
     from huggingface_hub import model_info
     config["model"]["revision"] = model_info(config["model"]["id"], revision=config["model"].get("revision", "main")).sha
     schedule = []
@@ -81,8 +122,9 @@ def _run(root, frozen_path, output, limit=None):
             raise RuntimeError("Output directory belongs to a different campaign")
     else:
         atomic_json(output / "manifest.json", manifest)
+    load_start = time.perf_counter()
     model = TransformersModel(manifest["config"]["model"])
-    metadata = {**platform_record(), **model.metadata(), "pip": sorted(
+    metadata = {**platform_record(), **model.metadata(), "model_load_seconds": time.perf_counter() - load_start, "pip": sorted(
         f"{d.metadata['Name']}=={d.version}" for d in importlib.metadata.distributions() if d.metadata["Name"])}
     session_id = time.strftime("%Y%m%dT%H%M%SZ", time.gmtime()) + f"-{os.getpid()}"
     atomic_json(output / "sessions" / f"{session_id}.json", metadata)

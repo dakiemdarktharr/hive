@@ -21,10 +21,21 @@ def main():
         item.add_argument("--out", required=True)
     preflight = sub.add_parser("appworld-preflight")
     preflight.add_argument("--task", required=True)
+    preflight.add_argument("--out")
     process = sub.add_parser("process-smoke")
     process.add_argument("--config", default="configs/process-smoke.json")
     process.add_argument("--out", required=True)
     process.add_argument("--root", default=".")
+    handoff = sub.add_parser("handoff")
+    handoff.add_argument("--campaign", required=True)
+    handoff.add_argument("--out", required=True)
+    handoff.add_argument("--root", default=".")
+    handoff.add_argument("--max-cases", type=int, default=1)
+    handoff.add_argument("--alterations")
+    revalidation = sub.add_parser("revalidation")
+    revalidation.add_argument("--out", required=True)
+    revalidation.add_argument("--seed", type=int, default=17)
+    revalidation.add_argument("--count", type=int, default=12)
     args = parser.parse_args()
     if args.command == "freeze":
         from .study import freeze
@@ -41,6 +52,12 @@ def main():
     elif args.command == "process-smoke":
         from .process_lab import run_process_smoke
         result = run_process_smoke(args.root, args.out, args.config)
+    elif args.command == "handoff":
+        from .secondary_studies import run_handoff
+        result = run_handoff(args.root, args.campaign, args.out, args.max_cases, args.alterations)
+    elif args.command == "revalidation":
+        from .secondary_studies import run_revalidation
+        result = run_revalidation(args.out, args.seed, args.count)
     else:
         require_colab()
         from .appworld import AppWorldEnvironment
@@ -53,7 +70,14 @@ def main():
             raise RuntimeError("AppWorld replay/public-check preflight failed")
         evaluation = env.evaluate()
         result = {"snapshot_replay": "passed", "evaluation": evaluation,
+                  "adapter": "AppWorld", "task_id": args.task,
                   "status": "compatibility only; not solver quality or benchmark success"}
+        if args.out:
+            from .common import atomic_json, digest
+            import hashlib, inspect
+            result['adapter_sha256'] = hashlib.sha256(Path(inspect.getfile(AppWorldEnvironment)).read_bytes()).hexdigest()
+            result['hash'] = digest(result)
+            atomic_json(args.out, result)
     print(json.dumps(result, indent=2, ensure_ascii=False))
 
 

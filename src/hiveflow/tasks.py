@@ -3,6 +3,7 @@ import copy
 import json
 import random
 from .common import digest
+from .parsing import action_object
 
 
 class Diagnostic:
@@ -19,14 +20,15 @@ class Diagnostic:
         self.done = False
         self.selected = None
         self.attempts = 0
+        self.inspected = False
         self.contract = {"goal": f"Select the cheapest available {family} item; break ties by id. "
                                 "Inspect the current list before committing.",
-                         "actions": [{"op": "inspect"}, {"op": "commit", "id": "item id", "version": "integer"}],
+                         "actions": [{"op": "inspect"}, {"op": "commit", "id": "observed-item-id", "version": 0}],
                          "completion": "one successful commit", "public_checks": "schema, availability, version only"}
 
     def snapshot(self):
         return copy.deepcopy({"rows": self.rows, "done": self.done, "selected": self.selected,
-                              "attempts": self.attempts})
+                              "attempts": self.attempts, "inspected": self.inspected})
 
     def view(self):
         return {"contract": self.contract, "remaining": 4 - self.attempts}
@@ -42,13 +44,7 @@ class Diagnostic:
         return {"contract": self.contract, "observed_items": rows}
 
     def parse(self, text):
-        try:
-            obj = json.loads(text.strip())
-            if not isinstance(obj, dict):
-                raise ValueError()
-            return obj
-        except (ValueError, TypeError):
-            return {"op": "invalid", "raw": text}
+        return action_object(text)
 
     @staticmethod
     def _check(state, action):
@@ -58,7 +54,7 @@ class Diagnostic:
             return {"valid": False, "reason": "action_schema"}
         for row in state["rows"]:
             if row["id"] == action["id"]:
-                valid = (not state["done"] and row["available"] and
+                valid = (not state["done"] and state["inspected"] and row["available"] and
                          type(action["version"]) is int and row["version"] == action["version"])
                 return {"valid": bool(valid), "reason": "precondition"}
         return {"valid": False, "reason": "unknown_id"}
@@ -75,6 +71,7 @@ class Diagnostic:
         if not check["valid"]:
             return check
         if action["op"] == "inspect":
+            self.inspected = True
             return {"valid": True, "items": copy.deepcopy(self.rows)}
         self.done, self.selected = True, action["id"]
         return {"valid": True, "committed": self.selected}
@@ -82,6 +79,7 @@ class Diagnostic:
     def evaluate(self):
         # Evaluation occurs after policy termination; do not hand this object to the prompt builder.
         optimal = min((row for row in self.rows if row["available"]), key=lambda r: (r["cost"], r["id"]))
-        return {"success": self.done and self.selected == optimal["id"], "completed": self.done,
+        return {"success": self.done and self.inspected and self.selected == optimal["id"], "completed": self.done,
+                "inspection_contract_satisfied": self.inspected,
                 "reference_id": optimal["id"], "selected_id": self.selected,
                 "benchmark": "authored_diagnostic", "family": self.family}

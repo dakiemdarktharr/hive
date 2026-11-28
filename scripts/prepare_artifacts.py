@@ -66,10 +66,9 @@ audit = json.loads((campaign / 'audit.json').read_text())
 assert audit['complete'] and audit['errors'] == 0, 'Pipeline failure: retain evidence and fix before larger runs'
 '''
 
-DOWNLOAD = '''import shutil
-shutil.make_archive('/content/hiveflow-evidence', 'zip', run_dir)
-files.download('/content/hiveflow-evidence.zip')
-print('Download the notebook with outputs as a separate execution record.')
+DOWNLOAD = '''from hiveflow.colab_artifacts import embed_evidence
+embed_evidence(run_dir)
+print('Save the executed notebook. It contains the complete evidence ZIP and its checksum.')
 '''
 
 

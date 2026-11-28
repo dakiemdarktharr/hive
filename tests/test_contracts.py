@@ -60,6 +60,7 @@ def test_preview_is_read_only_and_hidden_answer_not_public():
 def test_public_validity_does_not_mean_correctness():
     env = Diagnostic("inventory", 11)
     env.rows[1].update(available=True, cost=100)
+    env.step({"op": "inspect"}, env.snapshot())
     action = {"op": "commit", "id": env.rows[1]["id"], "version": 0}
     assert env.preview(env.snapshot(), action)["valid"]
     env.step(action, env.snapshot())
@@ -131,3 +132,26 @@ def test_schedule_hash_detects_edits():
     frozen["schedule"].append(2)
     with pytest.raises(ValueError):
         verify_freeze(frozen)
+
+
+def test_inspection_requirement_is_enforced_by_public_and_final_checks():
+    env = Diagnostic("inventory", 11)
+    row = env.rows[0]
+    action = {"op": "commit", "id": row["id"], "version": 0}
+    assert not env.preview(env.snapshot(), action)["valid"]
+    assert not env.evaluate()["inspection_contract_satisfied"]
+    env.step({"op": "inspect"}, env.snapshot())
+    assert env.preview(env.snapshot(), action)["valid"]
+
+
+def test_parser_accepts_only_one_complete_object():
+    from hiveflow.parsing import action_object
+    assert action_object('```json\n{"op":"inspect"}\n```') == {"op": "inspect"}
+    assert action_object('Prefix {"op":"inspect"}')["op"] == "invalid"
+    assert action_object('```json\n{"op":"inspect"}')["op"] == "invalid"
+
+
+def test_bad_schedule_is_rejected_before_model_download():
+    from hiveflow.study import validate_config
+    with pytest.raises(ValueError, match='stage'):
+        validate_config({'stage': 'invented'})

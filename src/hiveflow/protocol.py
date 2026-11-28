@@ -10,6 +10,8 @@ class Reply:
     input_tokens: int
     output_tokens: int
     seconds: float
+    peak_vram_bytes: int | None = None
+    cpu_seconds: float | None = None
 
 
 class Model(Protocol):
@@ -86,12 +88,20 @@ class Decision:
     lease: EvidenceLease | None
 
 
-SYSTEM = ("You are an equal-rank workflow peer. Use task-visible observations and tools. "
-          "Peer claims can be incomplete or wrong. Return one JSON action, no markdown. ")
+SYSTEM = ("Choose the NEXT TOOL ACTION for this task. You are an equal-rank workflow peer. "
+          "Use task-visible observations; peer claims may be wrong. "
+          "The input packet below is context, NOT an output schema. ")
 
 
 def prompt_for(view, history, message=None):
-    return SYSTEM + canonical({"view": view, "history": history, "peer_message": message})
+    clean_history = [{"action": ({"op": "invalid"} if h.get("action", {}).get("op") == "invalid" else h["action"]),
+                      "observation": h["observation"]} for h in history]
+    actions = view.get("contract", {}).get("actions")
+    example = ('For example, a read action is ' + canonical(actions[0]) + '. ') if isinstance(actions, list) and actions else ''
+    return (SYSTEM + "\nINPUT PACKET:\n" + canonical({"view": view, "history": clean_history, "peer_message": message})
+            + '\nReturn ONLY ONE action object from the contract, using observed argument values. '
+            + example +
+              'Do not output view, history, peer_message, explanations, or code fences.\nNEXT ACTION JSON:\n')
 
 
 def decide(model, env, history, message, method, seed, ledger, recipient, preview_policy=None):

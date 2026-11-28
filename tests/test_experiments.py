@@ -40,6 +40,7 @@ def test_verifier_timeout_is_unknown_not_pass():
 
 def test_paired_handoff_restores_same_state():
     env = Diagnostic("inventory", 5)
+    env.step({"op": "inspect"}, env.snapshot())
     chosen = min((r for r in env.rows if r["available"]), key=lambda r: (r["cost"], r["id"]))
     action = {"op": "commit", "id": chosen["id"], "version": 0}
     capsule = {"checkpoint": env.snapshot(), "message": "candidate", "recipient": "peer-0", "history_before": []}

@@ -7,11 +7,13 @@ Updated 28/11/2026. This report will be updated with Colab evidence before relea
 | Source static parsing | Python sources parse; no local experiment/test run |
 | Named PDF | Compiled, two pages; exact sole-author name present |
 | Anonymous PDF | Compiled, two pages; author name absent from text and author metadata |
-| Colab contracts/process/LLM smoke | Pending |
+| Colab contracts | 24/24 pass on first fixed bootstrap; later changes await rerun |
+| Process smoke | 8/8 valid runs per topology in the fixed-bootstrap rerun; synthetic timed jobs |
+| Model smoke | 8/8 scheduled, 0 pipeline errors, 0/8 task success; quality gate fails |
 | Official AppWorld | Adapter prepared, preflight pending |
 | Confirmation | Not started |
 
-No new numerical superiority comparison exists yet. A pending row is not a zero score. Prior RC1's 0/15 accepted products and the stopped H-DEA hypothesis are historical evidence in the parent workspace, not results for this implementation.
+The first model campaign has no superiority evidence: each of four methods at each topology scored 0/1 on the same single task/seed. RICE consumed 4,038 tokens/episode and no-message 2,617. Process median makespans including spawn were 0.659 s (peer) and 1.123 s (centralized), across eight mixed cells per topology; dispatcher faults are inapplicable to peer mode. Do not interpret this aggregate as an unbiased topology effect. Raw evidence and fixes are recorded in [attempts](ATTEMPTS.md).
 
 Strengths: common infrastructure for both topologies, source/schedule freezes, retained failures, cost ledger, independent final evaluation interface, and explicit unknown outcomes.
 

@@ -19,6 +19,7 @@ def paired_interval(differences, seed=712, samples=4000):
 def report(output):
     output = Path(output)
     audited = audit(output)
+    benchmark = json.loads((output / 'manifest.json').read_text())['config'].get('benchmark')
     rows = [json.loads(p.read_text()) for p in sorted((output / "results").glob("*.json"))]
     groups = defaultdict(list)
     paired = defaultdict(dict)
@@ -44,7 +45,7 @@ def report(output):
             diffs = [int(c["rice"]["evaluation"]["success"]) - int(c[control]["evaluation"]["success"]) for _, c in pairs]
             cluster_diffs = defaultdict(list)
             for (key, cell), difference in zip(pairs, diffs):
-                cluster = key[1] if cell["rice"]["evaluation"].get("benchmark") == "AppWorld" else (key[1], key[2])
+                cluster = key[1] if benchmark == "appworld" else (key[1], key[2])
                 cluster_diffs[cluster].append(difference)
             cluster_means = [sum(v)/len(v) for v in cluster_diffs.values()]
             contrasts.append({"topology": topology, "public_check_policy": json.loads(check_policy), "contrast": "rice minus " + control,

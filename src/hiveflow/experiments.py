@@ -36,6 +36,7 @@ def restore_environment(factory, capsule):
     if "rows" in state:
         env.rows = copy.deepcopy(state["rows"])
         env.done, env.selected, env.attempts = state["done"], state["selected"], state["attempts"]
+        env.inspected = state["inspected"]
     elif "actions" in state:
         env.actions, env.outputs, env.done = copy.deepcopy(state["actions"]), copy.deepcopy(state["outputs"]), state["done"]
     else:
@@ -45,7 +46,7 @@ def restore_environment(factory, capsule):
     return env
 
 
-def paired_handoff(model, factory, capsule, seed, budget, altered_message=None):
+def paired_handoff(model, factory, capsule, seed, budget, altered_message=None, progress=None):
     """Fixed first-message intervention followed by the same no-message rollout policy.
 
     Alteration must be supplied explicitly before this function; no hidden reference is used
@@ -58,7 +59,8 @@ def paired_handoff(model, factory, capsule, seed, budget, altered_message=None):
     for variant, message in variants:
         env = restore_environment(factory, capsule)
         history = copy.deepcopy(capsule["history_before"])
-        ledger = Ledger(budget["max_calls"], budget["max_tokens"])
+        ledger = Ledger(budget["max_calls"], budget["max_tokens"],
+                        progress=(lambda event: progress({"variant": variant, **event})) if progress else None)
         steps, error = [], None
         started = time.perf_counter()
         try:
