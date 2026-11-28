@@ -163,3 +163,7 @@ Source `6316f06`, Colab CPU: 102 passed, one failed in 6.110 s. The new fixture 
 ## Shared decoder contracts attempt 2 — readiness passed
 
 Source `e5a8f6e`, hosted Colab CPU: 103/103 tests in 4.670 s. Three pinned Qwen tokenizer prefix/EOS fixtures pass without weights (11.479 s setup). The full native audit again matches 792 comparisons. Singleton completed-output pruning oracles are direct/refine/vote/worker 24/22/22/25 of 32 including free empty; accepted partial vote reaches 26. Zero tasks require multiple methods under the gold-only oracle. [Receipt](../evidence/compact-protocol-2026-11-28/attempt2-receipt.json). No inference in this CPU audit. A separate frozen 128-episode T4 common-decoder recapture has started; results pending.
+
+## Fixed pruning contracts attempt 1 — passed
+
+Source `b644aca`, Colab CPU: 109/109 tests in 4.310 s. New direct/peer fixed pruning controls share source access, decoder, review prompt and budget accounting; tests include drop-only outputs and denied repair calls. No new inference or scorer execution. [Receipt](../evidence/pruning-controls-2026-11-28/cpu-attempt1-receipt.json). The preceding 128-episode compact-output capture continues at pinned source `e5a8f6e`; the six-arm pruning pilot has not launched.
