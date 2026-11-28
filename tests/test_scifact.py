@@ -6,7 +6,7 @@ import tarfile
 import pytest
 
 from hiveflow.model import ScriptedModel
-from hiveflow.scifact import SciFactView, prepare_scifact, score_evidence, summarize_scores, validate_evidence
+from hiveflow.scifact import SciFactView, prepare_scifact, score_evidence, summarize_scores, validate_evidence, validate_predictions
 from hiveflow.scifact_preflight import run_case
 
 
@@ -70,10 +70,11 @@ def test_prediction_contract_rejects_bad_references_instead_of_salvaging(view):
 
 def test_direct_and_independent_worker_preflight_charge_every_call(view):
     budget={'max_calls':4,'max_tokens':24000,'max_tool_calls':8}
-    direct=run_case(ScriptedModel([{'evidence':{'11':{'label':'SUPPORT','sentences':[0]}}}]),
+    first={'doc_id':'11','label':'SUPPORT','sentences':[0]}
+    second={'doc_id':'15','label':'NOT_ENOUGH_INFO','sentences':[]}
+    direct=run_case(ScriptedModel([{'predictions':[first,second]}]),
                     view,9,'direct',197,budget,2)
-    workers=run_case(ScriptedModel([{'label':'SUPPORT','sentences':[0]},
-                                    {'label':'NOT_ENOUGH_INFO','sentences':[]}]),
+    workers=run_case(ScriptedModel([{'predictions':[first]}, {'predictions':[second]}]),
                     view,9,'peer_union',197,budget,2)
     assert direct['error'] is None and workers['error'] is None
     assert direct['prediction']==workers['prediction']
@@ -83,11 +84,47 @@ def test_direct_and_independent_worker_preflight_charge_every_call(view):
 
 
 def test_malformed_worker_output_retains_partial_trace_and_fails_the_episode(view):
-    result=run_case(ScriptedModel([{'label':'SUPPORT','sentences':[0]},'not JSON']),view,9,'peer_union',197,
-                    {'max_calls':4,'max_tokens':24000,'max_tool_calls':8},2)
+    result=run_case(ScriptedModel([{'predictions':[{'doc_id':'11','label':'SUPPORT','sentences':[0]}]},'not JSON']),view,9,'peer_union',197,
+                    {'max_calls':2,'max_tokens':24000,'max_tool_calls':8},2)
     assert result['error'] and result['prediction']=={}
     assert len(result['reports'])==1 and result['ledger']['calls']==2
     assert result['calls'][-1]['text']=='not JSON'
+    assert result['protocol_events'][0]['kind']=='schema_repair'
+
+
+def test_shared_output_contract_covers_each_document_once(view):
+    docs=[view.document(11),view.document(15)]
+    first={'doc_id':11,'label':'SUPPORT','sentences':[0]}
+    second={'doc_id':'15','label':'NOT_ENOUGH_INFO','sentences':[]}
+    assert validate_predictions({'predictions':[first,second]},docs)=={'11':{'label':'SUPPORT','sentences':[0]}}
+    for obj in ({}, {'predictions':[first]}, {'predictions':[first,first]},
+                {'predictions':[first,{**second,'sentences':[0]}]}):
+        with pytest.raises(ValueError): validate_predictions(obj,docs)
+
+
+def test_format_repair_is_shared_and_charged_without_gold(view):
+    first={'doc_id':'11','label':'SUPPORT','sentences':[0]}
+    second={'doc_id':'15','label':'NOT_ENOUGH_INFO','sentences':[]}
+    budget={'max_calls':4,'max_tokens':24000,'max_tool_calls':8}
+    direct=run_case(ScriptedModel([{}, {'predictions':[first,second]}]),view,9,'direct',197,budget,2)
+    workers=run_case(ScriptedModel([{}, {'predictions':[first]}, {'predictions':[second]}]),
+                      view,9,'peer_union',197,budget,2)
+    assert direct['prediction']==workers['prediction']
+    assert direct['error'] is None and workers['error'] is None
+    assert direct['ledger']['calls']==2 and workers['ledger']['calls']==3
+    assert len(direct['protocol_events'])==len(workers['protocol_events'])==1
+    assert 'CONTRACT ERROR' in direct['calls'][1]['prompt']
+
+
+def test_direct_self_refinement_is_charged_and_can_revise_a_valid_prediction(view):
+    first={'doc_id':'11','label':'CONTRADICT','sentences':[0]}
+    second={'doc_id':'15','label':'NOT_ENOUGH_INFO','sentences':[]}
+    result=run_case(ScriptedModel([{'predictions':[first,second]},
+                                   {'predictions':[{**first,'label':'SUPPORT'},second]}]),
+                    view,9,'direct_refine',197,{'max_calls':4,'max_tokens':24000,'max_tool_calls':8},2)
+    assert result['error'] is None and result['prediction']['11']['label']=='SUPPORT'
+    assert result['ledger']['calls']==2
+    assert 'PREVIOUS PREDICTIONS' in result['calls'][1]['prompt']
 
 
 def test_dataset_prepare_checks_archive_and_strips_labels(tmp_path,monkeypatch):

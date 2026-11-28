@@ -1,6 +1,6 @@
 # SciFact solver preflight
 
-This is a development input/output and model-quality gate, not the proposed evidence-allocation experiment. It compares a direct model call over all retrieved abstracts with independent, identical workers whose per-abstract predictions are united. The worker arm has no adaptive peer communication or uncertainty-aware acquisition. Neither arm is called the new HiveFlow algorithm.
+This is a development input/output and model-quality gate, not the proposed evidence-allocation experiment. It compares a direct model call over all retrieved abstracts, a direct self-refinement control, and independent identical workers whose per-abstract predictions are united. The worker arm has no adaptive peer communication or uncertainty-aware acquisition. None is called the new HiveFlow algorithm.
 
 ## Data and boundaries
 
@@ -8,7 +8,7 @@ Use the original Ai2 archive from the official SciFact repository, pinned to 3,1
 
 Original JSONL rows represent unique claims. The Hugging Face flattened configuration can produce multiple rows per claim/evidence pairing; do not count those as independent tasks. Train/dev have annotations; official test labels are unavailable locally. This entry point permits **train only**. It cannot silently become confirmation.
 
-Six training claim IDs are selected by a fixed hash order before inspecting their labels or retrieval quality. Public documentation example IDs 3, 52, 84, 123 and 263 are excluded as recorded audit exposure. No task is removed for retrieval misses, unknown evidence, malformed output or model failure. Seed, source/model/data hashes, budgets and the full randomized schedule are frozen before inference.
+Six training claim IDs were selected by a fixed hash order before inspecting their labels or retrieval quality. Public documentation example IDs 3, 52, 84, 123 and 263 are excluded as recorded audit exposure. No task is removed for retrieval misses, unknown evidence, malformed output or model failure. The first attempt is retained in full. The revised output-contract preflight deliberately reuses those six development claims; it is a repair check, not fresh evaluation. Seed, source/model/data hashes, budgets and each new randomized schedule are frozen before inference.
 
 Model-facing claims contain only `id` and `claim`. The `evidence` and `cited_doc_ids` fields are removed in a separate public-view file. BM25 searches the entire abstract corpus, then the same top-three documents are read and charged in both arms. No gold document shortcut, gold sentence selection or hidden evaluator feedback is used online.
 
@@ -16,9 +16,9 @@ SciFact labels concern evidence in each abstract, not the claim's universal trut
 
 ## Costs and scoring
 
-Both arms receive the same public tools and maximum envelopes: four model calls, 24,000 input-plus-output tokens and eight tool attempts per episode. Direct uses one model call; the independent workers use up to three. Report realized costs rather than implying they are equal. All source reads, failures, raw outputs, malformed packets and timings are retained. Single-GPU inference is serial.
+All arms receive the same public tools and maximum envelopes: four model calls, 24,000 input-plus-output tokens and eight tool attempts per episode. Direct uses one initial call; direct self-refinement makes a fixed additional review from the same public abstracts; independent workers make up to three initial calls. All use the same per-document schema and one bounded structural repair per generation, charged against the same global envelope. Repair is triggered only by public format/reference errors, never hidden correctness. Report repair requests, attempts and completed calls separately. Report realized costs rather than implying they are equal. All source reads, failures, raw outputs, malformed packets and timings are retained. Single-GPU inference is serial.
 
-Output validation rejects the entire malformed answer or unsupported document/sentence reference. Each selected document may name at most three rationale sentences. A failed worker makes the episode a pipeline failure; preceding worker reports remain in the raw trace, but are not salvaged into an apparently successful partial answer.
+The internal model output is a `predictions` list with exactly one record per supplied document, including explicit NOT_ENOUGH_INFO records. Every arm uses that contract. Valid records are converted to the unchanged native evidence mapping. An empty root object is not silently treated as a correct empty answer. The existing complete-code-fence normalization remains unchanged; JSON string content is never globally unescaped and a convenient substring is never salvaged. After at most one structural repair, any malformed answer or unsupported reference fails the episode. Each selected document may name at most three rationale sentences. A failed worker makes the episode a pipeline failure; preceding worker reports remain in the raw trace, but are not salvaged into an apparently successful partial answer.
 
 Labels are loaded for scoring only after **all** scheduled predictions are saved. Record pooled abstract and sentence counts/precision/recall/F1, complete abstract successes, exact abstract-label sets, correct empty outputs, retrieval recall, pipeline errors, model/tool attempts, tokens and time. A label-set match is not called a full rationale match. The scorer follows the published example, including complete evidence sets and the first-three-sentences abstract rule; reference-scorer parity is still required before leaderboard claims. No confidence interval is warranted for six preflight tasks.
 

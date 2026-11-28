@@ -10,7 +10,7 @@ from datetime import datetime, timezone
 from .common import atomic_json, canonical, digest, require_colab, source_manifest
 from .parsing import action_object
 from .protocol import Ledger
-from .scifact import SciFactView, prepare_scifact, read_jsonl, score_evidence, summarize_scores, validate_evidence
+from .scifact import SciFactView, prepare_scifact, read_jsonl, score_evidence, summarize_scores, validate_predictions
 from .tools import ToolLedger
 
 
@@ -21,29 +21,49 @@ INSTRUCTIONS=(
     'zero-based. Use at most three sentences for each selected abstract. Do not use outside knowledge. ')
 
 
+def prediction_prompt(claim,documents):
+    schema={'type':'object','required':['predictions'],'additionalProperties':False,
+            'properties':{'predictions':{'type':'array','minItems':len(documents),'maxItems':len(documents),
+                'items':{'type':'object','required':['doc_id','label','sentences'],'additionalProperties':False,
+                    'properties':{'doc_id':{'enum':[d['doc_id'] for d in documents]},
+                        'label':{'enum':['SUPPORT','CONTRADICT','NOT_ENOUGH_INFO']},
+                        'sentences':{'type':'array','maxItems':3,'items':{'type':'integer','minimum':0}}}}}}}
+    return (INSTRUCTIONS+'\nGive exactly one prediction for EACH supplied document, even if irrelevant. '
+            'Use NOT_ENOUGH_INFO and an empty sentence list when its abstract has no evidence. '
+            'For SUPPORT or CONTRADICT, name one to three sentences forming a complete rationale. '
+            'Return a JSON object only, without Markdown fences or literal newline escapes.\n'
+            'OUTPUT SCHEMA: '+canonical(schema)+'\nTASK DATA: '
+            +canonical({'claim':claim,'documents':documents})+'\nJSON:\n')
+
+
+def predict_with_repair(model,prompt,documents,seed,label,ledger):
+    raw=ledger.call(model,prompt,seed,label)
+    try:
+        return validate_predictions(action_object(raw),documents),raw
+    except (ValueError,TypeError) as exc:
+        ledger.protocol_events.append({'kind':'schema_repair','label':label,
+                                       'invalid_output_hash':digest(raw),'public_schema_error':str(exc)})
+        ledger.emit('schema_repair_requested')
+        repair=(prompt+'\nYour previous output did not satisfy the public output contract. '
+                'Correct its format/references using the same supplied abstracts; no hidden answer is provided.\n'
+                'PREVIOUS OUTPUT: '+raw+'\nCONTRACT ERROR: '+str(exc)+'\nCorrect JSON only:\n')
+        raw=ledger.call(model,repair,seed+100000,label+':schema_repair')
+        return validate_predictions(action_object(raw),documents),raw
+
+
 class DocumentPeer:
     """Identical extraction workers. This baseline has no adaptive collaboration."""
     def __init__(self,identity):
         self.identity=identity
 
     def extract(self,model,claim,document,seed,ledger):
-        prompt=(INSTRUCTIONS+'\nReturn ONLY {"label":"SUPPORT|CONTRADICT|NOT_ENOUGH_INFO",'
-                '"sentences":[zero-based sentence numbers]}. For NOT_ENOUGH_INFO use an empty list.\n'
-                +canonical({'claim':claim,'document':document})+'\nJSON:\n')
-        raw=ledger.call(model,prompt,seed,'extract:'+self.identity)
-        obj=action_object(raw)
-        if set(obj)!={'label','sentences'}:
-            raise ValueError('invalid extraction fields')
-        if obj['label']=='NOT_ENOUGH_INFO':
-            if obj['sentences']!=[]:
-                raise ValueError('NEI must have no rationale')
-            return None,raw
-        evidence=validate_evidence({'evidence':{document['doc_id']:obj}},[document])
-        return evidence[document['doc_id']],raw
+        evidence,raw=predict_with_repair(model,prediction_prompt(claim,[document]),[document],seed,
+                                         'extract:'+self.identity,ledger)
+        return evidence.get(document['doc_id']),raw
 
 
 def run_case(model,view,claim_id,method,seed,budget,top_k,progress=None):
-    if method not in {'direct','peer_union'}:
+    if method not in {'direct','direct_refine','peer_union'}:
         raise ValueError(method)
     ledger=Ledger(budget['max_calls'],budget['max_tokens'])
     tools=ToolLedger(max_online_calls=budget['max_tool_calls'])
@@ -65,12 +85,16 @@ def run_case(model,view,claim_id,method,seed,budget,top_k,progress=None):
         documents=[tools.call({'op':'read','doc_id':r['doc_id']},lambda r=r:view.document(r['doc_id']),
                               label='read public abstract') for r in ranked]
         claim=view.claims[str(claim_id)]['claim']
-        if method=='direct':
-            prompt=(INSTRUCTIONS+'\nReturn ONLY {"evidence":{"DOC_ID":{"label":"SUPPORT|CONTRADICT",'
-                    '"sentences":[zero-based sentence numbers]}}}. Omit irrelevant abstracts. '
-                    'If none contains evidence, return {"evidence":{}}.\n'
-                    +canonical({'claim':claim,'documents':documents})+'\nJSON:\n')
-            prediction=validate_evidence(action_object(ledger.call(model,prompt,seed,'direct')),documents)
+        if method in {'direct','direct_refine'}:
+            prompt=prediction_prompt(claim,documents)
+            prediction,raw=predict_with_repair(model,prompt,documents,seed,'direct',ledger)
+            if method=='direct_refine':
+                previous={'predictions':[{'doc_id':d['doc_id'],**prediction.get(d['doc_id'],
+                             {'label':'NOT_ENOUGH_INFO','sentences':[]})} for d in documents]}
+                review=(prompt+'\nReview your previous predictions for direction, negation, scope, '
+                        'and whether each rationale is complete. Keep correct choices. Use only the supplied '
+                        'abstracts and return the same JSON schema.\nPREVIOUS PREDICTIONS: '+canonical(previous)+'\nJSON:\n')
+                prediction,raw=predict_with_repair(model,review,documents,seed+200000,'direct:self_refine',ledger)
         else:
             for i,document in enumerate(documents):
                 peer=DocumentPeer('peer-'+str(i))
@@ -85,6 +109,7 @@ def run_case(model,view,claim_id,method,seed,budget,top_k,progress=None):
     return {'claim_id':claim_id,'method':method,'seed':seed,'error':error,
             'prediction':prediction,'retrieved':ranked,'reports':reports,
             'ledger':ledger.summary(),'calls':ledger.calls,'attempts':ledger.attempts,
+            'protocol_events':ledger.protocol_events,
             'tool_ledger':tools.summary(),'tool_calls':tools.attempts,
             'wall_seconds':time.perf_counter()-started,
             'scope':'independent-worker/direct preflight; no proposed-policy effectiveness inference'}
@@ -96,8 +121,10 @@ def prepare_plan(root,config_path,data_path,out):
     config=json.loads((root/config_path).read_text())
     if config['stage']!='development_preflight' or config['split']!='train' or config['confirmation_eligible']:
         raise ValueError('this entry point permits training-split development preflight only')
-    if set(config['methods'])!={'direct','peer_union'} or len(config['methods'])!=2:
+    if set(config['methods'])!={'direct','direct_refine','peer_union'} or len(config['methods'])!=3:
         raise ValueError('unexpected preflight methods')
+    if config.get('output_contract')!='per_document_predictions_v2' or config.get('schema_repair_attempts')!=1:
+        raise ValueError('expected shared v2 output contract and one bounded structural repair')
     if type(config['case_count']) is not int or not 1<=config['case_count']<=12:
         raise ValueError('preflight permits at most twelve training claims')
     if not 1<=len(config['seeds'])<=3 or len(set(config['seeds']))!=len(config['seeds']):
@@ -178,6 +205,10 @@ def run_preflight(root,output,data_path,readiness_path):
                      'input_tokens':sum(r['ledger']['input_tokens'] for r in values),
                      'output_tokens':sum(r['ledger']['output_tokens'] for r in values),
                      'model_calls':sum(r['ledger']['calls'] for r in values),
+                     'model_call_attempts':sum(r['ledger']['attempted_calls'] for r in values),
+                     'schema_repair_requests':sum(e['kind']=='schema_repair' for r in values for e in r['protocol_events']),
+                     'schema_repair_attempts':sum(a['label'].endswith(':schema_repair') for r in values for a in r['attempts']),
+                     'schema_repair_calls':sum(c['label'].endswith(':schema_repair') for r in values for c in r['calls']),
                      'tool_attempts':sum(r['tool_ledger']['online_calls'] for r in values),
                      'wall_seconds':sum(r['wall_seconds'] for r in values)} for m,values in groups.items()},
                  'inference_status':'descriptive preflight, no confidence interval or effectiveness claim'}

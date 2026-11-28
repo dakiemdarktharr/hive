@@ -10,7 +10,9 @@
   "selection": "ascending SHA256(seed:claim_id); no gold-label or retrieval-quality filter",
   "exclude_public_example_ids": [3, 52, 84, 123, 263],
   "top_k": 3,
-  "methods": ["direct", "peer_union"],
+  "methods": ["direct", "direct_refine", "peer_union"],
+  "output_contract": "per_document_predictions_v2",
+  "schema_repair_attempts": 1,
   "seeds": [197],
   "schedule_seed": 20261129,
   "model": {

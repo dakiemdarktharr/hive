@@ -142,6 +142,32 @@ def validate_evidence(obj,documents):
     return result
 
 
+def validate_predictions(obj,documents):
+    """One common per-document contract, including explicit insufficient evidence."""
+    if not isinstance(obj,dict) or set(obj)!={'predictions'} or not isinstance(obj['predictions'],list):
+        raise ValueError('expected predictions list with one record per supplied document')
+    expected={str(d['doc_id']) for d in documents}
+    if len(obj['predictions'])!=len(expected):
+        raise ValueError('one prediction is required for every supplied document')
+    seen=set()
+    evidence={}
+    for row in obj['predictions']:
+        if not isinstance(row,dict) or set(row)!={'doc_id','label','sentences'}:
+            raise ValueError('prediction requires doc_id, label and sentences')
+        if type(row['doc_id']) not in (str,int):
+            raise ValueError('doc_id must identify a supplied document')
+        doc_id=str(row['doc_id'])
+        if doc_id not in expected or doc_id in seen:
+            raise ValueError('unknown or duplicated document')
+        seen.add(doc_id)
+        if row['label']=='NOT_ENOUGH_INFO':
+            if row['sentences']!=[]:
+                raise ValueError('NOT_ENOUGH_INFO requires empty sentences')
+        else:
+            evidence[doc_id]={'label':row['label'],'sentences':row['sentences']}
+    return validate_evidence({'evidence':evidence},documents)
+
+
 def score_evidence(gold,prediction,retrieved_ids):
     """Offline diagnostic following the published abstract/sentence rules.
 
