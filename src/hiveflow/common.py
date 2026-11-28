@@ -33,10 +33,15 @@ def atomic_json(path, value):
 def require_colab():
     # A guard against accidentally benchmarking on the developer laptop, not attestation.
     if "google.colab" not in sys.modules:
+        import importlib.util
         try:
-            import google.colab  # noqa: F401
-        except ImportError as exc:
-            raise RuntimeError("Execute experiments in Google Colab, as requested by the author") from exc
+            installed = importlib.util.find_spec("google.colab") is not None
+        except (ImportError, ModuleNotFoundError, ValueError):
+            installed = False
+        # SDK subprocesses can use a different IPython version. Importing
+        # google.colab would initialize its shell and fail before the SDK starts.
+        if not installed:
+            raise RuntimeError("Execute experiments in Google Colab, as requested by the author")
     if not Path("/content").exists():
         raise RuntimeError("Expected a Colab /content workspace")
 

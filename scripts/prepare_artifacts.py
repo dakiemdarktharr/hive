@@ -25,6 +25,7 @@ if not (workspace / '.git').exists():
 os.chdir(workspace)
 if SOURCE_REF:
     assert len(SOURCE_REF) == 40
+    subprocess.run(['git', 'fetch', 'origin', SOURCE_REF], check=True)
     subprocess.run(['git', 'checkout', '--detach', SOURCE_REF], check=True)
 print('Source commit:', subprocess.check_output(['git','rev-parse','HEAD'], text=True).strip())
 subprocess.run([sys.executable, '-m', 'pip', 'install', '-q', '-e', '.', '-r', 'requirements-colab.txt'], check=True)
@@ -94,11 +95,7 @@ assert pathlib.Path('/content').exists()
 workspace=pathlib.Path('/content/HiveFlowAppWorld')
 evidence=pathlib.Path('/content/hiveflow-appworld-evidence')/time.strftime('%Y%m%d-%H%M%S')
 evidence.mkdir(parents=True,exist_ok=False)
-if not (workspace/'.git').exists():
-    subprocess.run(['git','clone','https://github.com/dakiemdarktharr/hive.git',str(workspace)],check=True)
-os.chdir(workspace)
-SOURCE_REF='40faf4148c66cfb091da4995c34a52ba0b8df9fd'
-subprocess.run(['git','checkout','--detach',SOURCE_REF],check=True)
+SOURCE_REF='b23799f61ca18b6f179d18bd2656f1415abb4311'
 sys.path.insert(0,str(workspace/'src'))
 venv=pathlib.Path('/content/hiveflow-appworld-venv')
 env={**os.environ,'APPWORLD_ROOT':'/content/hiveflow-appworld-data'}
@@ -107,7 +104,7 @@ records=[]
 def command(args,label,timeout=900):
     started=time.monotonic()
     try:
-        result=subprocess.run(args,cwd=workspace,env=env,capture_output=True,text=True,timeout=timeout)
+        result=subprocess.run(args,cwd=workspace if workspace.exists() else '/content',env=env,capture_output=True,text=True,timeout=timeout)
     except subprocess.TimeoutExpired as exc:
         out=exc.stdout.decode(errors='replace') if isinstance(exc.stdout,bytes) else (exc.stdout or '')
         err=exc.stderr.decode(errors='replace') if isinstance(exc.stderr,bytes) else (exc.stderr or '')
@@ -120,6 +117,11 @@ def command(args,label,timeout=900):
     if result.returncode: raise RuntimeError(label+' failed; see retained console')
 try:
     print('Colab Python:',sys.version)
+    if not (workspace/'.git').exists():
+        command(['git','clone','https://github.com/dakiemdarktharr/hive.git',str(workspace)],'source-clone')
+    command(['git','fetch','origin',SOURCE_REF],'source-fetch')
+    command(['git','checkout','--detach',SOURCE_REF],'source-checkout')
+    os.chdir(workspace)
     command([sys.executable,'-m','venv','--without-pip','--system-site-packages',str(venv)],'venv')
     py=str(venv/'bin/python')
     command([sys.executable,'-m','pip','--python',str(venv),'install','-e',str(workspace)],'hiveflow-install')

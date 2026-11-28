@@ -8,13 +8,13 @@ HiveFlow là workflow trong đó các peer có cùng quyền tạo, claim, thự
 
 Mục tiêu paper Main Track: xác định **khi nào trao đổi thông tin giữa peer giúp hoặc làm hỏng quyết định tool-use**, rồi kiểm tra một giao thức thử tác động tại agent nhận trước khi phát hành effect. Giá trị cần chứng minh là chất lượng/cost và điều kiện áp dụng. Không cần và không giả định rằng topology peer luôn thắng centralized HA.
 
-Ba đóng góp ứng viên, theo thứ tự ưu tiên:
+Ba mục tiêu đóng góp, theo thứ tự ưu tiên:
 
 1. Một định nghĩa thực nghiệm rõ về harmful/beneficial communication tại cùng checkpoint, tách public validity khỏi hidden task success, trên workflow có trạng thái.
-2. Thuật toán RICE dùng nhánh recipient `without_message`/`with_message`, kiểm tra công khai, có `inconclusive`, ngân sách đầy đủ và effect fencing. Nhánh cùng seed là một cặp được kiểm soát, không phải bằng chứng nhân quả tổng quát hoặc cam kết deterministic.
+2. Ứng viên hẹp **Contrastive Message Testing (CMT)**: chỉ khi thông điệp đổi hành động dự kiến của recipient, dùng khác biệt giữa hai hành động để chọn phép đọc công khai có khả năng phân biệt chúng, trong ngân sách chung. [Đặc tả và điều kiện bác bỏ](ALGORITHM_SPEC.md). Chưa triển khai hoặc kiểm chứng CMT. RICE nhị phân hiện có là baseline cho nghiên cứu, không phải thuật toán đủ novelty để chốt paper.
 3. Tích hợp giao thức vào peer đồng cấp; đánh giá viability và giới hạn so với centralized active/active dùng cùng solver, model, store, verifier và ngân sách.
 
-Tên **HiveFlow** phù hợp như tên hệ thống. RICE là tên thuật toán nội bộ. Không dùng việc đổi tên hoặc thêm các khối kiến trúc để thay thế novelty.
+Tên **HiveFlow** phù hợp như tên workflow đồng cấp. RICE giữ làm tên prototype; CMT là tên ứng viên tạm thời. Không dùng tên hoặc số module để thay thế novelty. Kiến trúc và cấu tạo peer: [graph](ARCHITECTURE.md).
 
 ## G0 — novelty và phạm vi: 28–30/11
 
@@ -28,8 +28,12 @@ Undermind đã trả 67 tài liệu liên quan trong [truy vấn mới](https://
 | [Matoi](https://arxiv.org/abs/2610.21394) | Evidence reuse gắn observations; live authority riêng | Lease/revocation chỉ là cơ chế hỗ trợ trong HiveFlow |
 | [ExComm](https://arxiv.org/abs/2605.22102) | Conflict verification và feedback khi exploration | Thêm verifier hoặc phản biện không đủ |
 | [SafeRoute-MAS](https://arxiv.org/abs/2611.13454) | Counterfactual message routing; hạn chế của cached labels | Phải đo live held-out, không dùng retrospective oracle làm online gate |
+| [BLACKSWAN](https://arxiv.org/abs/2611.02950) | Sinh falsifier cho một write, rồi đọc thêm để bác bỏ | Không claim action-specific active verification là mới |
+| [TwinCheck](https://arxiv.org/abs/2609.26911) | Negative twin và pairwise switch gate | Hai candidate và conservative switching đã có |
+| [DART](https://arxiv.org/abs/2512.07132) | Dùng disagreement để chọn tool, rồi cập nhật agents | Disagreement-triggered tool use đã có |
+| [Best-of-Evidence](https://arxiv.org/abs/2607.20950) | Phân bổ evidence theo tác dụng lên lựa chọn/cost | Adaptive evidence allocation và evidence sharing đã có |
 
-**Kết luận G0 hiện tại:** novelty của ý tưởng rộng thấp; phần tích hợp online recipient forks + public checks còn là ứng viên, chưa đủ gọi novelty cao. Whole-state hash trong code v0.1 là integrity check, chưa có dependency-selective reuse và không được viết thành đóng góp mới.
+**Kết luận G0:** RICE nhị phân **không qua gate novelty cho một claim thuật toán mạnh**; xem [bảng chân trị](NOVELTY_GATE.md). Truy vấn Undermind thứ hai trả 132 paper; đã đọc toàn văn bốn paper gần nhất và kiểm tra metadata tại arXiv. CMT còn một khác biệt hẹp về đối tượng/trigger kiểm chứng: cặp hành động của cùng recipient trước/sau một thông điệp, rồi kiểm tra phân biệt cặp đó. Đây là ứng viên kết hợp, **chưa đủ căn cứ gọi novelty cao**. Whole-state hash và revalidation không thành đóng góp mới. Không chạy confirmation để cứu một claim chưa xác định được.
 
 Việc cần làm trước khi chốt claim: đối chiếu full text với code thực, kiểm tra code/trained gate công khai của prior art, lập ma trận input/online signals/training labels/branch horizon/cost/sandbox/fallback. Không biến một baseline tự viết thành “official AOD/ExComm”. Với code không có sẵn, ghi adapted và công khai thiếu hụt.
 
@@ -64,7 +68,7 @@ Các regime “favourable” được chọn theo cơ chế dự kiến của pe
 | E03 | Lợi thế có bị giới hạn ở workload chọn thuận lợi? | Serial chain, tiny tasks, high contention và authority unavailability; cùng E02 arms | Cùng E02; công khai slowdown và failure floor |
 | E04 | Recovery ở phạm vi nào? | Worker crash + retry và dispatcher failover; cả hai topology; store outage negative control | Recovery time, retried work, duplicate effects, final completeness; process/VM scope rõ |
 | E05 | Thông điệp gây chuyển đúng→sai hay sai→đúng? | Paired no/original/altered message tại frozen handoff; scoring sau policy | Harm/help/net change, bootstrap task clusters, public-check disagreement; altered = diagnostic riêng |
-| E06 | RICE giúp trên workflow tự nhiên không? | AppWorld unmodified tasks; no-message, blind-share, public-gate adapted, self-check compute control, RICE | Official task success, completion, errors, total tokens/calls/tool replays, wall time và success/cost frontier |
+| E06 | Giao thức giúp trên workflow tự nhiên không? | AppWorld unmodified tasks; no-message, blind-share, public-gate adapted, self-check/self-refine, binary RICE; CMT chỉ thêm khi adapter probe pass | Official task success, completion, errors, total tokens/calls/tool replays, wall time và success/cost frontier |
 | E07 | Tác dụng đến từ cơ chế hay thêm compute? | Same maximum budget + compute-matched self-check; always-branch; trigger/quota trên dev | Delta success, realized cost, coverage, inconclusive, fallback, branch overhead; giữ cả hai fairness protocols |
 | E08 | Public verifier có đủ thông tin không? | Observable violations, valid-but-wrong, verifier timeout/noise, zero useful checks | False allow/reject theo final evaluator, abstention, harm/help; không gọi public pass là correctness |
 | E09 | Tính tổng quát và bảo toàn ca thông dụng? | Ordinary natural tasks vs stale/conflict; model cohort thứ hai; WebShop nếu preflight pass | Per-domain/model/condition effect, worst stratum, confidence intervals; không gộp xoá bất lợi |
@@ -78,7 +82,7 @@ Dev và confirmation tách theo scenario/template; với coding cần tách repo
 
 Sau pilot, dùng variance/discordance và CU còn lại để chọn N confirmation trước xem holdout. Mục tiêu tối thiểu 50 task held-out với 3 generation seeds nếu chi phí cho phép; con số đó không bảo đảm đủ power. Phân tích bootstrap theo task/scenario cluster khi nhiều seed dùng cùng task. Một episode/run là observational unit; steps/calls không phải mẫu độc lập. Paired contrasts giữ task, seed, model và resource envelope. Model cohorts phân tích riêng; các checkpoint cùng họ không gọi là family độc lập.
 
-Primary endpoint: official task success delta `RICE − best preregistered non-oracle control`, gồm failures trong denominator. Chọn control/prompt/quota trên dev, rồi freeze. Secondary: harmful flips và success/cost frontier. Hiệu chỉnh Holm cho nhiều primary contrasts nếu có; các subgroup phân tích sau nhìn dữ liệu ghi exploratory.
+Primary endpoint dự kiến: official task success delta `CMT − best preregistered non-oracle control`, gồm failures trong denominator; chưa kích hoạt khi CMT chưa qua gate. Bắt buộc có kiểm chứng một candidate kiểu BLACKSWAN adapted, cặp hai no-message candidates dùng cùng probe policy, random probe và full-scan cùng menu. Chọn control/prompt/quota trên dev, rồi freeze. Secondary: harmful flips và success/cost frontier. Hiệu chỉnh Holm cho nhiều primary contrasts nếu có; các subgroup sau nhìn dữ liệu ghi exploratory. Report hiện tại chỉ có các contrast RICE development, không phải endpoint CMT.
 
 Mục tiêu quyết định, cần khóa sau power/budget pilot: improvement có lower CI > 0 và point estimate hữu ích (mốc làm việc +5 percentage points); ordinary-task non-inferiority margin làm việc 5 points; chi phí nằm trong envelope đã chốt. Không hạ margin, đổi endpoint hoặc bỏ cells sau xem holdout. Nếu CI rộng, kết luận inconclusive. Không dùng pilot CI để hứa xác suất được nhận.
 
@@ -126,3 +130,5 @@ Bài KBS hybrid phải có đóng góp riêng; không dual-submit cùng paper tr
 - Repo public tạo/push và kiểm tra remote commit; không gắn nhãn completed cho planned experiments.
 - Compile named/anonymous PDF theo kit; tên duy nhất đúng; PDF và script tái lập được.
 - Báo cáo release nêu giới hạn còn lại và next-version plan. Confirmation chỉ bắt đầu khi gates đủ, không tự chạy cả campaign tốn CU để “cho có dữ liệu”.
+
+Đợt chuẩn bị không bao gồm việc gọi CMT/WebShop đã triển khai khi chưa có code và smoke tương ứng. Registry và release phải nêu thẳng các phần còn thiếu. Nếu G0 không tìm được lợi ích phân biệt với prior art, điểm cuối là **dừng claim novelty mạnh**, giữ runtime/measurement artifact và chọn kỳ nộp khác; không đổi mục tiêu đồng cấp sang một hierarchy để chạy theo kết quả.
