@@ -1,6 +1,6 @@
 # MuSiQue bridge-offer retrieval screen — development only, 29 November 2026
 
-**Decision:** reject the bridge-offer retrieval rule as a standalone HiveFlow advantage. It improves annotated support coverage over static BM25 at the same number of surfaced paragraphs, but a matched **central adaptive** rule is better. No model answered a question; no official MuSiQue dev/test item was opened. The result narrows the next method question to bounded answerability/evidence obligations rather than entity-term retrieval alone.
+**Decision:** reject the bridge-offer retrieval rule as a standalone HiveFlow advantage. It improves annotated support coverage over static BM25 at the same number of surfaced paragraphs, but a matched **central adaptive** rule is better. No model answered a question; no official MuSiQue dev/test item was opened. The subsequent [novelty veto](MUSIQUE_NOVELTY_VETO_2026-11-29.md) also blocks promotion of the bounded-obligation/negative-receipt idea in its current form.
 
 ## Hosted evidence and scope
 
@@ -54,4 +54,4 @@ PYTHONPATH=src:. python -m pytest -q tests
 PYTHONPATH=src:. python scripts/musique_bridge_screen.py --root . --prepared /content/musique-prepared-v1 --out /content/musique-bridge-screen-v1.json
 ```
 
-Next release: read the close Undermind full texts when the free quota resets; determine whether bounded negative-search receipts and independent peer admission are methodologically distinct from XpandA/ReAgent and related source agents. Build a model pilot only if the mechanism can plausibly change answerability/support decisions beyond entity-term routing. The pilot must keep central adaptive, a compute-matched single agent, exact emulator, ordinary initially sufficient cases and both MuSiQue-Full variants; freeze its schedule and score with the official evaluator. If it loses again, record the negative result and change the research question instead of opening confirmation.
+Next release: finish the close Undermind full texts when the free quota resets and select a different, falsifiable mechanism after the [prior-art veto](MUSIQUE_NOVELTY_VETO_2026-11-29.md). A model pilot is conditional on that audit. It must keep central adaptive, a compute-matched single agent, exact emulator, ordinary initially sufficient cases and both MuSiQue-Full variants; freeze its schedule and score with the official evaluator. Do not open confirmation on this retrieval result.

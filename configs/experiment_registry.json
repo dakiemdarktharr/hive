@@ -171,13 +171,14 @@
     "current_scope": "serial logical peers, private observed history, shared-history control; not concurrent autonomous decomposition",
     "validation": "Colab contract tests; no external LLM transfer study"
   },
-  "active_research_scope": "docs/MUSIQUE_OBLIGATION_PROTOCOL.md",
+  "active_research_scope": "docs/MUSIQUE_NOVELTY_VETO_2026-11-29.md",
   "development_candidate": {
-    "name": "equal-rank bounded evidence obligation closure on MuSiQue-Full",
+    "name": "historical equal-rank bounded evidence obligation closure on MuSiQue-Full",
     "implemented": "data adapter and retrieval diagnostic only; no model peer protocol",
     "architecture": "docs/MUSIQUE_OBLIGATION_PROTOCOL.md",
     "validation": "196 hosted contracts, 720 development variants, private raw archive SHA verified; bridge-offer retrieval lost to matched central adaptive 96 vs 108 answerable complete-support cases at beta 1",
-    "novelty_status": "unproven; entity-term bridge routing rejected; XpandA, SPD-RAG, ReAgent and matched-token single-agent are close controls; full-PDF disconfirmation pending quota reset",
+    "novelty_status": "vetoed as IJCAI method claim after full-text Certify, ExecutionRAG and CROWN-QA collision; entity-term routing loses to matched central adaptive; Undermind full-PDF follow-up pending quota reset",
+    "selection_status": "paused; no LLM pilot on this method; replacement mechanism not yet selected",
     "private_peer_view_implemented": true,
     "hosted_model_inference": false,
     "confirmation_eligible": false

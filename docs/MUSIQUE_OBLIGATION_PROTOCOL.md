@@ -1,8 +1,8 @@
 # MuSiQue obligation protocol: development design, 29 November 2026
 
-**Status:** candidate architecture, not a novel-method or quality claim. The first hosted release prepares data and measures retrieval only. No LLM peer protocol or confirmation run has been executed. [MuSiQue's official repository](https://github.com/StonyBrookNLP/musique) supplies paragraph support, answerability and an evaluator. Its unanswerable contrasts are constructed by removing support, so they test missing evidence rather than natural contradiction ([paper](https://arxiv.org/html/2108.00573)).
+**Status:** historical candidate, vetoed as an IJCAI method claim after the [29 November prior-art audit](MUSIQUE_NOVELTY_VETO_2026-11-29.md). The first hosted release prepared data and measured retrieval only. No LLM peer protocol or confirmation run has been executed. [MuSiQue's official repository](https://github.com/StonyBrookNLP/musique) supplies paragraph support, answerability and an evaluator. Its unanswerable contrasts are constructed by removing support, so they test missing evidence rather than natural contradiction ([paper](https://arxiv.org/html/2108.00573)).
 
-**Mechanism correction:** the [first bridge-offer screen](MUSIQUE_BRIDGE_SCREEN_DEV_REPORT.md) improved on static BM25 but lost to matched central adaptive (96 versus 108 answerable complete-support cases at β=1 and six surfaced paragraphs). Entity-term routing alone fails the promotion gate. The remaining obligation/negative-receipt idea still needs full-text novelty disconfirmation and model evidence.
+**Mechanism correction:** the [first bridge-offer screen](MUSIQUE_BRIDGE_SCREEN_DEV_REPORT.md) improved on static BM25 but lost to matched central adaptive (96 versus 108 answerable complete-support cases at β=1 and six surfaced paragraphs). Entity-term routing fails the promotion gate. Certify, ExecutionRAG and CROWN-QA also cover the core obligation, closure and negative-evidence ideas. The design below is retained for audit, not scheduled for an LLM pilot.
 
 ## Scientific question
 
@@ -64,7 +64,7 @@ The harness validates each excerpt against the owner paragraph's UTF-8 bytes and
 | [ReAgent](https://arxiv.org/abs/2503.06951) | Multi-hop decomposition and verifier-driven re-query/rollback already exist. A new method must beat a matched reversible adaptive reader, not static BM25 only. |
 | [Equal-token single-vs-multi-agent study](https://arxiv.org/html/2604.02460) | Single agents usually match or beat multi-agent systems on MuSiQue 4-hop under matched thinking-token budgets. This makes equal-token and equal-call controls essential. |
 
-Potential contribution to test: **typed, source-owned obligation closure with auditable bounded negative-search receipts and independent peer review**, specifically for answerability under missing supporting hops. This is a combination hypothesis, not established high novelty. A focused Undermind search found 231 related papers from abstracts/metadata; its full-PDF follow-up is rate-limited until 29 November 2026 00:00 UTC. Read the closest mechanisms before fixing a paper claim: [search](https://app.undermind.ai/projects/ac6a3582-5439-405e-aa89-26eba586dfdd?path=/Verified%20long%20source%20evidence%20benchmarks%20after%20ContraQA%20audit).
+The former contribution candidate, **typed, source-owned obligation closure with auditable bounded negative-search receipts and independent peer review**, is vetoed for a strong novelty claim by [Certify](https://arxiv.org/html/2610.34684), [ExecutionRAG](https://arxiv.org/html/2610.21184) and [CROWN-QA](https://arxiv.org/html/2608.04591). The completed Undermind search found 231 related papers from abstracts/metadata; full-PDF follow-up was pending quota reset at this decision. See the [veto and next gate](MUSIQUE_NOVELTY_VETO_2026-11-29.md).
 
 ## Fair pilot and gates
 
