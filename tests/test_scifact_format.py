@@ -130,6 +130,10 @@ def test_native_real_decoder_keeps_legal_v2_shape_and_blocks_bad_reference():
     legal='{"predictions":[{"doc_id":"11","label":"SUPPORT","sentences":[2,0]},{"doc_id":"15","label":"NOT_ENOUGH_INFO","sentences":[]}]}'
     assert accepts(legal)
     assert not accepts(legal.replace('[2,0]','[3]'))
+    # The pinned decoder incorrectly blocks the third element with maxItems=3.
+    assert accepts(legal.replace('[2,0]','[2,0,1]'))
     # Cross-field semantic contracts still require the common post-validator.
     bad=json.loads(legal);bad['predictions'][1]['sentences']=[0]
     with pytest.raises(ValueError):validate_predictions(bad,DOCS)
+    too_many=json.loads(legal);too_many['predictions'][0]['sentences']=[2,0,1,0]
+    with pytest.raises(ValueError):validate_predictions(too_many,DOCS)

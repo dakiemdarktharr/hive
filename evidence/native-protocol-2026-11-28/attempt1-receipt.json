@@ -1,0 +1,19 @@
+{
+  "status": "failed_readiness",
+  "runtime": "hosted Colab CPU",
+  "source": "fe096356373909e6b6668ea6af7092dc1f7bc50e",
+  "archive": "evidence/native-protocol-2026-11-28/attempt1-failure.tar.xz",
+  "archive_bytes": 11716,
+  "archive_sha256": "35bf2d431852f5265489963fcbf4b69234ca16259f09a3996f6c45407e72c8dc",
+  "contracts": {
+    "passed": 117,
+    "failed": 0,
+    "seconds": 5.29
+  },
+  "decoder_audit": {
+    "status": "failed",
+    "reason": "pinned Qwen tokenizer/LMFE prefix blocked a legal third native rationale sentence when nested array maxItems=3"
+  },
+  "scorer_audit_executed": false,
+  "model_inference_executed": false
+}

@@ -49,18 +49,28 @@ def main():
         '{"predictions":[{"doc_id":"11","label":"SUPPORT","sentences":[0,2]},{"doc_id":"15","label":"NOT_ENOUGH_INFO","sentences":[]}]}',
         '{"predictions":[{"label":"CONTRADICT","sentences":[0],"doc_id":"15"},{"sentences":[],"doc_id":"11","label":"NOT_ENOUGH_INFO"}]}',
         '{"predictions":[{"doc_id":"11","sentences":[2,0,1],"label":"SUPPORT"},{"doc_id":"15","sentences":[0],"label":"CONTRADICT"}]}')]
-    for contract,text,fixture_schema in fixtures:
+    three_documents = documents + [{'doc_id': '25', 'sentences': [{'id': i} for i in range(25)]}]
+    fixtures.append(('native_three_docs',
+                     '{"predictions":[{"doc_id":"11","label":"SUPPORT","sentences":[2,0,1]},'
+                     '{"doc_id":"15","label":"NOT_ENOUGH_INFO","sentences":[]},'
+                     '{"doc_id":"25","label":"CONTRADICT","sentences":[24,0,13]}]}',
+                     native_schema(three_documents)))
+    for fixture_index,(contract,text,fixture_schema) in enumerate(fixtures):
+        fixture_documents = three_documents if contract == 'native_three_docs' else documents
         if contract=='compact':decode_compact_text(text, documents)
-        else:validate_predictions(json.loads(text),documents)
+        else:validate_predictions(json.loads(text),fixture_documents)
         fn = build_transformers_prefix_allowed_tokens_fn(data, JsonSchemaParser(fixture_schema))
         generated = []
         expected = tokenizer.encode(text, add_special_tokens=False)
         if tokenizer.decode(expected) != text:
             raise RuntimeError('tokenizer roundtrip changed fixture')
-        for token in expected:
+        for token_index, token in enumerate(expected):
             allowed = fn(0, torch.tensor(prompt + generated))
             if token not in allowed:
-                raise RuntimeError('real tokenizer prefix forbids a legal output token')
+                raise RuntimeError('real tokenizer prefix forbids a legal output token: '
+                                   f'fixture={fixture_index}:{contract}, token_index={token_index}, '
+                                   f'token_id={token}, token_text={tokenizer.decode([token])!r}, '
+                                   f'accepted_prefix={tokenizer.decode(generated)[-100:]!r}')
             generated.append(token)
         allowed = fn(0, torch.tensor(prompt + generated))
         if tokenizer.eos_token_id not in allowed:

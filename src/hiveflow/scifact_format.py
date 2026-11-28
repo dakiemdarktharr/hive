@@ -20,8 +20,10 @@ MAX_ENUM_VALUES = 250000
 def native_schema(documents):
     """Constrain original full-label JSON, preserving its prompt and answer space.
 
-    Exact document multiplicity, N/empty consistency and duplicate sentences
-    remain post-validation duties. The decoder never supplies semantic evidence.
+    Exact document multiplicity, N/empty consistency, duplicate sentences and
+    the three-rationale limit remain post-validation duties. LMFE 0.11.3 rejects
+    the third rationale token when maxItems=3 is used for this nested array.
+    The decoder never supplies semantic evidence.
     """
     if not documents:
         raise ValueError('native contract requires public documents')
@@ -39,7 +41,7 @@ def native_schema(documents):
                          'additionalProperties': False,
                          'properties': {'doc_id': {'enum': [key]},
                                         'label': {'enum': ['SUPPORT', 'CONTRADICT', 'NOT_ENOUGH_INFO']},
-                                        'sentences': {'type': 'array', 'maxItems': 3,
+                                        'sentences': {'type': 'array',
                                                       'items': {'type': 'integer', 'enum': ids}}}})
     return {'type': 'object', 'required': ['predictions'], 'additionalProperties': False,
             'properties': {'predictions': {'type': 'array', 'minItems': len(documents),
