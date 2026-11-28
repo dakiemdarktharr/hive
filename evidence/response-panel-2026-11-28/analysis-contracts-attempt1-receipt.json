@@ -1,0 +1,18 @@
+{
+  "source": "3e4c81f085ef241a92f1c46840a28339c3261550",
+  "archive_bytes": 10844,
+  "archive_sha256": "5006f2ba5b9fb62fd88f72aee580f1a1d52679f80dc24b4f4e16ac3b78efb083",
+  "tests": [
+    {
+      "name": "pytest",
+      "errors": "0",
+      "failures": "0",
+      "skipped": "0",
+      "tests": "94",
+      "time": "2.182",
+      "timestamp": "2026-11-28T08:56:59.817866+00:00",
+      "hostname": "bd4d525caff1"
+    }
+  ],
+  "scope": "Hosted CPU contracts only, no inference or benchmark rerun. Complete response capture remains a separate GPU job at source 221bb6c."
+}
