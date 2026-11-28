@@ -1,0 +1,23 @@
+# Privacy-constrained peer exchange: novelty screen
+
+29 November 2026. **Decision:** do not substitute generic private, recipient-aware peer messaging for the vetoed MuSiQue obligation mechanism. The privacy setting is real, but its basic methods and benchmarks are already occupied. This is a literature screen, not a new implementation or effectiveness result.
+
+## Question and boundary
+
+Could equal-rank peers with private observations improve task completion while disclosing only what each recipient needs? The useful comparison would give a single agent and centralized workers the same permitted observations, model calls, tool access, recipient policies and cost ceilings. An exact centralized emulator of a peer protocol should tie on quality; any topology claim needs a separate failure-domain test.
+
+This targeted screen searched primary arXiv HTML and official paper pages on 29 November 2026 using privacy, selective disclosure, private inquiry and agent communication terms. It did not exhaust security venues or inspect every paper's code. Most cited methods are preprints; their claimed empirical gains are single-paper reports, not independent replications.
+
+| Tempting HiveFlow claim | Close primary work | Consequence |
+| --- | --- | --- |
+| Ask the right peer and use the right public/private channel while avoiding disclosure | [Sotopia-ToM](https://arxiv.org/html/2605.02307) supplies 160 human-reviewed, 3–5 agent scenarios with private knowledge and direct/public channels; it scores disclosure, inquiry, privacy violations and efficiency. Its ToM interventions already improve the trade-off. | Recipient and channel choice alone is a benchmark objective and a prior intervention, not a new HiveFlow method. |
+| Send a task-sufficient, scoped answer and prevent relaying, logging or later reuse | [MNC](https://arxiv.org/html/2608.01719) selects typed minimum-necessary disclosures with recipient, purpose, forwarding, lifetime, logging and memory scopes, enforced by a monitor. | A scoped handoff capsule is too close unless the selection algorithm and outcome differ materially. |
+| Plan privacy-aware tool flows, minimize leakage while completing a task | [PrivacyFlow](https://arxiv.org/html/2610.40714) traces planned flows and recipient inference risk, then executes, blocks or asks for consultation. Its PrivacyBench has dynamic task sequences with contextual allow-sets. | A generic risk–utility planner and dynamic authorization gate are already studied. |
+| Make privacy contingent on peer topology and actual recipient path | [When Agents Talk, Secrets Travel](https://arxiv.org/html/2610.16039) measures propagation across peer, coordinator and hierarchy topologies and introduces recipient-conditioned transformation. | A peer-topology sanitizer by itself is also occupied. |
+| Hide the information need expressed by a query | [MosaicLeaks](https://arxiv.org/abs/2605.30727) measures intent and private-answer leakage from agent external queries; private retrieval is an older field. | Query-side confidentiality is a legitimate gap to probe, but it is not new merely because the query goes to a peer. |
+
+**Possible residual question:** can a protocol jointly minimize what a requester reveals about its private task and what a responder reveals about its private evidence, while still improving *externally scored* task success at a fixed total cost? That is a research hypothesis, not a novelty finding. A method would need a precise two-sided leakage model, a mechanism beyond generic obfuscation or declassification, a usable open benchmark, and controls adapted from MNC, PrivacyFlow, Sotopia-ToM and private retrieval. The currently available evidence does not justify implementation or a paper claim.
+
+## Current numerical and paper gate
+
+No privacy workflow run has been performed. The last external HiveFlow development screen remains MuSiQue: complete annotated support at six surfaced paragraphs on 360 answerable cases was **96/360** for peer β=1, **70/360** for static BM25 and **108/360** for matched central adaptive β=1. These are retrieval counts, not privacy, answer accuracy or an LLM result. Its [raw receipt and reproducible commands](MUSIQUE_BRIDGE_SCREEN_DEV_REPORT.md) remain unchanged. **Strength** of this screen: it exposes close controls before GPU work. **Weakness**: the possible two-sided question has no verified method or benchmark adapter. **Paper readiness**: no new positive, high-novelty HiveFlow result; IJCAI draft remains gated. Next release must finish the Undermind full-text audit and choose a concrete intervention that survives these controls before a hosted model pilot.

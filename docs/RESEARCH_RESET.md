@@ -2,6 +2,8 @@
 
 28 November 2026, updated 29 November. This is the active research process requested by the author. The v0.1 release and its unfavourable results remain historical evidence; its preparation milestone is not the new goal's completion. The later [MuSiQue retrieval screen](MUSIQUE_BRIDGE_SCREEN_DEV_REPORT.md) also failed its matched central-adaptive gate (96 versus 108 of 360 answerable complete-support cases at β=1), and the [obligation design was vetoed](MUSIQUE_NOVELTY_VETO_2026-11-29.md) after primary-paper comparison. No replacement method is selected yet.
 
+A [privacy-constrained peer exchange screen](PRIVACY_DIRECTION_SCREEN_2026-11-29.md) also found close recipient/channel, scoped disclosure and contextual risk-planning methods. The narrower idea of protecting both the requester's information need and the responder's evidence remains only a hypothesis, without a verified algorithm or benchmark result.
+
 ## Question and search boundaries
 
 Which mechanism helps equal-rank language-model agents solve stateful tool tasks at a better quality/cost frontier than strong single-agent and centralized multi-worker controls? Separate a protocol improvement from an effect of peer topology. A centralized implementation can emulate many peer policies; merely renaming a scheduler is not a contribution.
