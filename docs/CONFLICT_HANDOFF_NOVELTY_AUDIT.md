@@ -15,6 +15,9 @@ Status: research notes, **not** a paper contribution claim. The ConfRAG baseline
 | [ConfRAG](https://aclanthology.org/2026.acl-long.11/) | Real web references with answer grouping and coverage metrics. | Use as an external task, not a new benchmark claim. |
 | [Multi-Agent Memory Inconsistency](https://arxiv.org/html/2611.22245v2) | With mandatory delegation, pooled pair recall rises at source reads (50.2% to 68.7%) while conflict detection falls (16.2% to 13.2%); worker-to-lead handoff loses many split claims. | The *measured failure* suggests an intervention target, but measuring handoff loss is itself established. |
 | [DuQUAD](https://aclanthology.org/2026.emnlp-main.1656/) | Local/global evidence reading and quality-aware pruning for multi-document QA. | Local reading plus a global stage is not new. |
+| [AOD](https://arxiv.org/html/2610.41378v1) | Targeted peer requests, evidence-grounded replies and an outcome/cost-trained help-seeking gate. | Conditional peer requests are not new. |
+| [SPLICE](https://arxiv.org/abs/2610.40186) | Inserts an information-gap edge, replays affected nodes and learns when to adopt the new answer. | Dynamic communication edges and adoption checks are not new. |
+| [ProvenanceGuard](https://arxiv.org/abs/2606.18037) | Routes atomic claims to their attributed sources and checks semantic support and attribution. | Source-specific claim verification is not new. |
 
 These studies address related but different tasks. Their published numbers are **not** baselines for our bounded ConfRAG split. A method-level comparison must examine their actual mechanisms and outputs, not just abstracts. In particular, an apparent gain from five local source readers over one central call is insufficient because the stronger central baseline can perform the same source-by-source inspection.
 

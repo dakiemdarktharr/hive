@@ -18,6 +18,8 @@ This is **dataset preparation, not a model result**. The split tests whether a s
 
 The archive contains the selected source texts, development and sealed confirmation gold, public/official-style variants, manifest, hosted contract evidence, logs, and the first failed preparation log. It was copied to the author's mounted Drive, read back, and hash-verified. Research-use dataset content remains private. The first attempt failed when Python `splitlines()` treated a U+2028 character inside a valid JSON string as a row break; the fixed parser splits only on LF. Both attempts remain recorded. The [Colab notebook](https://colab.research.google.com/drive/1CWxr-e4oXGbLpFnzVVCl3qhE_oGZiTxE?authuser=1) shows the run and archive receipt.
 
+The subsequent eight-case baseline diagnostic has completed and is reported in [CONFRAG_BOUNDED_V0_DEV_REPORT.md](CONFRAG_BOUNDED_V0_DEV_REPORT.md). Its failure and cost profile does not support a HiveFlow advantage.
+
 ## Measurement boundary
 
 The dataset's five websites are long: a public development sample contained sites of roughly 8,000–49,000 characters, and all 200 development public files total about 20.8 million characters. The next diagnostic therefore uses a **shared, label-free, bounded original-source window selector** for every arm and records window offsets and bytes. The single-call central control and five-reader map-reduce control receive the same selected evidence. Neither is the proposed method.
