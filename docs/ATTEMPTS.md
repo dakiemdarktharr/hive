@@ -69,3 +69,7 @@ Attempt 4 fetched source b23799f successfully. Setup then failed in `require_col
 Source 02b6be8a779de808703a7bf7bcc7154361ecc115: 28 Colab tests pass in 0.93 s. The custom notebook's process-evidence reuse guard detected a changed common source hash and stopped readiness; inference did not start. This is a correct rejection, but the notebook should run fresh process readiness instead of assuming reusable evidence. The standard generated notebook does run a fresh process schedule; use it for the retry.
 
 CPU attempt 5 passed the Colab detection and Pydantic import stage with 2.12.5. `appworld install` then found a Git LFS pointer instead of `apps.bundle`. No official task ran. Archive 5,607 bytes, SHA256 `3d41e4d7ba0af206ece4f54f8ba025991daba1a3c9a0ca6af0c28f7054d692c0`. Follow the official source-installation instructions: install/initialize Git LFS before fetching the SDK, and reinstall its source bytes if the prior package contains pointers. Retain package inventory on failure as well as success.
+
+## AppWorld CPU attempt 6
+
+SDK installation/unpacking and data download succeeded, but the CLI's default `--root .` overrode the intended data root. The SDK then looked for tasks under `APPWORLD_ROOT` and failed before opening a task. Fix passes `--root` explicitly to the documented `download data` subcommand. Archive 11,493 bytes; SHA256 `1c2d80026520361f8d5cac4b46247107baa7bdb9166421cff3c1f7e829539151`. Download/install completion is not benchmark execution.

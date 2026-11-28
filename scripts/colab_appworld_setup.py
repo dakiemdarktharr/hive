@@ -30,7 +30,7 @@ if any(p.read_bytes()[:80].startswith(b'version https://git-lfs.github.com/spec/
                     'git+https://github.com/StonyBrookNLP/appworld.git@'+APPWORLD_COMMIT], check=True)
 appworld_cli = str(Path(sys.executable).parent / 'appworld')
 subprocess.run([appworld_cli, "install"], check=True)
-subprocess.run([appworld_cli, "download", "data"], check=True)
+subprocess.run([appworld_cli, "download", "data", "--root", os.environ['APPWORLD_ROOT']], check=True)
 from appworld import load_task_ids
 import importlib.metadata
 ids = sorted(load_task_ids("dev"))
