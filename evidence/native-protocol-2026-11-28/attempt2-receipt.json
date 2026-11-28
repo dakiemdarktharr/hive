@@ -1,0 +1,78 @@
+{
+  "status": "passed_readiness_and_rescoring",
+  "runtime": "hosted Colab CPU",
+  "source": "25f3beef0ee675c7c7f78c9ff286c5d07df11200",
+  "raw_private_archive": {
+    "path": "D:/hive/results/hiveflow/native-protocol-checks-attempt2.tar.xz",
+    "bytes": 221180,
+    "sha256": "57d2f68fe50052876c31ec981d85694a8f9cc3c4d766843e678db9523451e9c1"
+  },
+  "public_numerical_archive": {
+    "path": "evidence/native-protocol-2026-11-28/attempt2-numerical.zip",
+    "bytes": 13592,
+    "sha256": "d9ff4faa1b6a01968d244915174a20b6a0e208884568b379984d0cc4636ec869"
+  },
+  "public_members_sha256": {
+    "contracts/manifest.json": "d980e21acafd2f327d35e7e982086006ce9c9f0048d5c6da1339c4508d853b2d",
+    "contracts/tests.xml": "e0ac8d119be5c54e7629ee498d2d58f729b53dba1faf62d0e431b5ccaea1a2d2",
+    "decoder-audit.json": "277f48ff651f8832e2d23bef77b495ac70561460d73e6277309b966ec5599860",
+    "fragment-audit/oracle-summary.json": "053eff66d28d274c17f1b615e5bc2c870830590d7166585243bb0465d14b49de",
+    "fragment-audit/parity.json": "5bcc476c37958e6385ba1e7a93d6fe49de3f782297ca586f4e8ed10e05ac193f",
+    "fragment-audit/official-source.json": "25eb9cd2bf1a24cde37f388a951c9a9cc5cf1057fa5c0dee4ab77b53fd4018c2",
+    "bootstrap-commands.json": "2ac8d1c2c58c53d0538cfe1e0fb76137595930f3c8fe6df139689e51ac97b92f"
+  },
+  "contracts": {
+    "passed": 117,
+    "failed": 0,
+    "seconds": 4.89
+  },
+  "tokenizer_fixtures": 7,
+  "weights_loaded": false,
+  "model_inference_executed": false,
+  "original_scorer_compared_metrics": 792,
+  "original_scorer_mismatches": 0,
+  "scored_package_ref": "512806c8dbd894febe1bcc20fcb8e77c8fcfb9bb",
+  "scored_package_sha256": "e10b04175e42abd9507ab0e12c431dbed4b809b36e388805288ba05e4bc88d0a",
+  "scored_capture_source": "e5a8f6ed5bf06a9dee7166401daf7acf6908f025",
+  "scored_capture_freeze_hash": "eeb4fedc260b5ee3d167b4ffc53e99ccf97cd328d8b6cb7794f7f5f62affdb61",
+  "oracle_complete_counts": {
+    "accepted_partial_packets": {
+      "unlimited": 19,
+      "within_captured_envelope": 19
+    },
+    "completed_packets": {
+      "unlimited": 19,
+      "within_captured_envelope": 19
+    },
+    "same_label_sentence_union": {
+      "unlimited": 19,
+      "within_captured_envelope": 19
+    }
+  },
+  "singleton_pruning_oracle_counts": {
+    "accepted_partial_packets": {
+      "direct": 18,
+      "direct_refine": 18,
+      "direct_vote": 18,
+      "peer_union": 19
+    },
+    "completed_packets": {
+      "direct": 18,
+      "direct_refine": 18,
+      "direct_vote": 18,
+      "peer_union": 19
+    },
+    "same_label_sentence_union": {
+      "direct": 18,
+      "direct_refine": 18,
+      "direct_vote": 18,
+      "peer_union": 19
+    }
+  },
+  "tasks_requiring_multiple_captured_methods": {
+    "accepted_partial_packets": 0,
+    "completed_packets": 0,
+    "same_label_sentence_union": 0
+  },
+  "oracle_is_gold_guided_offline_only": true
+}
