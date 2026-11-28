@@ -21,3 +21,5 @@ The primary GraphEcho HTML has no project/data release link beyond generic arXiv
 The inspected JABER paper has no author code/data release link. Its joint shared-bias finite-horizon policy is an essential method-level control; an adaptation must be labelled accordingly. The real-API FEVER study is small and its policy ranking changes with terminal penalties, so do not copy a convenient cost function and assume it establishes an advantage.
 
 Next: inspect the public schemas and recipes without opening held-out gold, identify a development-only observable query interface, and implement one before scheduling inference. Preserve native scoring contracts separately from any modified acquisition task.
+
+Audit exposure note: the GitHub full-commit response for CPB's initial release includes committed gold files as patches. That response was fetched during repository-pin verification. Treat this audited release as development material for the present redesign; do not claim its exposed cases are untouched confirmation data. Use narrow Git-ref/file endpoints for further inspection. No released gold is an input to the evidence planner.

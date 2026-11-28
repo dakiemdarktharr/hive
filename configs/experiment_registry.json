@@ -1,12 +1,12 @@
 {
   "version": "2026-11-28",
-  "objective": "equal-rank workflow viability and recipient-conditioned communication effects",
+  "objective": "equal-rank workflow and budgeted evidence allocation under uncertain dependence; legacy communication controls retained",
   "experiments": [
     {
       "id": "E00",
       "name": "runtime_contracts",
       "implemented": true,
-      "validation": "colab_56_pass_1.47_seconds_689d07a",
+      "validation": "colab_70_pass_1.866_seconds_6baa8a6",
       "eligible_for_confirmation": false
     },
     {
@@ -87,12 +87,22 @@
     "specification": "docs/ALGORITHM_SPEC.md",
     "confirmation_eligible": false,
     "validation": "colab_contracts_only_no_real_model_CMT_run",
-    "selection_status": "not_selected_for_new_contribution_pending_research_reset"
+    "selection_status": "historical CMT prototype; superseded as active direction by ADR-003"
   },
   "natural_peer_local_histories": {
     "implemented": true,
     "current_scope": "serial logical peers, private observed history, shared-history control; not concurrent autonomous decomposition",
     "validation": "Colab contract tests; no external LLM transfer study"
   },
-  "active_research_scope": "docs/RESEARCH_RESET.md"
+  "active_research_scope": "docs/RESEARCH_RESET.md",
+  "development_candidate": {
+    "name": "evidence allocation under uncertain dependence",
+    "implemented": "bounded kernel and serial peer/emulator harness only",
+    "architecture": "docs/ADR-003-evidence-ambiguity.md",
+    "validation": "Colab 70/70 contracts; no external effectiveness experiment",
+    "novelty_status": "provisional; robust sequential planning inherited; classical overlap unresolved",
+    "model_set_elicitation_implemented": false,
+    "external_acquisition_adapter_implemented": false,
+    "confirmation_eligible": false
+  }
 }

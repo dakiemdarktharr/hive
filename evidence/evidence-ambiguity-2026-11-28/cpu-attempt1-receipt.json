@@ -1,0 +1,21 @@
+{
+  "raw_archive_bytes": 11869,
+  "raw_archive_sha256": "28edb7ab50227a31fb4b90312040dadc33750779c2937e3621c9279bfc1747db",
+  "source": "6baa8a6098f8f648b664985d536be35e41cdcf8e",
+  "runtime": "hosted Colab CPU",
+  "status": "passed",
+  "tests": [
+    {
+      "name": "pytest",
+      "errors": "0",
+      "failures": "0",
+      "skipped": "0",
+      "tests": "70",
+      "time": "1.866",
+      "timestamp": "2026-11-28T07:11:57.567425+00:00",
+      "hostname": "e380ee3a21fc"
+    }
+  ],
+  "scope": "contract tests only; no effectiveness or novelty evidence",
+  "notebook": "https://colab.research.google.com/drive/1hGYKdXNjqoAJT4jUn4iL8GA31_PvtpiQ?authuser=1"
+}

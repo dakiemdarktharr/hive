@@ -1,10 +1,10 @@
 # HiveFlow
 
-Equal-rank agents share a durable work graph. The research candidate, RICE, compares a recipient's next action with and without a peer message using public checks before committing an effect. The code is a research prototype. Public validity is not task correctness; extra branches can cost more and discard useful messages.
+HiveFlow studies workflows with equal-rank agents. The current development candidate allocates evidence queries under uncertain dependence: a finite model pool compares investigating provenance with obtaining another observation. Its bounded kernel and serial peer/emulator harness are implemented; model-set elicitation and the external acquisition workflow remain unfinished. [Architecture and algorithm scope](docs/ADR-003-evidence-ambiguity.md). RICE and CMT remain historical communication controls.
 
-**Verified preparation status:** final-source 31 Colab contracts pass; fresh process smoke 16/16; repaired 7B smoke 6/6 on one authored task/seed. All three methods succeed on that fixture; RICE costs more. AppWorld discovery/error-isolation/completion-replay/evaluator preflight passes; no external LLM campaign or confirmation has run. Read the [roadmap](docs/ROADMAP.md), [release report](docs/RELEASE.md), and [next steps](docs/NEXT.md).
+**Verified status:** source `6baa8a6` passes 70/70 contracts in 1.87 s on hosted CPU Colab. No new effectiveness gain or confirmation has been established. The historical 7B smoke remains 6/6 on one authored task/seed; RICE costs 3.52 times the single-agent tokens for the same observed success. [Current research checkpoint](docs/RESEARCH_CHECKPOINT_2026-11-28.md), [active scope and gates](docs/RESEARCH_RESET.md), [historical release](docs/RELEASE.md).
 
-[7B workflow smoke](https://colab.research.google.com/github/dakiemdarktharr/hive/blob/main/notebooks/Colab_Solver_Smoke.ipynb) · [0.5B pipeline diagnostic](notebooks/Colab_Smoke.ipynb) · [AppWorld CPU preflight](notebooks/Colab_AppWorld_Preflight.ipynb) · [Architecture graphs](docs/ARCHITECTURE.md)
+[Evidence kernel CPU contracts](https://colab.research.google.com/github/dakiemdarktharr/hive/blob/main/notebooks/Colab_Evidence_Contracts.ipynb) · [7B workflow smoke](https://colab.research.google.com/github/dakiemdarktharr/hive/blob/main/notebooks/Colab_Solver_Smoke.ipynb) · [AppWorld CPU preflight](notebooks/Colab_AppWorld_Preflight.ipynb) · [New architecture graphs](docs/ADR-003-evidence-ambiguity.md#agent-and-workflow-architecture)
 
 ## Reproduce in Colab
 
