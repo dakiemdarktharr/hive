@@ -1,10 +1,10 @@
 {
-  "stage": "musique_train_development_bridge_retrieval_screen",
+  "stage": "musique_train_development_bridge_retrieval_screen_v1",
   "prepared_manifest_hash": "5671037a86388a34b0ee4b6cf11cb1842314cb7d14cac3ac88f36a5c0b5bcabe",
   "extra_surfaces": 2,
   "term_cap": 24,
   "beta_values": [0.0, 0.5, 1.0, 2.0, 4.0],
-  "selection_rule": "one question-only BM25 paragraph per nonempty peer, then two previously unsurfaced paragraphs selected from at most two scored offers per holder; entity terms are extracted from the initial surfaced paragraphs only",
+  "selection_rule": "Peer arm starts from one question-only BM25 paragraph per nonempty holder; central adaptive arm starts from global top-K, with K equal to the peer count. Both extract entity terms from their initial surfaced paragraphs, score local offers and admit two further paragraphs under the same surface budget. A central exact emulator of the peer rule must tie by construction.",
   "confirmation_eligible": false,
   "claim_scope": "development-only deterministic retrieval screen, no LLM and no semantic support or answer correctness"
 }

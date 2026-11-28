@@ -2,7 +2,7 @@
 
 import pytest
 
-from hiveflow.musique_bridge import bridge_terms, guided_selection
+from hiveflow.musique_bridge import bridge_terms, global_topk, guided_selection
 from hiveflow.musique_data import partition_row
 from scripts.musique_bridge_screen import score_selection
 
@@ -27,6 +27,11 @@ def test_guided_selection_is_deterministic_and_bounded():
     assert set(result['initial']) <= set(result['selected'])
     assert len(result['selected']) <= len(result['initial'])+2
     assert len(result['offers']) <= public['peer_count']*2
+    central = guided_selection(public, 2, 1.0, 24,
+                               initial_indices=global_topk(public, len(result['initial'])))
+    assert len(central['selected']) <= len(result['initial'])+2
+    with pytest.raises(ValueError, match='initial'):
+        guided_selection(public, 2, 1.0, 24, initial_indices=[1000])
 
 
 def test_term_extraction_does_not_use_unseen_paragraph():

@@ -31,7 +31,7 @@ def screen(root, prepared, out, config_path):
         raise FileExistsError(out)
     config = json.loads((root / config_path).read_text(encoding='utf-8'))
     manifest = json.loads((prepared / 'manifest.json').read_text(encoding='utf-8'))
-    if (config['stage'] != 'musique_train_development_bridge_retrieval_screen' or
+    if (config['stage'] != 'musique_train_development_bridge_retrieval_screen_v1' or
             config['confirmation_eligible'] or
             config['prepared_manifest_hash'] != manifest['hash'] or
             manifest['config']['confirmation_eligible'] or
@@ -71,6 +71,15 @@ def screen(root, prepared, out, config_path):
                 raise RuntimeError('offer or surface budget violated')
             selected[label] = trace['selected']
             traces[label] = trace
+            central_label = 'central_adaptive_beta_' + str(beta)
+            central_trace = guided_selection(
+                public, config['extra_surfaces'], beta, config['term_cap'],
+                initial_indices=selected['global_same_k'])
+            if (len(central_trace['offers']) > public['peer_count']*config['extra_surfaces'] or
+                    len(central_trace['selected']) > count+config['extra_surfaces']):
+                raise RuntimeError('central adaptive surface budget violated')
+            selected[central_label] = central_trace['selected']
+            traces[central_label] = central_trace
         scores = {label: score_selection(indices, gold)
                   for label, indices in selected.items()}
         row = {'case_id': case_id, 'group_id': gold['group_id'],

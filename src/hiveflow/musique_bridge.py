@@ -30,13 +30,17 @@ def bridge_terms(question, paragraphs, selected, cap):
     return sorted(terms, key=lambda term: (-len(term), term))[:cap]
 
 
-def guided_selection(public, extra_reads, beta, term_cap):
+def guided_selection(public, extra_reads, beta, term_cap, initial_indices=None):
     """All holders offer unseen local candidates; bounded shared rule admits K."""
     if not isinstance(extra_reads, int) or extra_reads < 0 or beta < 0:
         raise ValueError('invalid read budget or bridge weight')
     paragraphs = public['paragraphs']
     scores = paragraph_scores(public['question'], paragraphs)
-    initial = set(initial_peer_top1(public))
+    initial = set(initial_peer_top1(public) if initial_indices is None else initial_indices)
+    valid_indices = {p['idx'] for p in paragraphs}
+    if not initial <= valid_indices or len(initial) != len(
+            initial_peer_top1(public) if initial_indices is None else initial_indices):
+        raise ValueError('invalid initial paragraph IDs')
     query_terms = bridge_terms(public['question'], paragraphs, initial, term_cap)
     offers = []
     for owner in sorted({p['holder'] for p in paragraphs}):
