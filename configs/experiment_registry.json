@@ -6,7 +6,7 @@
       "id": "E00",
       "name": "runtime_contracts",
       "implemented": true,
-      "validation": "colab_94_pass_2.182_seconds_3e4c81f",
+      "validation": "colab_95_pass_2.197_seconds_eeecb0a",
       "eligible_for_confirmation": false
     },
     {
@@ -97,7 +97,14 @@
       "id": "E13",
       "name": "prospective_scifact_response_panel",
       "implemented": true,
-      "validation": "221bb6c_90_same_source_T4_contracts_passed_128_episode_capture_live_final_results_pending",
+      "validation": "221bb6c_128_of_128_retained_32_training_blocks_workers_no_advantage_selector_oracle10_of32",
+      "eligible_for_confirmation": false
+    },
+    {
+      "id": "E14",
+      "name": "native_scifact_reference_scorer_parity",
+      "implemented": true,
+      "validation": "eeecb0a_126_of126_old_six_task_comparisons_match_no_inference_rerun",
       "eligible_for_confirmation": false
     }
   ],

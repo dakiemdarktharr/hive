@@ -1,0 +1,39 @@
+# SciFact response-panel development report
+
+The 32-task capture does **not** establish a HiveFlow advantage. Independent workers match direct completion count and have slightly lower rationalized abstract F1. Repeating whole-context calls and self-refinement add cost without improving the complete-output endpoint here. These results rule out treating a whole-output portfolio selector as a sufficient paper contribution from this panel.
+
+Inference source `221bb6c4b412638eba6fee8c73aa3bf401531f25`, freeze `95db716afe4ee76b951ab76e043238261cd536a349ce163963018d97670173e0`: all 128 scheduled episodes over 32 new hash-selected training claims are retained. No label/retrieval-quality filter. The previous six development claims and five public examples are excluded. Each arm uses Qwen2.5-7B-Instruct `a09a35458c702b33eeacc393d103063234e8bc28`, NF4, T4, temperature 0.5, context 16,384 and maximum 384 new tokens. Torch 2.14.1+cu130, Transformers 4.57.3, CUDA 13.0, driver 580.82.07. All frozen source hashes match the pinned Git blobs. Gold is scored only after the complete prediction schedule.
+
+These are 32 originating task blocks with one generation seed, not 128 independent tasks or a held-out confirmation campaign. None of the arms is the proposed adaptive ambiguity policy. The preceding Coder-model six-task preflight has different weights/settings and is not pooled with this result.
+
+| Method | Abstract rationalized F1 | Sentence label F1 | Complete abstract successes | Protocol errors | Model calls | Total model tokens | Sum episode seconds |
+|---|---:|---:|---:|---:|---:|---:|---:|
+| Direct | 0.3793 | 0.2698 | 9/32 | 1/32 | 36 | 66,505 | 246.889 |
+| Direct self-refinement | 0.3214 | 0.2295 | 6/32 | 3/32 | 70 | 131,848 | 447.938 |
+| Three-sample full-context vote | 0.3750 | 0.3000 | 6/32 | 11/32 | 111 | 202,281 | 754.632 |
+| Independent-worker union | 0.3692 | 0.2390 | 9/32 | 0/32 | 99 | 79,977 | 235.823 |
+
+Every arm has 128 retrieval/read attempts. BM25 top three retrieves 16 of 21 annotated evidence abstracts. The zero-call valid empty-evidence answer succeeds on the 14 gold-empty tasks and has native F1 zero. It is a distinct task answer, not abstention or an invalid model's empty fallback. Reporting completion alone would conceal that low-cost control and the difficulty of positive evidence extraction.
+
+The whole-output oracle chooses an unchanged completed candidate from the four arms using evaluator correctness. It covers only 10/32 tasks, versus 9/32 for the best fixed model arm: at most one additional complete success for that selector family on this panel. All four model candidates fail the declared complete-output endpoint on 22/32 tasks. Including the separate free empty-evidence candidate raises the oracle ceiling to 20/32, versus 14/32 for the best fixed choice including that candidate. These are unattainable diagnostic ceilings, not online methods or workflow results. The quality-count histogram for four model candidates is 22/1/2/3/4 tasks with respectively 0/1/2/3/4 correct completed candidates.
+
+Failure is strongly associated across arms on these task blocks; for example direct versus worker complete-output failures have empirical phi 0.8454. This is a small development association, not proof of statistical source independence or a causal dependence mechanism. Different source/agent IDs are not evidence of independent errors.
+
+Do not overinterpret the whole-output ceiling. It does not bound a new synthesis/reasoning query, document-level recomposition or a larger retrieval action set. Protocol errors also constrain this particular candidate pool: vote has 11 failures, including invalid mappings/references and denied calls after its common four-call budget is consumed. All partial accepted packets and repair requests remain in the raw record; they were not salvaged into successful parent outputs. Stronger shared output infrastructure must be given to **every** arm before using a syntax-fragile control to claim an algorithmic advantage. Decoder changes can alter semantic choices, so they require a new frozen development attempt and must not be retroactive repairs to this one.
+
+The figures are native benchmark outcomes, not independent adjudications of factual truth or unannotated alternative evidence. An abstract/rationale missing the gold contract is not automatically proof of a real-world false claim. Full-claim completion is a stricter event than pooled F1, and abstention must remain a separate deployment action. Episode times are serial one-GPU observations, not peer-network latency gains.
+
+Scoring status: the pinned original SciFact scorer matches all 126 old six-task precision/recall/F1 comparisons. This larger panel still needs its own reference audit; do not claim leaderboard reproduction. A primary-source licence check corrected earlier metadata: claims/evidence CC BY 4.0, abstracts ODC-By 1.0 and code Apache 2.0. Old frozen metadata bytes remain untouched and the correction is documented.
+
+The primary data-only analysis uses source `036802bf69d4505d0d6b72229c54565a3f7b2a14`. Initial Windows analysis attempts exposed a missing local import path and default-encoding failure; explicit UTF-8 fixes the reader. The primary analysis was rerun into a fresh directory from the committed fix, with identical numerical results to the earlier successful read. No model outputs were regenerated. All hosted unit tests last passed at source `eeecb0a` (95/95, 2.197 s); the later I/O-only change will be covered in the next same-source hosted check.
+
+Strengths: frozen public-ID selection, realistic sampled model outputs, common tools/budgets/repairs, a stronger full-context vote control, native quality/coverage separation, exact source/data/model pins, all failures and numerical evidence retained. Weaknesses: small training-only sample, one seed/model, low retrieval/complete-output quality, fragile whole-context protocol, no learned model set or adaptive A2A integration, no strong novelty or confirmation result.
+
+Next development gates:
+
+1. Improve shared structural output handling for all arms, retaining post-validation and charging actual decoder/repair costs. Keep this full unfavorable attempt intact. A constrained format is infrastructure, not a novelty claim or a semantic-correctness guarantee.
+2. Measure evaluator-only **fragment/document recomposition ceilings** from already accepted packets, without exposing oracle choices to the online policy. This tests whether partial evidence integration has room beyond selecting complete outputs. Retain missing retrieval cases.
+3. Only if that gate is useful, specify a new evidence-acquisition/assembly mechanism and its calibrated uncertainty construction. Compare nominal/Bayesian, fixed-model robust, fixed portfolios, pattern routing, strong refinement/voting and central emulation with common metadata and tools. Generic portfolios or minimax planning alone fail the novelty gate.
+4. Run a prospective development pilot under the improved common contract; then freeze genuinely unseen confirmation tasks and analysis. No new results manuscript or acceptance claim before a verified method advantage. The author must supply initial manuscript prose.
+
+[Frozen numerical package](../evidence/response-panel-2026-11-28/capture-attempt1-numerical.zip), [receipt](../evidence/response-panel-2026-11-28/capture-attempt1-receipt.json), [analysis](../evidence/response-panel-2026-11-28/capture-attempt1-analysis.json), [offline training panels](../evidence/response-panel-2026-11-28/capture-attempt1-offline-training-panels.jsonl), [commands and capture protocol](SCIFACT_RESPONSE_PANEL.md), [reproducible notebook](../notebooks/Colab_SciFact_Response_Panel.ipynb), [architecture status/graphs](ARCHITECTURE_STATUS.md), [next novelty gate](sources/undermind-response-portfolio-audit-2026-11-28.md).

@@ -1,0 +1,927 @@
+{
+  "claims": [
+    41,
+    199,
+    244,
+    562,
+    927,
+    1386
+  ],
+  "compared_metrics": 126,
+  "comparisons": [
+    {
+      "group": "claim-00",
+      "hiveflow": 0.0,
+      "matches": true,
+      "metric": "abstract_rationalized.precision",
+      "official": 0.0
+    },
+    {
+      "group": "claim-00",
+      "hiveflow": 0,
+      "matches": true,
+      "metric": "abstract_rationalized.recall",
+      "official": 0.0
+    },
+    {
+      "group": "claim-00",
+      "hiveflow": 0,
+      "matches": true,
+      "metric": "abstract_rationalized.f1",
+      "official": 0.0
+    },
+    {
+      "group": "claim-00",
+      "hiveflow": 0.0,
+      "matches": true,
+      "metric": "sentence_label.precision",
+      "official": 0.0
+    },
+    {
+      "group": "claim-00",
+      "hiveflow": 0,
+      "matches": true,
+      "metric": "sentence_label.recall",
+      "official": 0.0
+    },
+    {
+      "group": "claim-00",
+      "hiveflow": 0,
+      "matches": true,
+      "metric": "sentence_label.f1",
+      "official": 0.0
+    },
+    {
+      "group": "claim-01",
+      "hiveflow": 0.0,
+      "matches": true,
+      "metric": "abstract_rationalized.precision",
+      "official": 0.0
+    },
+    {
+      "group": "claim-01",
+      "hiveflow": 0.0,
+      "matches": true,
+      "metric": "abstract_rationalized.recall",
+      "official": 0.0
+    },
+    {
+      "group": "claim-01",
+      "hiveflow": 0,
+      "matches": true,
+      "metric": "abstract_rationalized.f1",
+      "official": 0.0
+    },
+    {
+      "group": "claim-01",
+      "hiveflow": 0.0,
+      "matches": true,
+      "metric": "sentence_label.precision",
+      "official": 0.0
+    },
+    {
+      "group": "claim-01",
+      "hiveflow": 0.0,
+      "matches": true,
+      "metric": "sentence_label.recall",
+      "official": 0.0
+    },
+    {
+      "group": "claim-01",
+      "hiveflow": 0,
+      "matches": true,
+      "metric": "sentence_label.f1",
+      "official": 0.0
+    },
+    {
+      "group": "claim-02",
+      "hiveflow": 0.5,
+      "matches": true,
+      "metric": "abstract_rationalized.precision",
+      "official": 0.5
+    },
+    {
+      "group": "claim-02",
+      "hiveflow": 1.0,
+      "matches": true,
+      "metric": "abstract_rationalized.recall",
+      "official": 1.0
+    },
+    {
+      "group": "claim-02",
+      "hiveflow": 0.6666666666666666,
+      "matches": true,
+      "metric": "abstract_rationalized.f1",
+      "official": 0.6666666666666666
+    },
+    {
+      "group": "claim-02",
+      "hiveflow": 0.2,
+      "matches": true,
+      "metric": "sentence_label.precision",
+      "official": 0.2
+    },
+    {
+      "group": "claim-02",
+      "hiveflow": 0.3333333333333333,
+      "matches": true,
+      "metric": "sentence_label.recall",
+      "official": 0.3333333333333333
+    },
+    {
+      "group": "claim-02",
+      "hiveflow": 0.25,
+      "matches": true,
+      "metric": "sentence_label.f1",
+      "official": 0.25
+    },
+    {
+      "group": "claim-03",
+      "hiveflow": 0.0,
+      "matches": true,
+      "metric": "abstract_rationalized.precision",
+      "official": 0.0
+    },
+    {
+      "group": "claim-03",
+      "hiveflow": 0.0,
+      "matches": true,
+      "metric": "abstract_rationalized.recall",
+      "official": 0.0
+    },
+    {
+      "group": "claim-03",
+      "hiveflow": 0,
+      "matches": true,
+      "metric": "abstract_rationalized.f1",
+      "official": 0.0
+    },
+    {
+      "group": "claim-03",
+      "hiveflow": 0.0,
+      "matches": true,
+      "metric": "sentence_label.precision",
+      "official": 0.0
+    },
+    {
+      "group": "claim-03",
+      "hiveflow": 0.0,
+      "matches": true,
+      "metric": "sentence_label.recall",
+      "official": 0.0
+    },
+    {
+      "group": "claim-03",
+      "hiveflow": 0,
+      "matches": true,
+      "metric": "sentence_label.f1",
+      "official": 0.0
+    },
+    {
+      "group": "claim-04",
+      "hiveflow": 0.0,
+      "matches": true,
+      "metric": "abstract_rationalized.precision",
+      "official": 0.0
+    },
+    {
+      "group": "claim-04",
+      "hiveflow": 0.0,
+      "matches": true,
+      "metric": "abstract_rationalized.recall",
+      "official": 0.0
+    },
+    {
+      "group": "claim-04",
+      "hiveflow": 0,
+      "matches": true,
+      "metric": "abstract_rationalized.f1",
+      "official": 0.0
+    },
+    {
+      "group": "claim-04",
+      "hiveflow": 0.0,
+      "matches": true,
+      "metric": "sentence_label.precision",
+      "official": 0.0
+    },
+    {
+      "group": "claim-04",
+      "hiveflow": 0.0,
+      "matches": true,
+      "metric": "sentence_label.recall",
+      "official": 0.0
+    },
+    {
+      "group": "claim-04",
+      "hiveflow": 0,
+      "matches": true,
+      "metric": "sentence_label.f1",
+      "official": 0.0
+    },
+    {
+      "group": "claim-05",
+      "hiveflow": 1.0,
+      "matches": true,
+      "metric": "abstract_rationalized.precision",
+      "official": 1.0
+    },
+    {
+      "group": "claim-05",
+      "hiveflow": 1.0,
+      "matches": true,
+      "metric": "abstract_rationalized.recall",
+      "official": 1.0
+    },
+    {
+      "group": "claim-05",
+      "hiveflow": 1.0,
+      "matches": true,
+      "metric": "abstract_rationalized.f1",
+      "official": 1.0
+    },
+    {
+      "group": "claim-05",
+      "hiveflow": 0.5,
+      "matches": true,
+      "metric": "sentence_label.precision",
+      "official": 0.5
+    },
+    {
+      "group": "claim-05",
+      "hiveflow": 1.0,
+      "matches": true,
+      "metric": "sentence_label.recall",
+      "official": 1.0
+    },
+    {
+      "group": "claim-05",
+      "hiveflow": 0.6666666666666666,
+      "matches": true,
+      "metric": "sentence_label.f1",
+      "official": 0.6666666666666666
+    },
+    {
+      "group": "claim-06",
+      "hiveflow": 1.0,
+      "matches": true,
+      "metric": "abstract_rationalized.precision",
+      "official": 1.0
+    },
+    {
+      "group": "claim-06",
+      "hiveflow": 1.0,
+      "matches": true,
+      "metric": "abstract_rationalized.recall",
+      "official": 1.0
+    },
+    {
+      "group": "claim-06",
+      "hiveflow": 1.0,
+      "matches": true,
+      "metric": "abstract_rationalized.f1",
+      "official": 1.0
+    },
+    {
+      "group": "claim-06",
+      "hiveflow": 0.3333333333333333,
+      "matches": true,
+      "metric": "sentence_label.precision",
+      "official": 0.3333333333333333
+    },
+    {
+      "group": "claim-06",
+      "hiveflow": 1.0,
+      "matches": true,
+      "metric": "sentence_label.recall",
+      "official": 1.0
+    },
+    {
+      "group": "claim-06",
+      "hiveflow": 0.5,
+      "matches": true,
+      "metric": "sentence_label.f1",
+      "official": 0.5
+    },
+    {
+      "group": "claim-07",
+      "hiveflow": 0,
+      "matches": true,
+      "metric": "abstract_rationalized.precision",
+      "official": 0
+    },
+    {
+      "group": "claim-07",
+      "hiveflow": 0,
+      "matches": true,
+      "metric": "abstract_rationalized.recall",
+      "official": 0
+    },
+    {
+      "group": "claim-07",
+      "hiveflow": 0,
+      "matches": true,
+      "metric": "abstract_rationalized.f1",
+      "official": 0
+    },
+    {
+      "group": "claim-07",
+      "hiveflow": 0,
+      "matches": true,
+      "metric": "sentence_label.precision",
+      "official": 0
+    },
+    {
+      "group": "claim-07",
+      "hiveflow": 0,
+      "matches": true,
+      "metric": "sentence_label.recall",
+      "official": 0
+    },
+    {
+      "group": "claim-07",
+      "hiveflow": 0,
+      "matches": true,
+      "metric": "sentence_label.f1",
+      "official": 0
+    },
+    {
+      "group": "claim-08",
+      "hiveflow": 1.0,
+      "matches": true,
+      "metric": "abstract_rationalized.precision",
+      "official": 1.0
+    },
+    {
+      "group": "claim-08",
+      "hiveflow": 1.0,
+      "matches": true,
+      "metric": "abstract_rationalized.recall",
+      "official": 1.0
+    },
+    {
+      "group": "claim-08",
+      "hiveflow": 1.0,
+      "matches": true,
+      "metric": "abstract_rationalized.f1",
+      "official": 1.0
+    },
+    {
+      "group": "claim-08",
+      "hiveflow": 0.3333333333333333,
+      "matches": true,
+      "metric": "sentence_label.precision",
+      "official": 0.3333333333333333
+    },
+    {
+      "group": "claim-08",
+      "hiveflow": 0.3333333333333333,
+      "matches": true,
+      "metric": "sentence_label.recall",
+      "official": 0.3333333333333333
+    },
+    {
+      "group": "claim-08",
+      "hiveflow": 0.3333333333333333,
+      "matches": true,
+      "metric": "sentence_label.f1",
+      "official": 0.3333333333333333
+    },
+    {
+      "group": "claim-09",
+      "hiveflow": 0,
+      "matches": true,
+      "metric": "abstract_rationalized.precision",
+      "official": 0
+    },
+    {
+      "group": "claim-09",
+      "hiveflow": 0,
+      "matches": true,
+      "metric": "abstract_rationalized.recall",
+      "official": 0
+    },
+    {
+      "group": "claim-09",
+      "hiveflow": 0,
+      "matches": true,
+      "metric": "abstract_rationalized.f1",
+      "official": 0
+    },
+    {
+      "group": "claim-09",
+      "hiveflow": 0,
+      "matches": true,
+      "metric": "sentence_label.precision",
+      "official": 0
+    },
+    {
+      "group": "claim-09",
+      "hiveflow": 0,
+      "matches": true,
+      "metric": "sentence_label.recall",
+      "official": 0
+    },
+    {
+      "group": "claim-09",
+      "hiveflow": 0,
+      "matches": true,
+      "metric": "sentence_label.f1",
+      "official": 0
+    },
+    {
+      "group": "claim-10",
+      "hiveflow": 1.0,
+      "matches": true,
+      "metric": "abstract_rationalized.precision",
+      "official": 1.0
+    },
+    {
+      "group": "claim-10",
+      "hiveflow": 1.0,
+      "matches": true,
+      "metric": "abstract_rationalized.recall",
+      "official": 1.0
+    },
+    {
+      "group": "claim-10",
+      "hiveflow": 1.0,
+      "matches": true,
+      "metric": "abstract_rationalized.f1",
+      "official": 1.0
+    },
+    {
+      "group": "claim-10",
+      "hiveflow": 0.3333333333333333,
+      "matches": true,
+      "metric": "sentence_label.precision",
+      "official": 0.3333333333333333
+    },
+    {
+      "group": "claim-10",
+      "hiveflow": 0.3333333333333333,
+      "matches": true,
+      "metric": "sentence_label.recall",
+      "official": 0.3333333333333333
+    },
+    {
+      "group": "claim-10",
+      "hiveflow": 0.3333333333333333,
+      "matches": true,
+      "metric": "sentence_label.f1",
+      "official": 0.3333333333333333
+    },
+    {
+      "group": "claim-11",
+      "hiveflow": 1.0,
+      "matches": true,
+      "metric": "abstract_rationalized.precision",
+      "official": 1.0
+    },
+    {
+      "group": "claim-11",
+      "hiveflow": 1.0,
+      "matches": true,
+      "metric": "abstract_rationalized.recall",
+      "official": 1.0
+    },
+    {
+      "group": "claim-11",
+      "hiveflow": 1.0,
+      "matches": true,
+      "metric": "abstract_rationalized.f1",
+      "official": 1.0
+    },
+    {
+      "group": "claim-11",
+      "hiveflow": 0.3333333333333333,
+      "matches": true,
+      "metric": "sentence_label.precision",
+      "official": 0.3333333333333333
+    },
+    {
+      "group": "claim-11",
+      "hiveflow": 1.0,
+      "matches": true,
+      "metric": "sentence_label.recall",
+      "official": 1.0
+    },
+    {
+      "group": "claim-11",
+      "hiveflow": 0.5,
+      "matches": true,
+      "metric": "sentence_label.f1",
+      "official": 0.5
+    },
+    {
+      "group": "claim-12",
+      "hiveflow": 0,
+      "matches": true,
+      "metric": "abstract_rationalized.precision",
+      "official": 0
+    },
+    {
+      "group": "claim-12",
+      "hiveflow": 0,
+      "matches": true,
+      "metric": "abstract_rationalized.recall",
+      "official": 0
+    },
+    {
+      "group": "claim-12",
+      "hiveflow": 0,
+      "matches": true,
+      "metric": "abstract_rationalized.f1",
+      "official": 0
+    },
+    {
+      "group": "claim-12",
+      "hiveflow": 0,
+      "matches": true,
+      "metric": "sentence_label.precision",
+      "official": 0
+    },
+    {
+      "group": "claim-12",
+      "hiveflow": 0,
+      "matches": true,
+      "metric": "sentence_label.recall",
+      "official": 0
+    },
+    {
+      "group": "claim-12",
+      "hiveflow": 0,
+      "matches": true,
+      "metric": "sentence_label.f1",
+      "official": 0
+    },
+    {
+      "group": "claim-13",
+      "hiveflow": 0.0,
+      "matches": true,
+      "metric": "abstract_rationalized.precision",
+      "official": 0.0
+    },
+    {
+      "group": "claim-13",
+      "hiveflow": 0,
+      "matches": true,
+      "metric": "abstract_rationalized.recall",
+      "official": 0.0
+    },
+    {
+      "group": "claim-13",
+      "hiveflow": 0,
+      "matches": true,
+      "metric": "abstract_rationalized.f1",
+      "official": 0.0
+    },
+    {
+      "group": "claim-13",
+      "hiveflow": 0.0,
+      "matches": true,
+      "metric": "sentence_label.precision",
+      "official": 0.0
+    },
+    {
+      "group": "claim-13",
+      "hiveflow": 0,
+      "matches": true,
+      "metric": "sentence_label.recall",
+      "official": 0.0
+    },
+    {
+      "group": "claim-13",
+      "hiveflow": 0,
+      "matches": true,
+      "metric": "sentence_label.f1",
+      "official": 0.0
+    },
+    {
+      "group": "claim-14",
+      "hiveflow": 0,
+      "matches": true,
+      "metric": "abstract_rationalized.precision",
+      "official": 0.0
+    },
+    {
+      "group": "claim-14",
+      "hiveflow": 0.0,
+      "matches": true,
+      "metric": "abstract_rationalized.recall",
+      "official": 0.0
+    },
+    {
+      "group": "claim-14",
+      "hiveflow": 0,
+      "matches": true,
+      "metric": "abstract_rationalized.f1",
+      "official": 0.0
+    },
+    {
+      "group": "claim-14",
+      "hiveflow": 0,
+      "matches": true,
+      "metric": "sentence_label.precision",
+      "official": 0.0
+    },
+    {
+      "group": "claim-14",
+      "hiveflow": 0.0,
+      "matches": true,
+      "metric": "sentence_label.recall",
+      "official": 0.0
+    },
+    {
+      "group": "claim-14",
+      "hiveflow": 0,
+      "matches": true,
+      "metric": "sentence_label.f1",
+      "official": 0.0
+    },
+    {
+      "group": "claim-15",
+      "hiveflow": 0.0,
+      "matches": true,
+      "metric": "abstract_rationalized.precision",
+      "official": 0.0
+    },
+    {
+      "group": "claim-15",
+      "hiveflow": 0.0,
+      "matches": true,
+      "metric": "abstract_rationalized.recall",
+      "official": 0.0
+    },
+    {
+      "group": "claim-15",
+      "hiveflow": 0,
+      "matches": true,
+      "metric": "abstract_rationalized.f1",
+      "official": 0.0
+    },
+    {
+      "group": "claim-15",
+      "hiveflow": 0.0,
+      "matches": true,
+      "metric": "sentence_label.precision",
+      "official": 0.0
+    },
+    {
+      "group": "claim-15",
+      "hiveflow": 0.0,
+      "matches": true,
+      "metric": "sentence_label.recall",
+      "official": 0.0
+    },
+    {
+      "group": "claim-15",
+      "hiveflow": 0,
+      "matches": true,
+      "metric": "sentence_label.f1",
+      "official": 0.0
+    },
+    {
+      "group": "claim-16",
+      "hiveflow": 0,
+      "matches": true,
+      "metric": "abstract_rationalized.precision",
+      "official": 0
+    },
+    {
+      "group": "claim-16",
+      "hiveflow": 0,
+      "matches": true,
+      "metric": "abstract_rationalized.recall",
+      "official": 0
+    },
+    {
+      "group": "claim-16",
+      "hiveflow": 0,
+      "matches": true,
+      "metric": "abstract_rationalized.f1",
+      "official": 0
+    },
+    {
+      "group": "claim-16",
+      "hiveflow": 0,
+      "matches": true,
+      "metric": "sentence_label.precision",
+      "official": 0
+    },
+    {
+      "group": "claim-16",
+      "hiveflow": 0,
+      "matches": true,
+      "metric": "sentence_label.recall",
+      "official": 0
+    },
+    {
+      "group": "claim-16",
+      "hiveflow": 0,
+      "matches": true,
+      "metric": "sentence_label.f1",
+      "official": 0
+    },
+    {
+      "group": "claim-17",
+      "hiveflow": 0.0,
+      "matches": true,
+      "metric": "abstract_rationalized.precision",
+      "official": 0.0
+    },
+    {
+      "group": "claim-17",
+      "hiveflow": 0.0,
+      "matches": true,
+      "metric": "abstract_rationalized.recall",
+      "official": 0.0
+    },
+    {
+      "group": "claim-17",
+      "hiveflow": 0,
+      "matches": true,
+      "metric": "abstract_rationalized.f1",
+      "official": 0.0
+    },
+    {
+      "group": "claim-17",
+      "hiveflow": 0.0,
+      "matches": true,
+      "metric": "sentence_label.precision",
+      "official": 0.0
+    },
+    {
+      "group": "claim-17",
+      "hiveflow": 0.0,
+      "matches": true,
+      "metric": "sentence_label.recall",
+      "official": 0.0
+    },
+    {
+      "group": "claim-17",
+      "hiveflow": 0,
+      "matches": true,
+      "metric": "sentence_label.f1",
+      "official": 0.0
+    },
+    {
+      "group": "pooled-direct",
+      "hiveflow": 0.3333333333333333,
+      "matches": true,
+      "metric": "abstract_rationalized.precision",
+      "official": 0.3333333333333333
+    },
+    {
+      "group": "pooled-direct",
+      "hiveflow": 0.5,
+      "matches": true,
+      "metric": "abstract_rationalized.recall",
+      "official": 0.5
+    },
+    {
+      "group": "pooled-direct",
+      "hiveflow": 0.4,
+      "matches": true,
+      "metric": "abstract_rationalized.f1",
+      "official": 0.4
+    },
+    {
+      "group": "pooled-direct",
+      "hiveflow": 0.11764705882352941,
+      "matches": true,
+      "metric": "sentence_label.precision",
+      "official": 0.11764705882352941
+    },
+    {
+      "group": "pooled-direct",
+      "hiveflow": 0.25,
+      "matches": true,
+      "metric": "sentence_label.recall",
+      "official": 0.25
+    },
+    {
+      "group": "pooled-direct",
+      "hiveflow": 0.15999999999999998,
+      "matches": true,
+      "metric": "sentence_label.f1",
+      "official": 0.15999999999999998
+    },
+    {
+      "group": "pooled-direct_refine",
+      "hiveflow": 0.3333333333333333,
+      "matches": true,
+      "metric": "abstract_rationalized.precision",
+      "official": 0.3333333333333333
+    },
+    {
+      "group": "pooled-direct_refine",
+      "hiveflow": 0.5,
+      "matches": true,
+      "metric": "abstract_rationalized.recall",
+      "official": 0.5
+    },
+    {
+      "group": "pooled-direct_refine",
+      "hiveflow": 0.4,
+      "matches": true,
+      "metric": "abstract_rationalized.f1",
+      "official": 0.4
+    },
+    {
+      "group": "pooled-direct_refine",
+      "hiveflow": 0.11764705882352941,
+      "matches": true,
+      "metric": "sentence_label.precision",
+      "official": 0.11764705882352941
+    },
+    {
+      "group": "pooled-direct_refine",
+      "hiveflow": 0.25,
+      "matches": true,
+      "metric": "sentence_label.recall",
+      "official": 0.25
+    },
+    {
+      "group": "pooled-direct_refine",
+      "hiveflow": 0.15999999999999998,
+      "matches": true,
+      "metric": "sentence_label.f1",
+      "official": 0.15999999999999998
+    },
+    {
+      "group": "pooled-peer_union",
+      "hiveflow": 0.5,
+      "matches": true,
+      "metric": "abstract_rationalized.precision",
+      "official": 0.5
+    },
+    {
+      "group": "pooled-peer_union",
+      "hiveflow": 0.5,
+      "matches": true,
+      "metric": "abstract_rationalized.recall",
+      "official": 0.5
+    },
+    {
+      "group": "pooled-peer_union",
+      "hiveflow": 0.5,
+      "matches": true,
+      "metric": "abstract_rationalized.f1",
+      "official": 0.5
+    },
+    {
+      "group": "pooled-peer_union",
+      "hiveflow": 0.2222222222222222,
+      "matches": true,
+      "metric": "sentence_label.precision",
+      "official": 0.2222222222222222
+    },
+    {
+      "group": "pooled-peer_union",
+      "hiveflow": 0.25,
+      "matches": true,
+      "metric": "sentence_label.recall",
+      "official": 0.25
+    },
+    {
+      "group": "pooled-peer_union",
+      "hiveflow": 0.23529411764705882,
+      "matches": true,
+      "metric": "sentence_label.f1",
+      "official": 0.23529411764705882
+    }
+  ],
+  "data_manifest": {
+    "archive_bytes": 3115079,
+    "archive_sha256": "11c621288d41ac144d29b13b0f8503b3820b7d6e8b1f6ff24dff335c196d76be",
+    "counts": {
+      "claims_dev.jsonl": 300,
+      "claims_test.jsonl": 300,
+      "claims_train.jsonl": 809,
+      "corpus.jsonl": 5183
+    },
+    "hashes": {
+      "claims_dev.jsonl": "86f0435d08fdb65d1aa41d1472684f57e6e71930626497bdf4d7a9ec1a632217",
+      "claims_test.jsonl": "558930d75215c73f84a28fe538307d6d397c9de1ec7239514cf45f80d75d2ca3",
+      "claims_train.jsonl": "f4c8fa82d8bd0653a9cc8d61a6ea48c25eacea64e90af5dbf390ebb1b74372f0",
+      "corpus.jsonl": "b8d6c89624cb2ed74dee8938effc4f5d8bd2086887880af8110d64be4ceade62",
+      "public_claims_dev.jsonl": "4565aa86e380767b17d854605e33ba661d2504fd7953ff588df91d9990796747",
+      "public_claims_test.jsonl": "116304420e99fe97b026e4aa27d49ad87ee9683f603715c2ef800bef2df1a403",
+      "public_claims_train.jsonl": "a0d82e7a2ad3d05da83aa6e190077e8cc716349ebe7a2fb44a1127b32fbdd20a"
+    },
+    "licence": "Claims/evidence CC BY 4.0; abstracts ODC-By 1.0; code Apache 2.0, per pinned SciFact LICENSE.md",
+    "licence_source": "https://github.com/allenai/scifact/blob/68b98a56d93e0f9da0d2aab4e6c3294699a0f72e/LICENSE.md",
+    "scope": "original unique-claim rows; not HF exploded evidence rows",
+    "url": "https://scifact.s3-us-west-2.amazonaws.com/release/latest/data.tar.gz"
+  },
+  "inference_rerun": false,
+  "mismatches": 0,
+  "official_source_ref": "68b98a56d93e0f9da0d2aab4e6c3294699a0f72e",
+  "pandas": "2.2.3",
+  "prediction_package_sha256": "1693fb43b279d160df9fd15123924f5b0dc18b8e1559242554dcfb046bdd192b",
+  "prediction_rows": 18,
+  "prediction_source_ref": "ce6ec8e37d3f3c9ce11b82a9ca980bb8724bbdc1",
+  "scope": "Old frozen six-task development preflight only; no native scorer parity claim for the running 32-task panel yet.",
+  "source": "eeecb0aebc46395e4179104610d100530a20fe28"
+}
