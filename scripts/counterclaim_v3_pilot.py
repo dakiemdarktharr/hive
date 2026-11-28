@@ -7,6 +7,7 @@ not a confirmation run, an official dataset score, or an IJCAI result.
 import argparse
 from collections import defaultdict
 from datetime import datetime, timezone
+import hashlib
 import json
 from pathlib import Path
 import random
@@ -25,7 +26,6 @@ from hiveflow.counterclaim_v3 import (
 )
 from hiveflow.protocol import Ledger
 from hiveflow.scifact_format import SchemaModel
-from scripts.counterclaim_pilot import _rank, _validated_preparation, _within_length, sha
 
 
 ARMS = ('no_message', 'full_info', 'flat', 'safe_parallel',
@@ -33,6 +33,33 @@ ARMS = ('no_message', 'full_info', 'flat', 'safe_parallel',
 MESSAGING = set(ARMS) - {'no_message', 'full_info'}
 ADAPTIVE = {'adaptive_no_gate', 'adaptive_gate'}
 GATED = {'safe_parallel', 'adaptive_gate'}
+
+
+def sha(path):
+    return hashlib.sha256(Path(path).read_bytes()).hexdigest()
+
+
+def _validated_preparation(path, expected_source):
+    manifest = json.loads((path/'manifest.json').read_text(encoding='utf-8'))
+    stored = manifest.pop('hash')
+    if digest(manifest) != stored or manifest['source'] != expected_source:
+        raise RuntimeError('prepared dataset manifest/source mismatch')
+    manifest['hash'] = stored
+    for part, records in manifest['file_hashes'].items():
+        for name, expected in records.items():
+            candidate = path/part/(name+'.json')
+            if sha(candidate) != expected:
+                raise RuntimeError('prepared dataset file changed: '+str(candidate))
+    return manifest
+
+
+def _rank(paths, salt):
+    return sorted(paths, key=lambda p: (digest([salt, p.stem]), p.stem))
+
+
+def _within_length(path, limit):
+    case = json.loads(path.read_text(encoding='utf-8'))
+    return sum(len(source['text']) for source in sources(case)) <= limit
 
 
 def prepare(root, ramdocs, contraqa, out, config_path):

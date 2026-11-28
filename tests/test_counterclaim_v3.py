@@ -1,6 +1,9 @@
 """Contracts for the development-only prospective challenge candidate."""
 
 import hashlib
+from pathlib import Path
+import subprocess
+import sys
 
 import pytest
 
@@ -115,3 +118,11 @@ def test_ramdocs_answer_count_is_not_scored_as_source_conflict():
     contra = score(row, {'answers': [{'answer': 'Alpha'}, {'answer': 'Beta'}],
                          'conflicting_answer_pairs': []}, 'contraqa')
     assert contra['set_exact'] == 1 and contra['source_conflict_correct'] == 0
+
+
+def test_colab_entry_points_import_when_invoked_as_scripts():
+    root = Path(__file__).resolve().parents[1]
+    for name in ('counterclaim_v3_pilot.py', 'counterclaim_v3_score_audit.py'):
+        result = subprocess.run([sys.executable, str(root/'scripts'/name), '--help'],
+                                cwd=root, capture_output=True, text=True)
+        assert result.returncode == 0, result.stderr
