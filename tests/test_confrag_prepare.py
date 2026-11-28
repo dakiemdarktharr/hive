@@ -2,7 +2,7 @@
 
 from copy import deepcopy
 
-from scripts.confrag_prepare import _eligible, _norm_question, _records
+from scripts.confrag_prepare import _eligible, _jsonl_rows, _norm_question, _records
 
 
 CONFIG = {'websites_per_case': 5, 'website_salt': 'frozen-site-selection'}
@@ -62,3 +62,11 @@ def test_duplicate_or_unassigned_source_is_not_silently_scored():
 
 def test_exact_question_duplicates_normalize_before_split():
     assert _norm_question('Which YEAR?') == _norm_question('which year!!')
+
+
+def test_jsonl_preserves_unicode_line_separator_inside_web_content():
+    payload = ('{"id":1,"content":"first\u2028second"}\n'
+               '{"id":2,"content":"third"}\n').encode('utf-8')
+    rows = _jsonl_rows(payload)
+    assert [row['id'] for row in rows] == [1, 2]
+    assert rows[0]['content'] == 'first\u2028second'

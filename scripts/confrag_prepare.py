@@ -26,6 +26,12 @@ def _norm_question(value):
     return ' '.join(re.findall(r'\w+', value.casefold()))
 
 
+def _jsonl_rows(payload):
+    # str.splitlines() also splits U+2028 inside a valid JSON string.
+    return [json.loads(line) for line in payload.decode('utf-8').split('\n')
+            if line.strip()]
+
+
 def _eligible(row, config):
     """Select five source IDs without consulting answer labels; score eligibility later."""
     if not isinstance(row, dict) or type(row.get('id')) is not int or \
@@ -103,8 +109,7 @@ def prepare(root, out, config_path):
         raise RuntimeError('ConfRAG dataset exceeds frozen byte cap')
     raw_sha = hashlib.sha256(payload).hexdigest()
     raw_bytes = len(payload)
-    rows = [json.loads(line) for line in payload.decode('utf-8').splitlines()
-            if line.strip()]
+    rows = _jsonl_rows(payload)
     del payload
     if len(rows) != config['expected_rows'] or \
             len({row.get('id') for row in rows}) != len(rows):
