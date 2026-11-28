@@ -27,3 +27,9 @@ Diagnosis: recipient output often echoed the input packet, with truncated code-f
 Raw archive: 349,627 bytes, SHA256 `b8050f0272dd014b8a2595f8eea7ad9f9e27056a000d34a44d1a6ab8e625bcae`. Freeze: `3c0fb3e5c9d190c4d2d671c53440f8ca53e5302b656395d799f2dc2e2f479abe`.
 
 The 0.5B model still emits unsupported actions or duplicate JSON keys and never completes inspection. Reject duplicate keys explicitly. Next, use six bounded episodes with the roadmap's intended 7B NF4 model to check solver/API compatibility. This changes model capacity, so it cannot isolate the prompt's effect or establish architectural superiority. No large external campaign has started.
+
+## AppWorld CPU preflight, attempt 1
+
+The hosted CPU notebook failed while seeding pip in a new venv: `ensurepip` returned status 1. No SDK data download, benchmark task or model call started. Raw failure archive: 1,141 bytes; SHA256 `14d738084b6d388eb8cb583c1b27661ca264162228803f186d7164efae74aa46`. The notebook and log were preserved.
+
+Fix uses the documented `venv --without-pip` and parent `pip --python <venv>` path. Each retry writes a fresh evidence directory, so a prior failure cannot be overwritten or mistaken for the current result. [Official pip documentation](https://pip.pypa.io/en/stable/topics/python-option/).

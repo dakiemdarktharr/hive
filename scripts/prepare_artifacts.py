@@ -92,8 +92,8 @@ def build():
 import os, sys, pathlib, subprocess, json, time, traceback, shutil
 assert pathlib.Path('/content').exists()
 workspace=pathlib.Path('/content/HiveFlowAppWorld')
-evidence=pathlib.Path('/content/hiveflow-appworld-evidence')
-evidence.mkdir(exist_ok=True)
+evidence=pathlib.Path('/content/hiveflow-appworld-evidence')/time.strftime('%Y%m%d-%H%M%S')
+evidence.mkdir(parents=True,exist_ok=False)
 if not (workspace/'.git').exists():
     subprocess.run(['git','clone','https://github.com/dakiemdarktharr/hive.git',str(workspace)],check=True)
 os.chdir(workspace)
@@ -119,9 +119,10 @@ def command(args,label,timeout=900):
     print(label,result.returncode,result.stdout[-1200:],result.stderr[-1200:])
     if result.returncode: raise RuntimeError(label+' failed; see retained console')
 try:
-    command([sys.executable,'-m','venv','--system-site-packages',str(venv)],'venv')
+    print('Colab Python:',sys.version)
+    command([sys.executable,'-m','venv','--without-pip','--system-site-packages',str(venv)],'venv')
     py=str(venv/'bin/python')
-    command([py,'-m','pip','install','-e',str(workspace)],'hiveflow-install')
+    command([sys.executable,'-m','pip','--python',str(venv),'install','-e',str(workspace)],'hiveflow-install')
     command([py,'scripts/colab_appworld_setup.py'],'appworld-setup')
     command([py,'-m','pip','freeze'],'packages')
 except Exception as exc:
@@ -131,7 +132,7 @@ finally:
     for name in ('appworld-preflight-manifest.json','appworld-compatibility.json'):
         if (pathlib.Path('/content')/name).exists(): shutil.copy2(pathlib.Path('/content')/name,evidence/name)
     (evidence/'commands.json').write_text(json.dumps(records,indent=2))
-    (evidence/'source.json').write_text(json.dumps({'hiveflow_source':SOURCE_REF,'appworld_source':'42b5bcf3cd334fee33f0c37c02070a9f5807add5','runtime':'Colab hosted CPU','scope':'compatibility preflight only'},indent=2))
+    (evidence/'source.json').write_text(json.dumps({'hiveflow_source':SOURCE_REF,'appworld_source':'42b5bcf3cd334fee33f0c37c02070a9f5807add5','runtime':'Colab hosted CPU','python':sys.version,'scope':'compatibility preflight only'},indent=2))
     from hiveflow.colab_artifacts import embed_evidence
     embed_evidence(evidence)
 '''
