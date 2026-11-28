@@ -163,3 +163,29 @@ def test_no_message_candidate_pair_does_not_leak_the_donor_message_into_test_pla
     result = decide(ScriptedModel([a0,a1,p]),env,[],'SECRET_DONOR_HINT','cmt_self_pair',17,ledger,'peer')
     assert result.action==a1
     assert all('SECRET_DONOR_HINT' not in call['prompt'] for call in ledger.calls)
+
+
+def test_row_quantifier_handles_partial_records_without_turning_unknown_into_pass():
+    p = {'any_row':{'source':{'probe':'items','path':[]},'predicate':{
+        'all':[{'op':'eq','left':{'item':True,'path':['available']},'right':{'value':True}},
+               {'op':'lt','left':{'item':True,'path':['cost']},'right':{'value':10}}]}}}
+    assert predicate(p,{'items':[{'available':True,'cost':3}]},{},PUBLIC) is True
+    assert predicate(p,{'items':[{'available':True}]},{},PUBLIC) is None
+    assert predicate(p,{'items':[]},{},PUBLIC) is False
+    assert predicate(p,{'items':[{'available':True,'cost':3}]*129},{},PUBLIC) is None
+
+
+def test_single_action_refutation_uses_the_same_public_probe_and_falls_back():
+    env,a0,a1,p = diagnostic_pair()
+    selected = {'probe':'items','path':['items'],
+                'where':{'field':'id','equals':{'candidate':'a1','path':['id']}},'select':['cost']}
+    refute = {'goal_quote':env.contract['goal'],'probes':p['probes'],
+              'refute':{'any_row':{'source':{'probe':'items','path':['items']},'predicate':{
+                  'all':[{'op':'eq','left':{'item':True,'path':['available']},'right':{'value':True}},
+                         {'op':'lt','left':{'item':True,'path':['cost']},'right':selected}]}}}}
+    ledger = Ledger(3,100000)
+    # The pending action is the expensive candidate. A public cheaper row
+    # refutes it; the no-message fallback is a separate charged model call.
+    result = decide(ScriptedModel([a0,refute,a1]),env,[],'advice','single_refute',17,ledger,'peer')
+    assert result.status=='single_action_refuted' and result.action==a1
+    assert ledger.summary()['calls']==3

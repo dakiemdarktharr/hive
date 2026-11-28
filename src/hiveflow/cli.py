@@ -36,6 +36,10 @@ def main():
     revalidation.add_argument("--out", required=True)
     revalidation.add_argument("--seed", type=int, default=17)
     revalidation.add_argument("--count", type=int, default=12)
+    sanity = sub.add_parser('contrast-sanity')
+    sanity.add_argument('--config',default='configs/cmt-smoke.json')
+    sanity.add_argument('--out',required=True)
+    sanity.add_argument('--root',default='.')
     args = parser.parse_args()
     if args.command == "freeze":
         from .study import freeze
@@ -58,6 +62,9 @@ def main():
     elif args.command == "revalidation":
         from .secondary_studies import run_revalidation
         result = run_revalidation(args.out, args.seed, args.count)
+    elif args.command == 'contrast-sanity':
+        from .sanity import contrast_sanity
+        result = contrast_sanity(args.root,args.config,args.out)
     else:
         require_colab()
         from .appworld import AppWorldEnvironment

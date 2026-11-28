@@ -37,12 +37,14 @@ def _finite(value):
         for v in value: _finite(v)
 
 
-def operand(value, evidence, candidates, public):
+def operand(value, evidence, candidates, public, item=UNKNOWN):
     if 'value' in value: return value['value']
     if 'probe' in value:
         source = evidence.get(value['probe'], UNKNOWN)
     elif 'candidate' in value:
         source = candidates.get(value['candidate'], UNKNOWN)
+    elif 'item' in value:
+        source = item
     else:
         source = public
     result = UNKNOWN if source is UNKNOWN else at_path(source,value.get('path',[]))
@@ -58,19 +60,26 @@ def operand(value, evidence, candidates, public):
     return result
 
 
-def predicate(node, evidence, candidates, public):
+def predicate(node, evidence, candidates, public, item=UNKNOWN):
     """Kleene three-valued rules: unavailable evidence never becomes a pass."""
     if 'all' in node or 'any' in node:
         key = 'all' if 'all' in node else 'any'
-        values = [predicate(v,evidence,candidates,public) for v in node[key]]
+        values = [predicate(v,evidence,candidates,public,item) for v in node[key]]
         if key == 'all':
             return False if False in values else None if None in values else True
         return True if True in values else None if None in values else False
     if 'not' in node:
-        result = predicate(node['not'],evidence,candidates,public)
+        result = predicate(node['not'],evidence,candidates,public,item)
         return None if result is None else not result
-    left = operand(node['left'], evidence, candidates, public)
-    right = operand(node.get('right', {'value':None}), evidence, candidates, public)
+    if 'any_row' in node or 'all_row' in node:
+        key = 'any_row' if 'any_row' in node else 'all_row'
+        rows = operand(node[key]['source'],evidence,candidates,public,item)
+        if not isinstance(rows,list) or len(rows)>128: return None
+        values = [predicate(node[key]['predicate'],evidence,candidates,public,row) for row in rows]
+        if key=='any_row': return True if True in values else None if None in values else False
+        return False if False in values else None if None in values else True
+    left = operand(node['left'], evidence, candidates, public,item)
+    right = operand(node.get('right', {'value':None}), evidence, candidates, public,item)
     if left is UNKNOWN or (node['op'] != 'exists' and right is UNKNOWN): return None
     op = node['op']
     if op == 'exists': return left is not None
@@ -105,12 +114,13 @@ def _validate_operand(value, probes):
     if set(value) == {'value'}:
         _finite(value['value'])
         return
-    roots = set(value) & {'probe','candidate','public'}
+    roots = set(value) & {'probe','candidate','public','item'}
     if len(roots)!=1 or set(value)-roots-{'path','where','select'}: raise ValueError('invalid_operand')
     root = next(iter(roots))
     if root=='probe' and (not isinstance(value[root],str) or value[root] not in probes): raise ValueError('unknown_probe')
     if root=='candidate' and (not isinstance(value[root],str) or value[root] not in {'a0','a1'}): raise ValueError('unknown_candidate')
     if root=='public' and value[root] is not True: raise ValueError('invalid_public_root')
+    if root=='item' and value[root] is not True: raise ValueError('invalid_item_root')
     path = value.get('path',[])
     if not isinstance(path,list) or len(path)>12 or any(type(p) not in (int,str) for p in path):
         raise ValueError('invalid_path')
@@ -133,6 +143,11 @@ def _validate_predicate(node, probes, depth=0):
         for child in values: _validate_predicate(child,probes,depth+1)
     elif set(node)=={'not'}:
         _validate_predicate(node['not'],probes,depth+1)
+    elif len(node)==1 and ('any_row' in node or 'all_row' in node):
+        spec = next(iter(node.values()))
+        if not isinstance(spec,dict) or set(spec)!={'source','predicate'}: raise ValueError('invalid_row_quantifier')
+        _validate_operand(spec['source'],probes)
+        _validate_predicate(spec['predicate'],probes,depth+1)
     else:
         op = node.get('op')
         expected = {'op','left'} if op=='exists' else {'op','left','right'}
@@ -201,6 +216,8 @@ def plan_prompt(public, history, candidates, single=False):
             '{public:true,path:[...]}. Predicate ops: eq,ne,lt,le,gt,ge,contains,exists. '
             'To select a unique array row, add where:{field:KEY,equals:OPERAND},select:[FIELD] to a probe operand. '
             'The where value must use a candidate, public context, or literal; ambiguous/missing matches are unknown. '
+            'Quantifiers: {any_row:{source:OPERAND,predicate:PREDICATE}} or all_row; use {item:true,path:[...]} inside. '
+            'Quantifiers range over the observed array only, at most 128 rows; do not assume a paginated result is complete. '
             'Boolean nodes: {all:[...]}, {any:[...]}, {not:predicate}. Missing fields are unknown. '
             + ('refute must be true only if public evidence contradicts the pending action a1. '
                if single else 'support_a0/support_a1 must encode opposing, goal-relevant conditions distinguishing the actions. ')

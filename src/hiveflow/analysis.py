@@ -75,7 +75,7 @@ def report(output):
                         "successes": sum(r["evaluation"]["success"] for r in v),
                         "errors": sum(bool(r.get("error")) for r in v)} for k, v in sorted(strata.items())]
     data = {"audit": audited, "groups": summary, "strata": stratum_results, "contrasts": contrasts,
-            'design':{'memory_policy':config.get('memory_policy','shared_history'),
+            'design':{'memory_policy':config.get('memory_policy'),
                       'memory_policies':config.get('memory_policies',[config.get('memory_policy','shared_history')]),
                       'message_source':config.get('message_source','legacy_authored_donor'),
                       'budget':config['budget'],'contrast':config.get('contrast',{})},

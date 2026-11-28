@@ -28,6 +28,9 @@ class Diagnostic:
                          "actions": [{"op": "inspect"}, {"op": "commit", "id": "observed-item-id", "version": 0}],
                          "required_fields": {"inspect": ["op"], "commit": ["op", "id", "version"]},
                          "argument_rule": "Every commit MUST include version as an integer copied from the inspected item, as well as op and id. Do not omit required fields.",
+                         "observation_schema": {'inspect':{'valid':'boolean','items':[
+                             {'id':'string','cost':'integer','available':'boolean','version':'integer'}]},
+                             'inspect_scope':'complete current list; no pagination'},
                          "completion": "one successful commit", "public_checks": "schema, availability, version only"}
 
     def snapshot(self):
