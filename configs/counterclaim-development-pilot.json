@@ -1,0 +1,24 @@
+{
+  "stage": "development_counterclaim_diagnostic",
+  "confirmation_eligible": false,
+  "ramdocs_cases": 4,
+  "contraqa_conflict_cases": 2,
+  "contraqa_ordinary_cases": 2,
+  "selection_salt": "hiveflow-counterclaim-dev-v1",
+  "schedule_seed": 20261129,
+  "max_public_source_characters": 20000,
+  "arms": ["no_message", "full_info", "flat", "contrast"],
+  "max_warrants": 2,
+  "message_byte_budget": 800,
+  "budget": {"max_calls": 5, "max_tokens": 50000},
+  "model": {
+    "id": "Qwen/Qwen2.5-7B-Instruct",
+    "revision": "a09a35458c702b33eeacc393d103063234e8bc28",
+    "quantization": "nf4",
+    "context_limit": 16384,
+    "max_new_tokens": 384,
+    "temperature": 0,
+    "json_decoder": "lm-format-enforcer==0.11.3"
+  },
+  "scope": "Eight development cases only, stratified before outcomes. Same model and output schema, but arm costs are observed rather than exactly matched. This is a feasibility diagnostic, not a paper result."
+}
