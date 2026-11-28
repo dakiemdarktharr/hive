@@ -2,6 +2,8 @@
 
 **Decision:** ContraQA v1.0 can support a bounded hidden-span feasibility test, but the raw release needs exclusions and a separate answer-quality gate before any workflow comparison. This audit ran no LLM inference. It establishes neither a HiveFlow advantage nor IJCAI paper readiness.
 
+**Later gate:** the [cross-peer pair screen and fixed six-case quote inspection](CONTRAQA_PAIR_SCREEN_DEV_REPORT.md) found that exact answer-linked witnesses can be semantically mismatched. ContraQA conflict labels are paused as the primary benchmark pending independent annotation repair; the 63-case count below remains only a locator observation.
+
 ## Provenance and scope
 
 | Item | Recorded value |
