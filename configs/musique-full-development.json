@@ -15,5 +15,5 @@
   "selection_salt": "hiveflow-musique-full-development-v0",
   "peer_count": 4,
   "confirmation_eligible": false,
-  "scope": "Use official MuSiQue-Full train only for development. Keep the answerable/unanswerable pair for each selected group. Official dev and test members remain unopened. The policy sees question and paragraph text, never answerability, answers, supporting flags or decomposition. Selection uses group ID and hop stratum, not gold support coverage."
+  "scope": "Use official MuSiQue-Full train only for development. Keep the answerable/unanswerable pair for each selected group. Official dev and test members remain unopened. The policy sees question and paragraph text, never group identity, hop stratum, answerability, answers, supporting flags or decomposition. Selection uses group ID and hop stratum, not gold support coverage."
 }

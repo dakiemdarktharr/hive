@@ -15,7 +15,7 @@ def _sha(path):
 
 
 def profile_case(public, gold):
-    if public['case_id'] != gold['case_id'] or public['group_id'] != gold['group_id']:
+    if public['case_id'] != gold['case_id']:
         raise ValueError('public/gold identity mismatch')
     paragraphs = public['paragraphs']
     supporting = set(gold['support_idxs'])
@@ -26,8 +26,8 @@ def profile_case(public, gold):
     global_top = set(ranked_indices(paragraphs,
                                    paragraph_scores(public['question'], paragraphs))
                      [:len(initial)])
-    return {'case_id': public['case_id'], 'group_id': public['group_id'],
-            'hop_kind': public['hop_kind'], 'answerable': gold['answerable'],
+    return {'case_id': public['case_id'], 'group_id': gold['group_id'],
+            'hop_kind': gold['hop_kind'], 'answerable': gold['answerable'],
             'support_count': len(supporting),
             'support_holder_count': len({holders[idx] for idx in supporting}),
             'initial_count': len(initial),

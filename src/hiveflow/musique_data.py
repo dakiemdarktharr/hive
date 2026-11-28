@@ -74,9 +74,10 @@ def partition_row(raw, peer_count):
     source_fingerprint = [(p['idx'], p['root']) for p in visible]
     case_id = digest(['hiveflow-musique-case-v0', group_id, question,
                       source_fingerprint])[:24]
-    public = {'case_id': case_id, 'group_id': group_id, 'hop_kind': hop_kind(group_id),
-              'question': question, 'peer_count': peer_count, 'paragraphs': visible}
+    public = {'case_id': case_id, 'question': question,
+              'peer_count': peer_count, 'paragraphs': visible}
     gold = {'case_id': case_id, 'group_id': group_id,
+            'hop_kind': hop_kind(group_id),
             'answerable': raw['answerable'], 'answer': raw['answer'],
             'answer_aliases': raw['answer_aliases'],
             'support_idxs': [p['idx'] for p in paragraphs if p['is_supporting']],

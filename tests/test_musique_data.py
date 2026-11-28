@@ -32,7 +32,8 @@ def test_projection_keeps_gold_out_of_policy_and_is_stable():
     assert public['case_id'] == gold['case_id']
     assert gold['support_idxs'] == [0, 1]
     assert all('is_supporting' not in p for p in public['paragraphs'])
-    assert not {'answer', 'answerable', 'answer_aliases', 'question_decomposition'} & public.keys()
+    assert not {'answer', 'answerable', 'answer_aliases', 'question_decomposition',
+                'group_id', 'hop_kind'} & public.keys()
     assert all(p['holder'].startswith('peer-') and len(p['root']) == 64
                for p in public['paragraphs'])
 
