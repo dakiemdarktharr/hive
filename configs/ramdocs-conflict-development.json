@@ -1,0 +1,12 @@
+{
+  "stage": "ramdocs_conflict_development_preparation",
+  "dataset": "HanNight/RAMDocs",
+  "dataset_revision": "9c041bfd158c603b615883d9a931b00cbc141494",
+  "dataset_file": "RAMDocs_test.jsonl",
+  "expected_rows": 500,
+  "development_rows": 200,
+  "peer_count": 4,
+  "split_salt": "hiveflow-ramdocs-v1",
+  "confirmation_eligible": false,
+  "scope": "The author publishes only a test split; this study partitions it by row-index hash into development and sealed confirmation. The policy sees question and document text only. No model inference is authorized by this configuration."
+}
