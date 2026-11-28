@@ -1,0 +1,14 @@
+{
+  "stage": "confrag_bounded_research_preparation",
+  "confirmation_eligible": false,
+  "dataset": "OracleY/ConfRAG",
+  "dataset_revision": "529e760a78a58791d0387fe469e0732377a6d94d",
+  "dataset_file": "ConfRAG.jsonl",
+  "expected_rows": 1814,
+  "maximum_dataset_bytes": 450000000,
+  "websites_per_case": 5,
+  "cases_per_stratum_per_split": 100,
+  "split_salt": "hiveflow-confrag-2026-11-29-topic-unchecked",
+  "website_salt": "hiveflow-confrag-2026-11-29-five-sites",
+  "scope": "Research-use-only ConfRAG data. One hundred conflict and one hundred ordinary cases in each of development and untouched confirmation, selected by predeclared hashes after structural eligibility checks. Five websites per case are chosen without answer labels. The official-style variant exposes the gold number of clusters to every arm; the unhinted variant does not. This is benchmark preparation, not a model run."
+}
