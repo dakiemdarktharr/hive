@@ -16,6 +16,10 @@ from hiveflow.counterclaim import (
     normalized_answer, other_peers, parse_exact, receiver, revision_prompt,
     select_warrants, sources, validate_answer, validate_warrant, warrant_schema,
 )
+from hiveflow.counterclaim_v2 import (
+    donor_prompt_v2, full_prompt_v2, initial_prompt_v2, revision_prompt_v2,
+    validate_answer_v2, validate_warrant_v2, warrant_schema_v2,
+)
 from hiveflow.protocol import Ledger
 from hiveflow.scifact_format import SchemaModel
 
@@ -54,7 +58,8 @@ def prepare(root, ramdocs, contraqa, out, config_path):
     require_colab()
     root, ramdocs, contraqa, out = map(Path, (root, ramdocs, contraqa, out))
     config = json.loads((root/config_path).read_text(encoding='utf-8'))
-    if (config['stage'] != 'development_counterclaim_diagnostic' or
+    if (config['stage'] not in ('development_counterclaim_diagnostic',
+                                'development_span_id_repair') or
             config['confirmation_eligible'] or tuple(config['arms']) != ARMS):
         raise ValueError('unexpected pilot configuration')
     source = subprocess.check_output(['git', 'rev-parse', 'HEAD'], cwd=root, text=True).strip()
@@ -122,22 +127,30 @@ def episode(model, case, arm, seed, config, progress=None):
         ledger.progress = lambda state: progress({'calls': ledger.calls,
             'attempts': ledger.attempts, 'ledger': ledger.summary(), **state})
     holder = receiver(case)
+    v2 = config.get('stage') == 'development_span_id_repair'
+    prompt_initial = initial_prompt_v2 if v2 else initial_prompt
+    prompt_donor = donor_prompt_v2 if v2 else donor_prompt
+    prompt_revision = revision_prompt_v2 if v2 else revision_prompt
+    prompt_full = full_prompt_v2 if v2 else full_prompt
+    check_answer = validate_answer_v2 if v2 else validate_answer
+    check_warrant = validate_warrant_v2 if v2 else validate_warrant
+    schema_warrant = warrant_schema_v2 if v2 else warrant_schema
     initial = final = None
     warrants, rejected, selected, selection = [], [], [], None
     status, error = 'not_started', None
     started = time.perf_counter()
     try:
         if arm == 'full_info':
-            raw = _model_json(model, ledger, full_prompt(case), answer_schema(case),
+            raw = _model_json(model, ledger, prompt_full(case), answer_schema(case),
                               seed, 'central_all_documents', ('answers', 'citations', 'resolution'))
-            final = validate_answer(case, holder, raw, admitted=[
+            final = check_answer(case, holder, raw, admitted=[
                 {'source_id': s['source_id'], 'stance': 'support'} for s in sources(case)])
             status = 'all_documents'
         else:
-            raw = _model_json(model, ledger, initial_prompt(case, holder),
+            raw = _model_json(model, ledger, prompt_initial(case, holder),
                               answer_schema(case, [s['source_id'] for s in local_sources(case, holder)]),
                               seed, 'receiver_local', ('answers', 'citations', 'resolution'))
-            initial = validate_answer(case, holder, raw)
+            initial = check_answer(case, holder, raw)
             final, status = initial, 'local_only'
             if arm in ('flat', 'contrast'):
                 for j, donor in enumerate(other_peers(case, holder)):
@@ -147,11 +160,12 @@ def episode(model, case, arm, seed, config, progress=None):
                                          'root': None, 'start': None, 'end': None})
                         continue
                     try:
-                        raw = _model_json(model, ledger, donor_prompt(case, donor, initial),
-                                          warrant_schema(local_sources(case, donor)),
+                        raw = _model_json(model, ledger, prompt_donor(case, donor, initial),
+                                          schema_warrant(local_sources(case, donor)),
                                           seed+1000+j, 'donor_probe_'+donor,
+                                          ('answers', 'span_id', 'stance') if v2 else
                                           ('answers', 'source_id', 'quote', 'stance'))
-                        warrants.append(validate_warrant(case, donor, raw))
+                        warrants.append(check_warrant(case, donor, raw))
                     except (ValueError, RuntimeError) as exc:
                         rejected.append({'holder': donor, 'type': type(exc).__name__,
                                          'message': str(exc)})
@@ -160,12 +174,12 @@ def episode(model, case, arm, seed, config, progress=None):
                     limit=config['max_warrants'], policy=arm)
                 if selected:
                     raw = _model_json(model, ledger,
-                        revision_prompt(case, holder, initial, selected),
+                        prompt_revision(case, holder, initial, selected),
                         answer_schema(case, [s['source_id'] for s in local_sources(case, holder)] +
                                       [w['source_id'] for w in selected]),
                         seed+100003, 'receiver_revision',
                         ('answers', 'citations', 'resolution'))
-                    final = validate_answer(case, holder, raw, selected)
+                    final = check_answer(case, holder, raw, selected)
                     status = 'revised_with_peer_warrants'
                 else:
                     status = 'no_admitted_warrant'
@@ -179,7 +193,8 @@ def episode(model, case, arm, seed, config, progress=None):
             'selected': selected, 'selection': selection, 'status': status, 'error': error,
             'ledger': ledger.summary(), 'calls': ledger.calls, 'attempts': ledger.attempts,
             'wall_seconds': time.perf_counter()-started,
-            'scope': 'one Colab GPU process simulating four equal logical peers'}
+            'scope': 'one Colab GPU process simulating four equal logical peers',
+            'protocol_version': 'span_id_repair' if v2 else 'quote_copy_v1'}
 
 
 def score(row, gold, dataset):
