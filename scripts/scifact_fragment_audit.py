@@ -183,6 +183,18 @@ def main():
                 rank=(candidate['complete'],candidate['covered_gold_abstracts'],-cost['model_calls'],-cost['model_tokens'])
                 if best is None or rank>best[0]:best=(rank,candidate)
             record['variants'][variant]={'unlimited':unlimited,'within_captured_envelope':best[1]}
+        fixed_feasible=not claim.evidence or any(row['error'] is None and row['score']['complete_abstract_success']
+                                              and feasible([row]) is not None for row in items)
+        if fixed_feasible and not record['variants']['completed_packets']['within_captured_envelope']['complete']:
+            raise RuntimeError('recomposition lost a feasible correct whole candidate')
+        for scope in ('unlimited','within_captured_envelope'):
+            values=[record['variants'][v][scope]['complete'] for v in variants]
+            if values!=sorted(values):
+                raise RuntimeError('oracle granularity monotonicity failed')
+        for variant in variants:
+            value=record['variants'][variant]
+            if value['within_captured_envelope']['complete'] and not value['unlimited']['complete']:
+                raise RuntimeError('budgeted oracle exceeds its unlimited pool')
         details.append(record)
     result={'source':source,'capture_source':manifest['source'],'capture_freeze_hash':manifest['hash'],
             'input_package_sha256':PACKAGE_SHA,'tasks':32,'native_metric_comparisons':len(comparisons),'native_mismatches':0,
