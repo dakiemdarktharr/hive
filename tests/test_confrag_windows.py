@@ -38,3 +38,25 @@ def test_reject_modified_or_duplicate_windows():
         assert False
     except ValueError:
         pass
+
+
+def test_prose_rank_avoids_navigation_without_changing_source_offsets():
+    case = {'question': 'What caused the housing crisis?', 'websites': [
+        {'index': 4, 'content':
+         ('Housing crisis?\n' + '[housing crisis](https://example.com/menu)\n') * 17 +
+         'Before the crisis, lenders issued risky subprime mortgages. '
+         'Defaults on those mortgages helped cause the housing crisis.'}]}
+    windows = bounded_windows(case, width=720, overlap=80, per_site=1,
+                              ranking='prose')
+    assert len(windows) == 1
+    assert 'risky subprime mortgages' in windows[0]['text']
+    assert validate_windows(case, windows)
+
+
+def test_prose_ranking_does_not_look_at_gold():
+    case = {'question': 'Which cause?', 'websites': [
+        {'index': 1, 'content': 'A long source paragraph describing the cause. '*30}],
+        'answers': ['hidden label']}
+    expected = bounded_windows(case, ranking='prose')
+    case['answers'] = ['different gold label']
+    assert bounded_windows(case, ranking='prose') == expected
