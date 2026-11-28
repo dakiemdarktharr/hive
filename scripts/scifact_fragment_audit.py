@@ -17,7 +17,7 @@ import urllib.request
 import zipfile
 
 from hiveflow.common import atomic_json, digest, require_colab
-from hiveflow.scifact import prepare_scifact, read_jsonl, validate_evidence
+from hiveflow.scifact import prepare_scifact, read_jsonl, score_evidence, validate_evidence
 from scifact_reference_parity import FILES, REPO_REF
 
 
@@ -124,6 +124,36 @@ def main():
                 'compared_metrics':len(comparisons),'mismatches':sum(not c['matches'] for c in comparisons)})
     if any(not c['matches'] for c in comparisons):
         raise RuntimeError('native scorer mismatch; preserve predictions and investigate')
+    final_metric_comparisons=len(comparisons)
+    def complete(row):
+        return row['error'] is None and row['score']['complete_abstract_success'] is True
+    def row_f1(row):
+        score=row['score'];correct=score['correct_abstracts']
+        precision=correct/score['predicted_abstracts'] if score['predicted_abstracts'] else 0.
+        recall=correct/score['gold_abstracts'] if score['gold_abstracts'] else 0.
+        return 2*precision*recall/(precision+recall) if precision+recall else 0.
+    paired={}
+    for left,right in (('direct','direct_prune'),('peer_union','peer_prune'),
+                       ('direct_prune','peer_prune'),('direct','direct_refine'),
+                       ('direct','direct_vote'),('direct','peer_union')):
+        if left not in methods or right not in methods:
+            continue
+        counts={'both_complete':0,'left_only_complete':0,'right_only_complete':0,'neither_complete':0}
+        token_delta=[];f1_delta=[]
+        for group in groups.values():
+            a,b=group[left],group[right]
+            key=('both_complete' if complete(a) and complete(b) else
+                 'left_only_complete' if complete(a) else
+                 'right_only_complete' if complete(b) else 'neither_complete')
+            counts[key]+=1
+            token_delta.append((b['ledger']['input_tokens']+b['ledger']['output_tokens'])-
+                               (a['ledger']['input_tokens']+a['ledger']['output_tokens']))
+            f1_delta.append(row_f1(b)-row_f1(a))
+        paired[left+'__vs__'+right]={**counts,'originating_tasks':len(groups),
+            'right_minus_left_complete':counts['right_only_complete']-counts['left_only_complete'],
+            'right_minus_left_total_tokens':sum(token_delta),
+            'mean_paired_claim_abstract_f1_delta':sum(f1_delta)/len(f1_delta),
+            'scope':'descriptive paired development comparison; no independent-call or confidence claim'}
     corpus={str(d.id):d for d in dataset.corpus.documents}
     budget=config['budget'];maximum_new=config['model']['max_new_tokens']
     def feasible(items):
@@ -147,6 +177,8 @@ def main():
                 return {'model_calls':calls,'model_tokens':spent,'tool_attempts':tools,'method_order':[r['method'] for r in order]}
         return None
     details=[]
+    pruning_counts=defaultdict(lambda:defaultdict(int))
+    before_rows=defaultdict(list)
     variants=('completed_packets','accepted_partial_packets','same_label_sentence_union')
     for claim_id,group in sorted(groups.items()):
         claim=dataset.get_claim(claim_id)
@@ -155,6 +187,47 @@ def main():
             raise RuntimeError('different retrieval views among methods')
         retrieved=set(next(iter(retrievals)))
         documents=[{'doc_id':key,'sentences':[None]*len(corpus[key].sentences)} for key in retrieved]
+        for method in ('direct_prune','peer_prune'):
+            if method not in group:
+                continue
+            row=group[method];counts=pruning_counts[method]
+            proposal=row.get('before_pruning')
+            if proposal is None:
+                if row['error'] is None:
+                    raise RuntimeError('successful pruning arm lacks its pre-review packet')
+                counts['missing_proposal_after_extraction_error']+=1
+                proposal={}
+            else:
+                validate_evidence({'evidence':proposal},documents)
+                counts['available_proposals']+=1
+            pre_score=score_evidence(gold_rows[claim_id],proposal,list(retrieved))
+            before_rows[method].append({**row,'prediction':proposal,'score':pre_score})
+            counts['before_complete_with_valid_proposal']+=int(row.get('before_pruning') is not None and
+                                                               pre_score['complete_abstract_success'])
+            counts['after_complete']+=int(complete(row))
+            counts['proposal_packets']+=len(proposal)
+            if row['error'] is not None:
+                counts['review_or_extraction_error']+=1
+                counts['unresolved_packets_due_error']+=len(proposal)
+                continue
+            if not proposal:
+                if row['prediction'] or row.get('pruning_review')!={}:
+                    raise RuntimeError('empty proposal changed during pruning')
+                counts['empty_proposal_review_skipped']+=1
+                continue
+            review=row.get('pruning_review')
+            if not isinstance(review,dict) or set(review.get('verdict',{}))!=set(proposal):
+                raise RuntimeError('pruning verdict does not match proposal')
+            verdict=review['verdict']
+            if any(v not in ('K','N') for v in verdict.values()) or row['prediction']!={
+                    key:value for key,value in proposal.items() if verdict[key]=='K'}:
+                raise RuntimeError('final pruning output is not the reviewed subset')
+            for doc_id,packet in proposal.items():
+                official_doc_id=int(doc_id)
+                predicted=PredictedAbstract(official_doc_id,make_label(packet['label'],allow_NEI=False),packet['sentences'])
+                correct=is_correct(official_doc_id,predicted,claim)[1]
+                counts[('kept_' if verdict[doc_id]=='K' else 'removed_')+
+                       ('correct' if correct else 'incorrect')]+=1
         def pool(items,partials):
             result=defaultdict(list)
             def add(packet):
@@ -223,10 +296,39 @@ def main():
             if value['within_captured_envelope']['complete'] and not value['unlimited']['complete']:
                 raise RuntimeError('budgeted oracle exceeds its unlimited pool')
         details.append(record)
+    pruning_summary={}
+    if before_rows:
+        before_start=len(comparisons)
+        for method,items in before_rows.items():
+            if len(items)!=len(groups):
+                raise RuntimeError('incomplete pre-pruning task blocks')
+            parity(items,'pooled-before-'+method)
+        before_comparisons=comparisons[before_start:]
+        atomic_json(out/'pruning-before-parity.json',{'source':source,'capture_source':manifest['source'],
+            'comparisons':before_comparisons,'compared_metrics':len(before_comparisons),
+            'mismatches':sum(not c['matches'] for c in before_comparisons)})
+        if any(not c['matches'] for c in before_comparisons):
+            raise RuntimeError('pre-pruning scorer mismatch')
+        for method,counts in pruning_counts.items():
+            pre=json.loads((out/('pooled-before-'+method+'-official.json')).read_text(encoding='utf-8'))
+            post=json.loads((out/('pooled-'+method+'-official.json')).read_text(encoding='utf-8'))
+            pruning_summary[method]={'decision_counts':dict(counts),
+                'before_abstract_rationalized_f1':pre['abstract_rationalized']['f1'],
+                'after_abstract_rationalized_f1':post['abstract_rationalized']['f1'],
+                'before_sentence_label_f1':pre['sentence_label']['f1'],
+                'after_sentence_label_f1':post['sentence_label']['f1']}
+        atomic_json(out/'pruning-transitions.json',{'source':source,'capture_source':manifest['source'],
+            'capture_freeze_hash':manifest['hash'],'task_blocks':len(groups),
+            'pre_pruning_native_metric_comparisons':len(before_comparisons),
+            'pre_pruning_native_mismatches':0,'methods':pruning_summary,
+            'limits':['Official gold is accessed only after the complete prediction package is frozen.',
+                      'Correct means original rationalized abstract correctness, not all scientific truth.',
+                      'Review failures and missing proposals are not reclassified as deliberate drops.']})
     result={'source':source,'capture_source':manifest['source'],'capture_freeze_hash':manifest['hash'],
             'input_package_ref':args.package_ref,'input_package_path':args.package_path,
             'input_package_sha256':args.package_sha256,'tasks':32,'methods':list(methods),
-            'native_metric_comparisons':len(comparisons),'native_mismatches':0,
+            'native_metric_comparisons':final_metric_comparisons,'native_mismatches':0,
+            'pre_pruning_metric_comparisons':len(comparisons)-final_metric_comparisons,
             'inference_rerun':False,'data_manifest':data_manifest,'budget':budget,
             'empty_gold_tasks':sum(r['empty_gold'] for r in details),
             'nonempty_tasks_with_all_gold_retrieved':sum(not r['empty_gold'] and r['gold_abstracts']==r['retrieved_gold_abstracts'] for r in details),
@@ -239,6 +341,8 @@ def main():
                       not any(x['feasible_complete'] for x in r['singleton_oracles'][v].values()) for r in details)
                 for v in variants},
             'components_with_incomplete_cost':sum(r['ledger']['cost_incomplete'] for r in rows),
+            'paired_development_comparisons':paired,
+            'pruning_transition_summary':pruning_summary,
             'limits':['Evaluator-only gold-guided choices, not a method or an online feature.',
                       'Every oracle includes the explicit free valid empty-evidence answer.',
                       'Budgeted ceilings buy whole captured method runs and charge actual costs/reservations, including failures.',
