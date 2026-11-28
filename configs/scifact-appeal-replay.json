@@ -1,0 +1,30 @@
+{
+  "stage": "development_contested_veto_replay",
+  "split": "train",
+  "confirmation_eligible": false,
+  "pilot_freeze": "aaa2d9fa368b198283c9ede473977e9fff7ea24da657de94ba18371ea76cc96b",
+  "pilot_public_zip_sha256": "b959779c6d67f02f882d72642b284d3bebf008b3678331081277d8b59057e41f",
+  "branches": ["direct_prune", "peer_prune"],
+  "arms": ["peer_typed", "self_typed", "repeat_review"],
+  "target_rule": "lowest numeric doc ID among CONTRADICT packets vetoed N, using only frozen public output",
+  "schedule_seed": 20261202,
+  "case_count": 32,
+  "episodes": 192,
+  "extra_budget": {"max_calls": 2, "max_tokens": 12000},
+  "data_url": "https://scifact.s3-us-west-2.amazonaws.com/release/latest/data.tar.gz",
+  "data_sha256": "11c621288d41ac144d29b13b0f8503b3820b7d6e8b1f6ff24dff335c196d76be",
+  "data_bytes": 3115079,
+  "model": {
+    "id": "Qwen/Qwen2.5-7B-Instruct",
+    "revision": "a09a35458c702b33eeacc393d103063234e8bc28",
+    "quantization": "nf4",
+    "context_limit": 16384,
+    "max_new_tokens": 384,
+    "temperature": 0.5,
+    "json_decoder": "lm-format-enforcer==0.11.3"
+  },
+  "primary_repeat_policy": "both independent reviews must return K",
+  "secondary_repeat_policy": "either independent review returns K",
+  "development_gate": "per branch rescue at least 3 of 5 correct vetoes and restore at most 2 incorrect vetoes; then compare paired quality and cost to self and repeat",
+  "scope": "isolated replay of reused SciFact train proposal/review states; no new end-to-end, held-out, or manuscript claim"
+}
