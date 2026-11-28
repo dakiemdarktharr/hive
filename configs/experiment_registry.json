@@ -6,14 +6,14 @@
       "id": "E00",
       "name": "runtime_contracts",
       "implemented": true,
-      "validation": "pending_colab",
+      "validation": "colab_31_pass_final_core_984b232",
       "eligible_for_confirmation": false
     },
     {
       "id": "E01",
       "name": "model_pipeline_smoke",
       "implemented": true,
-      "validation": "pending_colab",
+      "validation": "colab_7B_6_of_6_authored_one_task_seed_no_superiority",
       "eligible_for_confirmation": false
     },
     {
@@ -48,7 +48,7 @@
       "id": "E06",
       "name": "natural_appworld_workflow",
       "implemented": true,
-      "validation": "adapter_unvalidated",
+      "validation": "SDK_discovery_error_isolation_completion_marker_evaluator_pass_no_LLM_campaign",
       "eligible_for_confirmation": false
     },
     {
@@ -69,7 +69,7 @@
       "id": "E09",
       "name": "external_generalization",
       "implemented": false,
-      "validation": "pending",
+      "validation": "conditional_unimplemented",
       "eligible_for_confirmation": false
     },
     {
@@ -79,5 +79,16 @@
       "validation": "bounded_diagnostic_only_not_new_algorithm",
       "eligible_for_confirmation": false
     }
-  ]
+  ],
+  "research_candidate": {
+    "name": "CMT",
+    "implemented": false,
+    "novelty_status": "unproven_narrow_combination",
+    "specification": "docs/ALGORITHM_SPEC.md",
+    "confirmation_eligible": false
+  },
+  "natural_peer_local_histories": {
+    "implemented": false,
+    "current_scope": "shared history and rotating advice; authored donor observations only"
+  }
 }

@@ -1,0 +1,23 @@
+# Evidence index
+
+Raw authored diagnostic/process archives are public. Every listed file is checksum-addressable. Complete executed notebooks are retained in the author workspace. AppWorld task/evaluator raw content remains in the private author archive; its public receipt includes the raw checksum, source pins and tested capability scope.
+
+| File | Bytes | SHA256 |
+|---|---:|---|
+| [appworld-preflight-2026-11-28/attempt-1-raw.zip](appworld-preflight-2026-11-28/attempt-1-raw.zip) | 1141 | `14d738084b6d388eb8cb583c1b27661ca264162228803f186d7164efae74aa46` |
+| [appworld-preflight-2026-11-28/attempt-2-raw.zip](appworld-preflight-2026-11-28/attempt-2-raw.zip) | 6112 | `c95faf52a64e7953f5e908aae93eec9b7819b6991faeb48350904240e5c5941a` |
+| [appworld-preflight-2026-11-28/attempt-3-bootstrap.zip](appworld-preflight-2026-11-28/attempt-3-bootstrap.zip) | 1156 | `02e3b1d35f340eaa59331b0b28658bfa6d93358d51b627e9790a3363a592c8ff` |
+| [appworld-preflight-2026-11-28/attempt-4-raw.zip](appworld-preflight-2026-11-28/attempt-4-raw.zip) | 2872 | `77794293e2d526e5dd87f701059edf6c7081184e5dea9f208f83fc98afca6690` |
+| [appworld-preflight-2026-11-28/attempt-5-raw.zip](appworld-preflight-2026-11-28/attempt-5-raw.zip) | 5607 | `3d41e4d7ba0af206ece4f54f8ba025991daba1a3c9a0ca6af0c28f7054d692c0` |
+| [appworld-preflight-2026-11-28/attempt-6-raw.zip](appworld-preflight-2026-11-28/attempt-6-raw.zip) | 11493 | `1c2d80026520361f8d5cac4b46247107baa7bdb9166421cff3c1f7e829539151` |
+| [appworld-preflight-2026-11-28/attempt-8-receipt.json](appworld-preflight-2026-11-28/attempt-8-receipt.json) | 1307 | `cf0b35b1be5385395689dfa8c5cda6d15844f46fe5c8aa5b83f8498eff20da74` |
+| [appworld-preflight-2026-11-28/final-cpu-contracts.zip](appworld-preflight-2026-11-28/final-cpu-contracts.zip) | 83101 | `8c1907caea5911c96bab90539d9052cc959a4ee26ae3897cffad9bc3b11fabee` |
+| [colab-smoke-2026-11-28/attempt-2-raw.zip](colab-smoke-2026-11-28/attempt-2-raw.zip) | 257326 | `74e3135367a904f5bfd91111634853a2b0ca1f582fc39cf1fd4495919f4ab6cc` |
+| [colab-smoke-2026-11-28/attempt-3-raw.zip](colab-smoke-2026-11-28/attempt-3-raw.zip) | 349627 | `b8050f0272dd014b8a2595f8eea7ad9f9e27056a000d34a44d1a6ab8e625bcae` |
+| [colab-smoke-2026-11-28/attempt-4-raw.zip](colab-smoke-2026-11-28/attempt-4-raw.zip) | 418711 | `d6b541bab9ce852ffc95ca199e14f436b12fbda0eafd350a30b9f39645752ca9` |
+| [colab-smoke-2026-11-28/attempt-5-raw.zip](colab-smoke-2026-11-28/attempt-5-raw.zip) | 441722 | `4b273402cc15bb199d8350becdfd392981cc1009266738eec77b86e73681bf4f` |
+| [colab-smoke-2026-11-28/attempt-6-raw.zip](colab-smoke-2026-11-28/attempt-6-raw.zip) | 464203 | `c08732f68e45a70b6eff126845f1be6ba91da3548b0379d0579b697a71efbc5c` |
+| [colab-smoke-2026-11-28/attempt-7-bootstrap.zip](colab-smoke-2026-11-28/attempt-7-bootstrap.zip) | 911 | `f331b44475283095f02f6249ddf9ca0fcbe639c092ac460e46d15bd44b2e8973` |
+| [colab-smoke-2026-11-28/attempt-8-raw.zip](colab-smoke-2026-11-28/attempt-8-raw.zip) | 612295 | `0c68ad3d4eb2a87dc9070fa22e8811c2865061a062674816ea0465dd0e98c580` |
+
+See [attempts](../docs/ATTEMPTS.md), [release](../docs/RELEASE.md) and [Colab commands](../README.md#reproduce-in-colab). Failed and unfavourable runs are retained. These are development/readiness records, not confirmation.

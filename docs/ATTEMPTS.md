@@ -73,3 +73,17 @@ CPU attempt 5 passed the Colab detection and Pydantic import stage with 2.12.5. 
 ## AppWorld CPU attempt 6
 
 SDK installation/unpacking and data download succeeded, but the CLI's default `--root .` overrode the intended data root. The SDK then looked for tasks under `APPWORLD_ROOT` and failed before opening a task. Fix passes `--root` explicitly to the documented `download data` subcommand. Archive 11,493 bytes; SHA256 `1c2d80026520361f8d5cac4b46247107baa7bdb9166421cff3c1f7e829539151`. Download/install completion is not benchmark execution.
+
+## Attempt 8 — successful bounded workflow smoke
+
+Source `3ddbe3b465210e05c3ecc07238144bbb08f8800f`. 31 tests pass in 0.68 s. Fresh process schedule completes 16/16 with 24 valid effects/run; peer 8/8, centralized 8/8. Mixed startup-inclusive medians 0.893/1.390 s, with no topology inference from this tiny mixed schedule.
+
+Pinned 7B NF4 on T4: all six episodes complete and succeed, zero pipeline errors. Same authored inventory/ordinary task and seed 173. Each topology: single-agent 1/1 at 723 tokens, self-refine 1/1 at 2,435, binary RICE 1/1 at 2,545. No success advantage; RICE uses 3.52× the single-agent tokens. Freeze `b12487256b51d55fc29c79b2b01b3028a1c868395f5bb87c65c167d44766531d`. Raw archive 612,295 bytes, SHA256 `0c68ad3d4eb2a87dc9070fa22e8811c2865061a062674816ea0465dd0e98c580`.
+
+## AppWorld CPU attempts 7 and 8 — compatibility passed
+
+Attempt 7, source `ddbfbc3`, passes discovery read/replay/evaluator on dev task `0d8a4ee_1`. Raw archive 315,179 bytes, SHA256 `949bee266aa80fbb68425db3d15dc172f9f4f4ca4f67d28c625d8ec386b19e52`.
+
+Attempt 8, final core source `984b2321d6032bebdfd4380be45c6d0142938c95`, additionally passes missing-API error isolation and completion-marker replay. All nine pipeline commands exit 0. Tests 31/31 in 0.86 s; fresh process schedule 16/16, medians 0.820/1.632 s. No LLM inference. Ten API invocations including replay. The task remains unsolved: documentation read/completion marker alone yields official evaluator false, as expected. This is not an external solver result or general app-write validation.
+
+Raw archive 399,009 bytes, SHA256 `1f8b9aca9082041e6cbabb285b36b4d1be0d38f4c98e57590209176c792dadc3`, retained in author workspace with the executed notebook. Official task/evaluator content is excluded from public redistribution; the public package includes a content-free receipt and a separate contracts/process archive. SDK source `42b5bcf3cd334fee33f0c37c02070a9f5807add5`, Pydantic 2.12.5, hosted CPU Python 3.13.18. Package inventory, all 57 dev IDs and hashes for 14,885 data files are retained.

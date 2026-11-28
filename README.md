@@ -2,13 +2,15 @@
 
 Equal-rank agents share a durable work graph. The research candidate, RICE, compares a recipient's next action with and without a peer message using public checks before committing an effect. The code is a research prototype. Public validity is not task correctness; extra branches can cost more and discard useful messages.
 
-**Current status:** code prepared for Colab validation; official benchmark confirmation has not started. Read the [roadmap](docs/ROADMAP.md), [release status](docs/RELEASE.md), and [next steps](docs/NEXT.md). Model inference and tests are intended for the author's hosted Colab Pro+ account, not local hardware or rented GPUs.
+**Verified preparation status:** final-source 31 Colab contracts pass; fresh process smoke 16/16; repaired 7B smoke 6/6 on one authored task/seed. All three methods succeed on that fixture; RICE costs more. AppWorld discovery/error-isolation/completion-replay/evaluator preflight passes; no external LLM campaign or confirmation has run. Read the [roadmap](docs/ROADMAP.md), [release report](docs/RELEASE.md), and [next steps](docs/NEXT.md).
 
-[Open smoke notebook](https://colab.research.google.com/github/dakiemdarktharr/hive/blob/main/notebooks/Colab_Smoke.ipynb) · [Development notebook](notebooks/Colab_Study.ipynb)
+[7B workflow smoke](https://colab.research.google.com/github/dakiemdarktharr/hive/blob/main/notebooks/Colab_Solver_Smoke.ipynb) · [0.5B pipeline diagnostic](notebooks/Colab_Smoke.ipynb) · [AppWorld CPU preflight](notebooks/Colab_AppWorld_Preflight.ipynb) · [Architecture graphs](docs/ARCHITECTURE.md)
 
 ## Reproduce in Colab
 
 Select a T4 runtime and run the smoke notebook in order. It clones this repository, prints the exact commit, installs the pinned inference dependencies, runs contract tests and process experiments, then freezes and executes eight small-model episodes. Download the evidence archive and executed notebook. A failed test stops inference; failed episodes remain in the results.
+
+Use the 7B notebook for the repaired six-episode workflow smoke. The 0.5B model failed solver-quality gates and remains a pipeline diagnostic. Tests/inference use hosted Colab through the cloud browser. No local inference, rented GPU or paid model API is needed; local static checks, evidence analysis and LaTeX compilation are supported.
 
 ```bash
 python -m pip install -e . -r requirements-colab.txt
@@ -26,7 +28,7 @@ Run those commands in Colab. The default development grid is much larger; do not
 - Three peers have identical code and permissions. Donor/recipient functions rotate.
 - `single_agent`, `no_message`, `blind_share`, `public_gate` (adapted), `self_check`, `self_refine`, `rice`, and `rice_budgeted` are mechanism controls. Maximum budgets are common; realized costs are reported.
 - `peer_pull` and `centralized_ha` share storage, leases, fencing and worker capabilities. The LLM episode uses serial inference on one GPU. A separate process lab measures scheduling over synthetic timed jobs.
-- AppWorld has an experimental structured-API adapter with explicit replay/evaluator preflight. It has not yet been validated. Authored inventory/booking/expense tasks are diagnostics, not independent benchmarks.
+- AppWorld's structured-API adapter passes discovery, API error isolation, completion-marker replay and evaluator preflight on one dev task. Long trajectories, arbitrary app writes and LLM task solving remain unvalidated. Authored inventory/booking/expense tasks are diagnostics, not independent benchmarks.
 - Dependency revalidation is an ATR-style control, not claimed as a new algorithm. FullScan, VersionAbort and NoCheck expose the tradeoff and omission risks.
 
 The raw record includes schedule/source hashes, prompts, outputs, branches, public checks, hidden final evaluation, all observed model costs, failures, queue events, and effect receipts. Process experiments cover one VM, not physical host or network failure. No fixture result is reported as LLM evidence.
@@ -41,4 +43,4 @@ The sole author is **Lưu Anh Khôi, UEH**. `paper/named.tex` and `paper/anonymo
 
 The PDFs are a scaffold, with tasks for the author and audited result tables. They do not contain an AI-written initial manuscript. The [current CFP](https://2027.ijcai.org/ijcai-2027-call-for-papers-main-track/) permits AI research assistance and polishing author-written text, but prohibits AI-generated initial paper text. Record assisted experiments/analysis and recheck the policy before submission.
 
-Novelty is unproven. The [literature audit](docs/sources/undermind-fulltext-audit.md) identifies close prior art. Acceptance and broad superiority are not implied by a passing smoke test.
+Binary RICE fails the strong [novelty gate](docs/NOVELTY_GATE.md). The narrower [CMT specification](docs/ALGORITHM_SPEC.md) is not implemented or established as highly novel. This is a tested foundation, not all future paper experiments. Acceptance and broad superiority are not implied by smoke tests.

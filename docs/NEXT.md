@@ -1,11 +1,12 @@
 # Next release goals
 
-1. Finish Colab contract/process/model smoke and retain every attempt, including fixes and failed runs.
-2. Validate AppWorld API discovery, replay equality, error handling and official evaluator in a dependency-isolated Colab environment.
-3. Improve solver quality on dev until it can execute useful tool chains; keep final task IDs unopened.
-4. Run the 12-task external dev pilot, cost it, choose the strongest non-oracle control, and freeze confirmation N/endpoints/analysis before holdout.
-5. Use paired handoff continuations to measure useful and harmful message effects; keep altered-message diagnostics separate from natural tasks.
-6. Measure verifier blindness/noise and compute-matched alternatives. Stop the algorithmic novelty claim if these controls explain its gains.
-7. Add an independent benchmark/model cohort only after Colab compatibility passes; disclose every unsupported environment.
+1. Extend the passing AppWorld discovery/error-isolation/completion-marker/evaluator preflight to arbitrary app writes and long trajectories. Final-source contracts already pass 31/31 on CPU Colab. Keep protected raw task/evaluator traces in the author's archive; publish content-free receipts/hashes.
+2. Implement peer-local histories and tool-derived handoff capsules. Give centralized workers the same observations, retrieval, tools and context budget. Keep the current redundant shared-history regime as a negative control.
+3. Implement [CMT](ALGORITHM_SPEC.md), its grounded predicate DSL, read-only API allowlist and budgeted probe controller. It is currently a specification. Test grounding errors, forbidden writes, malformed predicates, stale state, timeout and abstention on Colab.
+4. Build disconfirming controls: single-action refutation adapted; two no-message candidates with the same probes; same-menu random/full-scan; binary RICE, public gate and self-refine. Report common maximum envelopes and realized cost frontiers separately.
+5. Establish useful external solver quality on dev before the 12-task × 3-seed pilot. Keep schema/API failures. Do not tune on holdout. Stop the algorithm claim if controls explain the gain.
+6. Add a second benchmark/model cohort only after its Colab gate passes. WebShop is conditional and unimplemented; authored tasks cannot substitute for it.
+7. Estimate power/CU on dev, then freeze control/task IDs/N/endpoints/source/model/config/analysis before confirmation. Keep favourable, ordinary and adverse strata, nulls and shortages.
+8. The sole author writes initial prose. Polish supplied text concisely, audit claims/citations, compile named/anonymous PDFs and check anonymization/KBS overlap.
 
 No large confirmation campaign is scheduled automatically by opening the smoke notebook. Current implementation status for each experiment is in `configs/experiment_registry.json`.

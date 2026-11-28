@@ -1,0 +1,30 @@
+{
+  "adapter": "AppWorld",
+  "adapter_sha256": "7785aa4fa7f76117c02df685205819c9294ae0ccd5270f47be021b4837424dd8",
+  "capabilities": {
+    "completion_marker_replay": true,
+    "discovery_replay": true,
+    "error_isolation": true
+  },
+  "hash": "c67fef4a02c6006200ffaa8a1b9f7dc54f1d4321f3be709d2c26e8194afa9a5a",
+  "snapshot_replay": "passed",
+  "status": "compatibility only; not solver quality or benchmark success",
+  "task_id": "0d8a4ee_1",
+  "unvalidated": [
+    "arbitrary app writes",
+    "long trajectories",
+    "LLM solver quality"
+  ],
+  "scope": "SDK compatibility only; documentation reads plus completion marker; no domain task solved",
+  "sdk_source": "42b5bcf3cd334fee33f0c37c02070a9f5807add5",
+  "sdk_version": "0.2.0.dev0",
+  "pydantic": "2.12.5",
+  "dev_task_count": 57,
+  "data_file_count": 14885,
+  "data_hash_manifest_sha256": "d9acb799383b25a06fbf254b1d52f3537bf8a4a2da5d1f25d12ad0aa666f70d9",
+  "official_evaluator_success_after_marker_only": false,
+  "raw_archive_sha256": "1f8b9aca9082041e6cbabb285b36b4d1be0d38f4c98e57590209176c792dadc3",
+  "raw_archive_bytes": 399009,
+  "raw_archive_distribution": "author workspace; protected task/evaluator content excluded from public package",
+  "hiveflow_source": "984b2321d6032bebdfd4380be45c6d0142938c95"
+}

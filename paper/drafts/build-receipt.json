@@ -1,0 +1,32 @@
+{
+  "kind": "compiled scaffold, not initial manuscript prose",
+  "author": "Lưu Anh Khôi",
+  "affiliation": "UEH",
+  "compiled_utc": "2026-11-28T03:35:29.825188+00:00",
+  "tectonic": "Tectonic 0.17.0+20260731",
+  "source_sha256": {
+    "anonymous.tex": "ae10cc9dcdcec1ee132b34f0d78587d3ddd25d18450ffca1ff1ae48c153afc00",
+    "author.tex": "a336873dbe0e2f33170bb25059272f06e459744ccb894e3128cc1a20e79720a5",
+    "body.tex": "acc6f379d8a253b07c30b84474502c1f0c92a9b90df06b5e1b8154663fab4d38",
+    "named.tex": "a04c015214db3e6de9643ede7e658adec86670bd30efb032c72cba49b035b0fe",
+    "preamble.tex": "be61480642469b35c4334f714c042681ca2a0e8ce0ad8ab89f1acba6c4023af3",
+    "references.bib": "239297957345bcacbb3c131c3d5c7b4146f9db8f2753d6a3e390f6692d9f07d6",
+    "generated/results.tex": "f4d5051b89a10a2f7e192ef08c075c5966f8dfadd54f962e29b0e8a538e8da42",
+    "vendor/ijcai27/ijcai27.sty": "cdf7ca9a28c6b1ba60cde0f42019ccea3722838242b69471db572d21f879d3b2",
+    "vendor/ijcai27/named.bst": "72c53a0febca9745a9a6febdc1e49327d2b6ac4f161e1d7a210dd47e5f5dda40"
+  },
+  "pdfs": {
+    "HiveFlow-v0.1-named.pdf": {
+      "sha256": "43c0ea05fee20201c1dca8f4ac1506ffcd00088f7705aab22b8a8c6646f58c66",
+      "pages": 2,
+      "has_named_author": true,
+      "metadata_author": ""
+    },
+    "HiveFlow-v0.1-anonymous.pdf": {
+      "sha256": "bf0bfce409f1672b7f5c6d788cc53ebe191e9d6b607702b06ff35dcbbc43878e",
+      "pages": 2,
+      "has_named_author": false,
+      "metadata_author": ""
+    }
+  }
+}

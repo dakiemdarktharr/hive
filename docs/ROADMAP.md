@@ -54,6 +54,8 @@ Hai topology phải dùng cùng backend và khả năng. Centralized HA có hai 
 3. Solver sanity trên dev trước: no-message/blind-share phải làm được ít nhất một chuỗi API hữu ích, và tỷ lệ hoàn thành không ở floor. Nếu mọi method gần 0, sửa solver/tools/context trên dev; chưa chạy confirmation.
 4. Benchmark thứ hai: ưu tiên WebShop nếu official evaluator và replay chạy được Colab. SWE-bench Verified chỉ thêm khi kiểm tra được Docker/isolation trên hosted Colab; không hứa nó khả dụng hoặc gọi task code đơn giản là SWE-bench. Nếu chỉ chạy được AppWorld, giảm phạm vi claim và báo thiếu evidence cross-domain.
 
+Một thiếu hụt cần sửa trước E05/E06 tự nhiên: runtime hiện luân phiên peer trên **một history chung**, chưa tạo các local observation histories từ subtasks thực. Donor diagnostic được cấp bảng quan sát theo thiết kế; đó không phải bằng chứng knowledge transfer tự nhiên. Trước pilot, phát sinh handoff từ tool reads của từng peer, lưu local histories/capsules và nguồn claim. Peer vẫn có quyền tool ngang nhau; centralized workers được cùng observations, retrieval và context budget. Thêm ca global-history làm negative control cho message dư thừa. Nếu chỉ đo ensemble advice trên một chain, phải mô tả đúng scope đó, không gọi là kết quả multi-workflow intelligence.
+
 **Gate:** cùng task public view, không hidden labels trong prompt/gate, replay kiểm tra được bằng observation equality. Không coi cài package/download data là một benchmark run.
 
 ## Thiết kế tất cả thí nghiệm trước confirmation
