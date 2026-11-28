@@ -1,6 +1,6 @@
 # Candidate: contestable contradiction vetoes
 
-**Status: research design, not an implemented or validated HiveFlow algorithm.** The [frozen six-arm development pilot](SCIFACT_NATIVE_PRUNING_PILOT_REPORT.md) found a specific failure: the reviewer removed all five correct `CONTRADICT` packets it discarded in each pruning arm, alongside 12 or 17 incorrect contradiction packets. A blanket appeal would recover truth and noise together. The proposal below asks whether a source-bound peer exchange can distinguish them within a measured budget. The initial signal comes from 32 reused SciFact training claims and must not be treated as a discovered held-out subgroup.
+**Status: a limited replay prototype is implemented, but its model experiment has not run.** The [readiness report](SCIFACT_CONTESTABLE_VETO_READINESS_REPORT.md) records the source, frozen 192-case schedule, hosted CPU checks, first decoder failure and T4 allocation blocker. The [frozen six-arm development pilot](SCIFACT_NATIVE_PRUNING_PILOT_REPORT.md) found a specific failure: the reviewer removed all five correct `CONTRADICT` packets it discarded in each pruning arm, alongside 12 or 17 incorrect contradiction packets. A blanket appeal would recover truth and noise together. The proposal below asks whether a source-bound peer exchange can distinguish them within a measured budget. The initial signal comes from 32 reused SciFact training claims and must not be treated as a discovered held-out subgroup.
 
 ## Equal-peer architecture
 
@@ -32,6 +32,8 @@ flowchart LR
 ```
 
 The boxes denote **temporary actions**, not permanent agent classes. One GPU executes model calls serially. The board stores source IDs, sentence IDs, source hashes, packet versions, messages, decisions and tool costs. It never stores gold labels online. Every peer can issue or answer a challenge in another claim. The reviewer cannot silently replace a packet or become a global judge.
+
+The current replay implements only the existing-source appeal and response path. Quote hashes, conditional acquisition and a durable multi-agent board remain design targets. In direct-prune cases the appeal actor is assigned after the direct extractor; peer versus self appeal uses the same model and differs in role framing. Do not interpret a replay gain as proof of independent peer knowledge or of the complete graph above.
 
 ## Proposed interaction contract
 

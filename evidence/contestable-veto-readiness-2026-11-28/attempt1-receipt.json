@@ -1,0 +1,29 @@
+{
+  "stage": "development_replay_readiness_only",
+  "date_utc": "2026-11-28",
+  "runtime": "hosted Colab Pro+ CPU",
+  "inference_episodes": 0,
+  "gpu_runtime_result": "T4 unavailable on two UI allocation attempts; CPU fallback declined",
+  "first_attempt": {
+    "source": "5d4791b4089587ef5d1aa0308dc402184f802efe",
+    "contracts_passed": 127,
+    "decoder_status": "failed: legal appeal fixture token 41 rejected by LMFE",
+    "private_failure_archive_sha256": "cf4b24b06012de0649563141d0afa62aebe84b832cc240105d422ee493ce29c7",
+    "private_failure_archive_bytes": 604
+  },
+  "second_attempt": {
+    "source": "a0145a3cf0122661442800ca7eee2c4c79bd8a97",
+    "contracts_passed": 127,
+    "decoder_fixtures_passed": 4,
+    "decoder_weights_loaded": false,
+    "prepared_schedule_count": 192,
+    "prepared_schedule_hash": "7ecf8e88008151269508e1f2453d679cf2aa007461c46ac848ae5f930218466e",
+    "public_trigger_active_direct_prune": 17,
+    "public_trigger_active_peer_prune": 18,
+    "prior_peer_prune_errors_preserved": 2,
+    "private_readiness_archive_sha256": "32b4b61eef795900524fbe21250226540c6b656db147674830d19bfafd9c27c4",
+    "private_readiness_archive_bytes": 31840
+  },
+  "scope": "Reused SciFact train pilot states; no new quality result, end-to-end comparison, or held-out confirmation",
+  "report": "docs/SCIFACT_CONTESTABLE_VETO_READINESS_REPORT.md"
+}
