@@ -67,7 +67,8 @@ def prepare_scifact(destination, url, expected_sha256, expected_bytes):
             hashes[public.name]=hashlib.sha256(public.read_bytes()).hexdigest()
     manifest={'url':url,'archive_sha256':expected_sha256,'archive_bytes':expected_bytes,
               'hashes':hashes,'counts':counts,'scope':'original unique-claim rows; not HF exploded evidence rows',
-              'licence':'SciFact data CC BY-NC 2.0; external text retained in author archive'}
+              'licence':'Claims/evidence CC BY 4.0; abstracts ODC-By 1.0; code Apache 2.0, per pinned SciFact LICENSE.md',
+              'licence_source':'https://github.com/allenai/scifact/blob/68b98a56d93e0f9da0d2aab4e6c3294699a0f72e/LICENSE.md'}
     atomic_json(destination/'source-manifest.json',manifest)
     return manifest
 
