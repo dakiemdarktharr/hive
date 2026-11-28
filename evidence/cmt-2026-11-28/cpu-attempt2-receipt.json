@@ -1,0 +1,16 @@
+{
+  "hiveflow_source": "689d07ac576c24376262481a70071ec7c6b4b702",
+  "runtime": "Colab hosted CPU",
+  "tests_passed": 56,
+  "tests_failed": 0,
+  "pytest_seconds": 1.47,
+  "raw_archive_sha256": "c9415041324c43f2d302fe70613d56d1c40baf5f55ff570ae99109cae31a7e28",
+  "raw_archive_bytes": 314464,
+  "public_contracts_sha256": "0526fb1bfd32612db0cfa6e2d7eba7dbc9716e9bf8ff0cc69ddebf833afc360b",
+  "public_contracts_bytes": 3334,
+  "sdk_preflight": "reused after adapter hash equality; prior source 78c6dad",
+  "adapter_sha256": "ad9c4e78dab3cb0e606bf0add1b7a0d060c53adf5074278217098d52650f679f",
+  "process_experiment": "not rerun; implementation unchanged",
+  "scope": "contracts only; no new LLM effectiveness or novelty evidence",
+  "raw_distribution": "author workspace; protected SDK task/evaluator content excluded"
+}

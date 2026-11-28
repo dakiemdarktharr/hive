@@ -99,7 +99,7 @@ assert pathlib.Path('/content').exists()
 workspace=pathlib.Path('/content/HiveFlowAppWorld')
 evidence=pathlib.Path('/content/hiveflow-appworld-evidence')/time.strftime('%Y%m%d-%H%M%S')
 evidence.mkdir(parents=True,exist_ok=False)
-SOURCE_REF='984b2321d6032bebdfd4380be45c6d0142938c95'
+SOURCE_REF='689d07ac576c24376262481a70071ec7c6b4b702'
 sys.path.insert(0,str(workspace/'src'))
 venv=pathlib.Path('/content/hiveflow-appworld-venv')
 env={**os.environ,'APPWORLD_ROOT':'/content/hiveflow-appworld-data'}

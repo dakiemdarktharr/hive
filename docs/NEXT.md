@@ -1,5 +1,7 @@
 # Next release goals
 
+Current scope: [research reset](RESEARCH_RESET.md). The list below records the earlier CMT roadmap; items 2–4 are now implemented at protocol level and have passed Colab contract tests, but no real-model CMT advantage is established. A new contribution has not been selected. Complete the new mechanism audit before scheduling its experiments; keep the v0.1 report and old negative evidence intact.
+
 1. Extend the passing AppWorld discovery/error-isolation/completion-marker/evaluator preflight to arbitrary app writes and long trajectories. Final-source contracts already pass 31/31 on CPU Colab. Keep protected raw task/evaluator traces in the author's archive; publish content-free receipts/hashes.
 2. Implement peer-local histories and tool-derived handoff capsules. Give centralized workers the same observations, retrieval, tools and context budget. Keep the current redundant shared-history regime as a negative control.
 3. Implement [CMT](ALGORITHM_SPEC.md), its grounded predicate DSL, read-only API allowlist and budgeted probe controller. It is currently a specification. Test grounding errors, forbidden writes, malformed predicates, stale state, timeout and abstention on Colab.

@@ -21,3 +21,5 @@ Raw authored diagnostic/process archives are public. Every listed file is checks
 | [colab-smoke-2026-11-28/attempt-8-raw.zip](colab-smoke-2026-11-28/attempt-8-raw.zip) | 612295 | `0c68ad3d4eb2a87dc9070fa22e8811c2865061a062674816ea0465dd0e98c580` |
 
 See [attempts](../docs/ATTEMPTS.md), [release](../docs/RELEASE.md) and [Colab commands](../README.md#reproduce-in-colab). Failed and unfavourable runs are retained. These are development/readiness records, not confirmation.
+
+CMT prototype contracts: [attempt 1 receipt](cmt-2026-11-28/cpu-attempt1-receipt.json) and [public contracts/process archive](cmt-2026-11-28/cpu-attempt1-contracts.zip); [attempt 2 receipt](cmt-2026-11-28/cpu-attempt2-receipt.json) and [public contracts archive](cmt-2026-11-28/cpu-attempt2-contracts.zip). Attempt 2 passed 56/56 on CPU Colab; its public ZIP is 3,334 bytes, SHA256 `0526fb1bfd32612db0cfa6e2d7eba7dbc9716e9bf8ff0cc69ddebf833afc360b`. Neither attempt is evidence of an LLM workflow advantage.

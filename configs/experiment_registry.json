@@ -6,7 +6,7 @@
       "id": "E00",
       "name": "runtime_contracts",
       "implemented": true,
-      "validation": "colab_31_pass_final_core_984b232",
+      "validation": "colab_56_pass_1.47_seconds_689d07a",
       "eligible_for_confirmation": false
     },
     {
@@ -82,13 +82,17 @@
   ],
   "research_candidate": {
     "name": "CMT",
-    "implemented": false,
+    "implemented": true,
     "novelty_status": "unproven_narrow_combination",
     "specification": "docs/ALGORITHM_SPEC.md",
-    "confirmation_eligible": false
+    "confirmation_eligible": false,
+    "validation": "colab_contracts_only_no_real_model_CMT_run",
+    "selection_status": "not_selected_for_new_contribution_pending_research_reset"
   },
   "natural_peer_local_histories": {
-    "implemented": false,
-    "current_scope": "shared history and rotating advice; authored donor observations only"
-  }
+    "implemented": true,
+    "current_scope": "serial logical peers, private observed history, shared-history control; not concurrent autonomous decomposition",
+    "validation": "Colab contract tests; no external LLM transfer study"
+  },
+  "active_research_scope": "docs/RESEARCH_RESET.md"
 }
