@@ -61,7 +61,7 @@ def analyze_panel(raw_directory,out,*,analysis_source):
     """Integrate already saved scored rows. Do not read gold/corpus files."""
     raw_directory,out=Path(raw_directory),Path(out)
     plan=raw_directory/'scifact-plan'
-    manifest=json.loads((plan/'manifest.json').read_text())
+    manifest=json.loads((plan/'manifest.json').read_text(encoding='utf-8'))
     supplied=manifest.pop('hash')
     if digest(manifest)!=supplied:
         raise ValueError('capture manifest changed')
@@ -71,7 +71,7 @@ def analyze_panel(raw_directory,out,*,analysis_source):
         raise ValueError('offline development response panel required')
     if set(config['methods'])!=set(METHODS) or len(config['methods'])!=4 or len(config['seeds'])!=1:
         raise ValueError('four methods and one seed required')
-    summary=json.loads((plan/'summary.json').read_text())
+    summary=json.loads((plan/'summary.json').read_text(encoding='utf-8'))
     scheduled=manifest['schedule']
     if summary['freeze_hash']!=supplied or summary['completed']!=len(scheduled) or summary['scheduled']!=len(scheduled):
         raise ValueError('complete frozen capture required before analysis')
@@ -83,7 +83,7 @@ def analyze_panel(raw_directory,out,*,analysis_source):
         raise ValueError('all and only scheduled scored rows required')
     grouped={}
     for item in scheduled:
-        row=json.loads((plan/'scored'/(item['run_id']+'.json')).read_text())
+        row=json.loads((plan/'scored'/(item['run_id']+'.json')).read_text(encoding='utf-8'))
         if any(row.get(k)!=item[k] for k in ('run_id','claim_id','method','seed')) or row['freeze_hash']!=supplied:
             raise ValueError('scored row identity/freeze mismatch')
         if item['seed']!=config['seeds'][0]:

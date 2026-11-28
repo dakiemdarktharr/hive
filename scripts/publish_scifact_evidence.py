@@ -19,8 +19,8 @@ def package(raw_dir,raw_archive,destination,stem):
     raw_dir,raw_archive,destination=Path(raw_dir),Path(raw_archive),Path(destination)
     destination.mkdir(parents=True,exist_ok=True)
     plan=raw_dir/'scifact-plan'
-    manifest=json.loads((plan/'manifest.json').read_text())
-    summary=json.loads((plan/'summary.json').read_text())
+    manifest=json.loads((plan/'manifest.json').read_text(encoding='utf-8'))
+    summary=json.loads((plan/'summary.json').read_text(encoding='utf-8'))
     if summary['completed']!=summary['scheduled']:
         raise ValueError('partial schedule requires a separately labelled failure package')
     target=destination/(stem+'-numerical.zip')
@@ -36,7 +36,7 @@ def package(raw_dir,raw_archive,destination,stem):
     call_fields={'label','seed','input_tokens','output_tokens','inference_seconds','prompt_hash','text_hash'}
     attempt_fields={'label','seed','status','error','input_tokens','reserved_tokens','started_utc','finished_utc'}
     for p in sorted((plan/'scored').glob('*.json')):
-        row=json.loads(p.read_text())
+        row=json.loads(p.read_text(encoding='utf-8'))
         keep={k:row[k] for k in ('run_id','freeze_hash','claim_id','method','seed','error','prediction',
                                  'retrieved','ledger','protocol_events','tool_ledger','score','wall_seconds','scope')}
         keep['retrieved']=[{k:c[k] for k in ('doc_id','score')} for c in row['retrieved']]
@@ -56,7 +56,7 @@ def package(raw_dir,raw_archive,destination,stem):
             info=zipfile.ZipInfo(name,date_time=(2026,11,28,0,0,0))
             info.compress_type=zipfile.ZIP_DEFLATED
             z.writestr(info,data)
-    xml=ET.fromstring((raw_dir/'contracts'/'tests.xml').read_text())
+    xml=ET.fromstring((raw_dir/'contracts'/'tests.xml').read_text(encoding='utf-8'))
     receipt={'source':manifest['source'],'freeze_hash':summary['freeze_hash'],
              'scheduled':summary['scheduled'],'completed':summary['completed'],
              'archive_raw_bytes':raw_archive.stat().st_size,
@@ -66,7 +66,9 @@ def package(raw_dir,raw_archive,destination,stem):
              'public_numerical_sha256':hashlib.sha256(target.read_bytes()).hexdigest(),
              'tests':[e.attrib for e in xml.iter('testsuite')],
              'methods':summary['methods'],
-             'scope':'same six development training claims, three baseline arms; no proposed-policy or confirmation claim'}
+             'unique_task_blocks':len({r['claim_id'] for r in manifest['schedule']}),
+             'stage':manifest['config']['stage'],
+             'scope':'complete frozen development training capture; baseline arms only; no proposed-policy or confirmation claim'}
     (destination/(stem+'-receipt.json')).write_bytes(json_bytes(receipt))
     return receipt
 
