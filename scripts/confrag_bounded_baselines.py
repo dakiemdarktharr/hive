@@ -7,17 +7,16 @@ The untouched confirmation split is never read by this driver.
 import argparse
 from datetime import datetime, timezone
 import hashlib
-import importlib.util
 import json
 from pathlib import Path
 import random
 import shutil
 import subprocess
-import sys
 from urllib.request import Request, urlopen
 
 from hiveflow.common import atomic_json, digest, require_colab, source_manifest
 from hiveflow.confrag_baseline import ARMS, episode
+from hiveflow.confrag_metrics import grade
 
 
 OFFICIAL_COMMIT = 'bc6421f3f1d6dbb9c18182e34990b51276555c7a'
@@ -158,7 +157,7 @@ def run(root, out, readiness, mirror=None):
             'freeze_hash': manifest['hash']}
 
 
-def _official_grade(out):
+def _reference_source(out):
     source_dir = out/'official_source'
     source_dir.mkdir(exist_ok=True)
     for name, expected in OFFICIAL_FILES.items():
@@ -171,14 +170,7 @@ def _official_grade(out):
                 dest.write_bytes(response.read())
         if sha(dest) != expected:
             raise RuntimeError('official scorer source hash mismatch: '+name)
-    config_spec = importlib.util.spec_from_file_location('config', source_dir/'config.py')
-    config_module = importlib.util.module_from_spec(config_spec)
-    config_spec.loader.exec_module(config_module)
-    sys.modules['config'] = config_module
-    spec = importlib.util.spec_from_file_location('confrag_official_grade', source_dir/'grade.py')
-    module = importlib.util.module_from_spec(spec)
-    spec.loader.exec_module(module)
-    return module
+    return {name: sha(source_dir/Path(name).name) for name in OFFICIAL_FILES}
 
 
 def score(out):
@@ -193,16 +185,14 @@ def score(out):
            json.loads(path.read_text(encoding='utf-8')) for path in raw_paths}
     if set(raw) != {item['run_id'] for item in schedule}:
         raise RuntimeError('raw schedule mismatch')
-    official = _official_grade(out)
+    reference_hashes = _reference_source(out)
     rows = []
     for item in schedule:
         if sha(item['gold_path']) != item['gold_sha256']:
             raise RuntimeError('development gold changed after freeze')
         gold = json.loads(Path(item['gold_path']).read_text(encoding='utf-8'))
         predicted = raw[item['run_id']]['final']
-        data = {'id': item['case_id'], 'answers': gold['answers']}
-        info = [group['index'] for group in gold['answers']]
-        metric = official.test({'answer': predicted, 'info': info}, data)
+        metric = grade(predicted, gold)
         got = {frozenset(g['index']) for g in predicted['answers']}
         truth = {frozenset(g['index']) for g in gold['answers']}
         row = {'run_id': item['run_id'], 'case_id': item['case_id'],
@@ -232,9 +222,13 @@ def score(out):
                 'output_tokens': sum(r['ledger']['output_tokens'] for r in selected),
                 'inference_seconds': sum(r['ledger']['inference_seconds'] for r in selected),
                 'errors': sum(r['error'] is not None for r in selected)}
+    scoring_root = Path(__file__).resolve().parent.parent
     summary = {'freeze_hash': manifest['hash'], 'source': manifest['source'],
+               'scoring_source': _git_head(scoring_root),
+               'scoring_source_hashes': source_manifest(scoring_root),
                'official_scorer_commit': OFFICIAL_COMMIT,
-               'official_scorer_hashes': OFFICIAL_FILES,
+               'official_scorer_hashes': reference_hashes,
+               'scoring_implementation': 'local reimplementation of pinned official formula; downloaded reference bytes verified, never executed',
                'groups': groups, 'status': 'development_diagnostic_not_paper_evidence',
                'note': 'Official NMI is degenerate at zero for one-cluster ordinary gold; use partition_exact and answer/reason scores there.'}
     atomic_json(out/'score-summary.json', summary)
