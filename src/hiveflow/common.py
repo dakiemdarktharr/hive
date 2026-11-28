@@ -48,7 +48,8 @@ def source_manifest(root):
         paths.extend((root / directory).rglob("*"))
     paths.extend(root / name for name in ("pyproject.toml", "requirements-colab.txt"))
     return {p.relative_to(root).as_posix(): hashlib.sha256(p.read_bytes()).hexdigest()
-            for p in sorted(paths) if p.is_file() and "__pycache__" not in p.parts}
+            for p in sorted(paths) if p.is_file() and "__pycache__" not in p.parts
+            and not any(part.endswith('.egg-info') for part in p.parts)}
 
 
 def platform_record():

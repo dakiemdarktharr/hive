@@ -28,10 +28,12 @@ if SOURCE_REF:
     subprocess.run(['git', 'checkout', '--detach', SOURCE_REF], check=True)
 print('Source commit:', subprocess.check_output(['git','rev-parse','HEAD'], text=True).strip())
 subprocess.run([sys.executable, '-m', 'pip', 'install', '-q', '-e', '.', '-r', 'requirements-colab.txt'], check=True)
+sys.path.insert(0, str(workspace / 'src'))  # Editable .pth files are not re-read by a live notebook kernel.
 print('Source unpacked:', workspace)
 '''
 
 TESTS = '''import time, platform
+READINESS_PASSED = False
 run_dir = pathlib.Path('/content/hiveflow-evidence')
 run_dir.mkdir(exist_ok=True)
 test = subprocess.run([sys.executable, '-m', 'pytest', '-q', 'tests',
@@ -43,9 +45,14 @@ subprocess.run([sys.executable, '-m', 'hiveflow.cli', 'process-smoke',
                '--out', str(run_dir / ('process-' + str(time.time_ns())))], check=True)
 from hiveflow.experiments import revalidation_cells
 (run_dir / 'revalidation-smoke.json').write_text(json.dumps(revalidation_cells(), indent=2))
+process_reports = [json.loads(p.read_text()) for p in run_dir.glob('process-*/report.json')]
+print('Process readiness:', json.dumps(process_reports[-1], indent=2))
+assert all(g['runs'] == g['successes'] for g in process_reports[-1]['groups']), 'Process readiness failed'
+READINESS_PASSED = True
 '''
 
 SMOKE = '''import torch
+assert globals().get('READINESS_PASSED', False), 'Run and pass the readiness cell first'
 assert torch.cuda.is_available(), 'Runtime > Change runtime type > GPU'
 print('GPU:', torch.cuda.get_device_name())
 campaign = run_dir / 'smoke'
