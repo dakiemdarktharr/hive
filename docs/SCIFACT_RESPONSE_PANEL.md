@@ -22,4 +22,14 @@ python -m hiveflow.cli scifact-preflight --data /content/hiveflow-scifact-data -
 
 Expect 288 primary model generations before shared repairs, versus 37 actual calls in the old six-task R2 preflight. Stop on a failing same-source contract; never regenerate missing observations into an existing locked attempt. The hosted notebook retains an archive even on failure. Raw prompts/documents stay in the private author archive; publish source/model/data hashes, frozen schedule, sanitized predictions and numerical metrics.
 
-Current status: source statically parsed; hosted contracts and the panel are pending. After capture, first audit the data and strong controls. Then decide whether a useful model-set construction and observable acquisition workflow is feasible. No positive policy claim or new LaTeX results draft follows automatically from collecting more responses.
+The frozen capture (`221bb6c`, hash `95db716afe4ee76b951ab76e043238261cd536a349ce163963018d97670173e0`) has started on Colab T4 after 90 passing same-source tests. The complete results are pending; do not report an arm ranking before the final predictions are saved.
+
+The separate `response_panel` analysis reads only saved scored rows after the complete frozen schedule. It does not load a model or a gold/corpus file. It reports the attainable selection ceiling, all-wrong tasks, candidate quality diversity, errors/costs and empirical error associations. Its oracle upper bound is never an online method. Quality masks and full-panel equality tables are marked offline-calibration-only; the online encoder accepts only a received native prediction/public error and already observed packets. It rejects quality/score fields and never assigns an ID using unqueried outputs. Sentence order is normalized only for equality of already observed, validated native packets.
+
+Run after the capture completes:
+
+```bash
+python scripts/analyze_scifact_panel.py --raw-dir COMPLETE_RAW_ARCHIVE_DIRECTORY --out NEW_ANALYSIS_DIRECTORY
+```
+
+The new analyzer has been statically parsed and awaits hosted unit contracts. After capture, first audit the data and strong controls. If oracle selection leaves little room over a fixed method, improving the agents' reasoning or observation actions takes priority over adding a complicated selector. No positive policy claim or new LaTeX results draft follows automatically from collecting more responses.
