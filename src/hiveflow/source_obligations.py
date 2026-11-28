@@ -222,13 +222,14 @@ CITATION = {'type': 'object', 'required': ['title', 'index'],
                 'title': {'type': 'string'}, 'index': {'type': 'integer'}}}
 INITIAL_SCHEMA = {'type': 'object', 'required': ['answer', 'need', 'status', 'citations'],
                   'additionalProperties': False, 'properties': {
-                      'answer': {'type': 'string'}, 'need': {'type': 'string'},
+                      'answer': {'type': 'string', 'maxLength': 128},
+                      'need': {'type': 'string', 'maxLength': 160},
                       'status': {'enum': ['sufficient', 'missing']},
-                      'citations': {'type': 'array', 'items': CITATION}}}
+                      'citations': {'type': 'array', 'maxItems': 6, 'items': CITATION}}}
 FINAL_SCHEMA = {'type': 'object', 'required': ['answer', 'citations'],
                 'additionalProperties': False, 'properties': {
-                    'answer': {'type': 'string'},
-                    'citations': {'type': 'array', 'items': CITATION}}}
+                    'answer': {'type': 'string', 'maxLength': 128},
+                    'citations': {'type': 'array', 'maxItems': 6, 'items': CITATION}}}
 
 
 def response_schema(documents, initial=False):
@@ -247,7 +248,8 @@ def initial_prompt(case):
     return ('You are one of four equal peers. Answer the question using only your local documents. '
             'If a specific missing fact could change your answer, set status=missing and write a short '
             'subquestion in need. Otherwise set status=sufficient and need="". An uncertain answer is '
-            'allowed. Cite up to six local sentence indices that support the answer. Return only JSON '
+            'allowed. Keep answer below 128 characters and need below 160 characters. '
+            'Cite up to six local sentence indices that support the answer. Return only JSON '
             'with answer, need, status, citations.\nPUBLIC QUESTION AND PRIVATE LOCAL '
             'DOCUMENTS: '+canonical({'question': case['question'],
                                       'documents': [source_text(d) for d in local_documents(case)]})+'\nJSON:\n')
@@ -258,7 +260,7 @@ def revision_prompt(case, obligation, witnesses):
             'checked byte-for-byte against the recorded sources, but their relevance and truth are '
             'not guaranteed. Use only local documents and admitted witnesses. Keep your initial answer '
             'if they do not resolve the missing fact. Cite up to six supplied sentences by title and '
-            'index. Return JSON with answer and citations.\nSTATE: '+canonical({
+            'index. Keep answer below 128 characters. Return JSON with answer and citations.\nSTATE: '+canonical({
                 'question': case['question'], 'initial_answer': obligation['initial_answer'],
                 'need': obligation['need'], 'local_documents': [source_text(d) for d in local_documents(case)],
                 'witnesses': witnesses})+'\nJSON:\n')
@@ -266,7 +268,8 @@ def revision_prompt(case, obligation, witnesses):
 
 def full_info_prompt(case):
     return ('Answer the question from these ten supplied paragraphs. Cite up to six supporting '
-            'sentences by title and index. Return only JSON with answer and citations.\nDATA: '+canonical({
+            'sentences by title and index. Keep answer below 128 characters. '
+            'Return only JSON with answer and citations.\nDATA: '+canonical({
                 'question': case['question'],
                 'documents': [{'root': d['root'], **source_text(d)} for d in case['documents']]})+'\nJSON:\n')
 

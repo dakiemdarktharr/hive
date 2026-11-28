@@ -5,7 +5,7 @@ import pytest
 
 from hiveflow.source_obligations import (
     admissible_revision, catalog, make_obligation, make_witness, public_case,
-    route, verify_witness,
+    response_schema, route, verify_witness,
 )
 
 
@@ -81,3 +81,15 @@ def test_invalid_local_citation_fails_before_route():
                'citations': [{'title': 'invented', 'index': 0}]}
     with pytest.raises(ValueError, match='citations'):
         make_obligation(case, initial)
+
+
+def test_shared_schema_bounds_free_text_and_citations():
+    case = public_case(fixture())
+    local = [d for d in case['documents'] if d['holder'] == case['receiver']]
+    initial = response_schema(local, initial=True)
+    final = response_schema(local)
+    assert initial['properties']['answer']['maxLength'] == 128
+    assert initial['properties']['need']['maxLength'] == 160
+    assert final['properties']['answer']['maxLength'] == 128
+    assert initial['properties']['citations']['maxItems'] == 6
+    assert final['properties']['citations']['maxItems'] == 6
