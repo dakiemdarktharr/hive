@@ -68,9 +68,25 @@ def main():
         live = env.step(action, state)
         if preview != live or not preview["valid"]:
             raise RuntimeError("AppWorld replay/public-check preflight failed")
+        # Exercise error handling and a completion marker through the same adapter.
+        # This still does not validate arbitrary app mutations or solve the task.
+        state = env.snapshot()
+        bad = env.preview(state, {'app':'hiveflow_missing_app','api':'missing_api','arguments':{}})
+        if bad['valid'] is not False or env.snapshot() != state:
+            raise RuntimeError('AppWorld error/isolation contract failed')
+        complete = {'app':'supervisor','api':'complete_task','arguments':{}}
+        preview_complete = env.preview(state, complete)
+        if env.snapshot() != state:
+            raise RuntimeError('AppWorld completion preview mutated live state')
+        live_complete = env.step(complete, state)
+        if preview_complete != live_complete or not live_complete['valid'] or not env.done:
+            raise RuntimeError('AppWorld completion replay contract failed')
         evaluation = env.evaluate()
         result = {"snapshot_replay": "passed", "evaluation": evaluation,
                   "adapter": "AppWorld", "task_id": args.task,
+                  "capabilities": {'discovery_replay':True, 'error_isolation':True,
+                                   'completion_marker_replay':True},
+                  "unvalidated": ['arbitrary app writes', 'long trajectories', 'LLM solver quality'],
                   "status": "compatibility only; not solver quality or benchmark success"}
         if args.out:
             from .common import atomic_json, digest
