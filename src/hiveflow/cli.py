@@ -40,6 +40,16 @@ def main():
     sanity.add_argument('--config',default='configs/cmt-smoke.json')
     sanity.add_argument('--out',required=True)
     sanity.add_argument('--root',default='.')
+    scifact_prepare=sub.add_parser('scifact-prepare')
+    scifact_prepare.add_argument('--config',default='configs/scifact-preflight.json')
+    scifact_prepare.add_argument('--data',required=True)
+    scifact_prepare.add_argument('--out',required=True)
+    scifact_prepare.add_argument('--root',default='.')
+    scifact_run=sub.add_parser('scifact-preflight')
+    scifact_run.add_argument('--data',required=True)
+    scifact_run.add_argument('--out',required=True)
+    scifact_run.add_argument('--readiness',required=True)
+    scifact_run.add_argument('--root',default='.')
     args = parser.parse_args()
     if args.command == "freeze":
         from .study import freeze
@@ -65,6 +75,15 @@ def main():
     elif args.command == 'contrast-sanity':
         from .sanity import contrast_sanity
         result = contrast_sanity(args.root,args.config,args.out)
+    elif args.command == 'scifact-prepare':
+        from .scifact_preflight import prepare_plan
+        manifest=prepare_plan(args.root,args.config,args.data,args.out)
+        result={'hash':manifest['hash'],'source':manifest['source'],
+                'scheduled':len(manifest['schedule']),'data_counts':manifest['data']['counts'],
+                'scope':manifest['scope']}
+    elif args.command == 'scifact-preflight':
+        from .scifact_preflight import run_preflight
+        result=run_preflight(args.root,args.out,args.data,args.readiness)
     else:
         require_colab()
         from .appworld import AppWorldEnvironment

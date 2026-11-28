@@ -1,0 +1,27 @@
+{
+  "stage": "development_preflight",
+  "benchmark": "SciFact original claim split, open BM25 retrieval",
+  "data_url": "https://scifact.s3-us-west-2.amazonaws.com/release/latest/data.tar.gz",
+  "data_sha256": "11c621288d41ac144d29b13b0f8503b3820b7d6e8b1f6ff24dff335c196d76be",
+  "data_bytes": 3115079,
+  "split": "train",
+  "case_count": 6,
+  "selection_seed": 20261129,
+  "selection": "ascending SHA256(seed:claim_id); no gold-label or retrieval-quality filter",
+  "exclude_public_example_ids": [3, 52, 84, 123, 263],
+  "top_k": 3,
+  "methods": ["direct", "peer_union"],
+  "seeds": [197],
+  "schedule_seed": 20261129,
+  "model": {
+    "id": "Qwen/Qwen2.5-Coder-7B-Instruct",
+    "revision": "c03e6d358207e414f1eca0bb1891e29f1db0e242",
+    "quantization": "nf4",
+    "context_limit": 16384,
+    "max_new_tokens": 256,
+    "temperature": 0.2
+  },
+  "budget": {"max_calls": 4, "max_tokens": 24000, "max_tool_calls": 8},
+  "confirmation_eligible": false,
+  "purpose": "validate useful model behaviour and native evidence output/scoring; not a proposed-policy superiority experiment"
+}
