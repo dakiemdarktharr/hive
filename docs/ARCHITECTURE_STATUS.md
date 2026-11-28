@@ -11,6 +11,8 @@ This distinguishes executable components from the intended full workflow. Do not
 | LLM extraction | Same `DocumentPeer` class for per-abstract SciFact extraction | Independent-worker baseline, not integrated adaptive peers |
 | Strong single-context controls | Direct, self-refinement, full-context three-sample vote | Shared model, data, validation/repair and budgets |
 | Native packet contract | Public per-document validation and native abstract/sentence scoring | Structural validity is not semantic correctness |
+| Shared compact constrained decoder | Source e5a8f6e: 103 hosted tests and three real tokenizer fixtures pass; 128-episode GPU capture running | Existing LMFE infrastructure for every arm; no semantic guarantee |
+| Fixed source-scoped pruning | Source b644aca: 109 hosted tests pass; matched direct/peer controls and rotating transient reviewer | Six-arm model pilot pending; fixed fallible review, no adaptive A2A policy |
 | Offline response diagnostics | Complete-panel audit, quality masks, equality/error/cost counts | Masks/full-panel information must stay offline |
 | Public online encoding | Received native prediction/error, equality only to observed packets | Does not prove that the coarsening is sufficient for a learned model |
 | Calibrated joint model-set construction | **Not implemented** | Must learn useful uncertainty without future outputs or gold online |
@@ -58,6 +60,27 @@ Interaction rules for the next integration:
 5. A persistent-model policy follows its committed branch. A model-set/source/prompt change invalidates the old assumption/commitment; live revision behavior requires a new explicit contract.
 6. Final selection and abstention are different actions. An abstention or protocol-error fallback must not become a correct empty answer in the paper's quality/coverage endpoint.
 
-The pending capture determines whether candidate selection has enough room to matter. If all candidates fail on many tasks, the next iteration must improve evidence reading or add a genuinely useful charged observation action. A selector cannot synthesize a correct answer absent from its candidate pool. Any new peer critique/synthesis action must also be available to the centralized and single-agent controls under matched budgets. Novelty remains governed by the [portfolio audit](sources/undermind-response-portfolio-audit-2026-11-28.md), not by adding boxes or renaming ordinary planning primitives.
+The completed first panel gives little whole-output selector room: 10/32 model-only versus best fixed 9/32. Gold-only pruning ceilings improve to direct-only 24/32 and worker-only 25/32 including free empty, with zero tasks requiring multiple captured methods. This motivates stronger fixed pruning controls before an adaptive mechanism. The common-decoder recapture is running on those same training cases. A selector cannot synthesize absent evidence. Any peer critique/synthesis action must also be available to centralized and single-agent controls under matched budgets. Novelty remains governed by the [portfolio audit](sources/undermind-response-portfolio-audit-2026-11-28.md) and [fragment admission audit](sources/undermind-fragment-admission-audit-2026-11-28.md).
+
+The executable fixed-pruning **control** has the following structure. Arrows describe serial Python calls and packet handoffs, not autonomous concurrent networking. The driver has no model-based planning or privileged agent role.
+
+```mermaid
+flowchart LR
+  T[Public claim and BM25 top three] --> D[Serial driver and shared ledgers]
+  D --> P1[DocumentPeer 1: extraction]
+  D --> P2[DocumentPeer 2: extraction]
+  D --> P3[DocumentPeer 3: extraction]
+  P1 --> V[Public validation and proposal packets]
+  P2 --> V
+  P3 --> V
+  V --> R[Rotating peer duty: full-source K/N review]
+  R --> F[Keep/drop original packets and retain receipts]
+  D --> G[Same charged Qwen gateway and decoder]
+  R --> G
+  F --> O[Saved native output or retained failure]
+  O -. only after entire prediction schedule .-> E[Offline evaluator]
+```
+
+The direct-prune comparator replaces the three extraction calls with one direct full-context call and gets the identical review action. The reviewer may inspect every source but can only retain/drop proposed packets. A separate reviewer identity is not an independence assumption. This operational control has no learned model set, new acquisition planning, persistent peer learning or semantic certificate. [Contracts, budget rules and pilot commands](SCIFACT_PRUNING_CONTROLS.md).
 
 [Current numerical checkpoint](RESEARCH_CHECKPOINT_2026-11-28.md), [response capture and commands](SCIFACT_RESPONSE_PANEL.md), [persistent-model results](FIXED_MODEL_CONTROL.md), [original candidate and graphs](ADR-003-evidence-ambiguity.md).

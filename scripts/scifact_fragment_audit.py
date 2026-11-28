@@ -10,18 +10,21 @@ import io
 import itertools
 import json
 from pathlib import Path
+import re
 import subprocess
 import sys
 import urllib.request
 import zipfile
 
-from hiveflow.common import atomic_json, require_colab
+from hiveflow.common import atomic_json, digest, require_colab
 from hiveflow.scifact import prepare_scifact, read_jsonl, validate_evidence
 from scifact_reference_parity import FILES, REPO_REF
 
 
 PACKAGE_REF='32b93c86973cac2a6c3d8692c5a7b26245bfc246'
 PACKAGE_SHA='b998d460d98e1945cc580196dca692cf01d657ad00e844a92944f6f1f48ec0bf'
+PACKAGE_PATH='evidence/response-panel-2026-11-28/capture-attempt1-numerical.zip'
+FREEZE='95db716afe4ee76b951ab76e043238261cd536a349ce163963018d97670173e0'
 METHODS=('direct','direct_refine','direct_vote','peer_union')
 
 
@@ -31,6 +34,10 @@ def main():
     parser.add_argument('--data',required=True)
     parser.add_argument('--out',required=True)
     parser.add_argument('--readiness',required=True)
+    parser.add_argument('--package-ref',default=PACKAGE_REF)
+    parser.add_argument('--package-sha256',default=PACKAGE_SHA)
+    parser.add_argument('--package-path',default=PACKAGE_PATH)
+    parser.add_argument('--freeze-hash',default=FREEZE)
     args=parser.parse_args()
     root=Path(__file__).resolve().parents[1]
     source=subprocess.check_output(['git','rev-parse','HEAD'],cwd=root,text=True).strip()
@@ -39,24 +46,37 @@ def main():
         raise RuntimeError('same-source hosted contracts required')
     if subprocess.check_output(['git','status','--porcelain'],cwd=root,text=True).strip():
         raise RuntimeError('dirty audit source')
+    if (not re.fullmatch('[0-9a-f]{40}',args.package_ref) or
+        not re.fullmatch('[0-9a-f]{64}',args.package_sha256) or
+        not re.fullmatch('[0-9a-f]{64}',args.freeze_hash) or
+        not re.fullmatch(r'evidence/[A-Za-z0-9_/-]+[.]zip',args.package_path)):
+        raise ValueError('immutable own-repository numerical artifact required')
     out=Path(args.out);out.mkdir(parents=True,exist_ok=False)
-    url=f'https://raw.githubusercontent.com/dakiemdarktharr/hive/{PACKAGE_REF}/evidence/response-panel-2026-11-28/capture-attempt1-numerical.zip'
+    url=f'https://raw.githubusercontent.com/dakiemdarktharr/hive/{args.package_ref}/{args.package_path}'
     with urllib.request.urlopen(url,timeout=60) as f:
         raw=f.read(1000001)
-    if hashlib.sha256(raw).hexdigest()!=PACKAGE_SHA:
+    if hashlib.sha256(raw).hexdigest()!=args.package_sha256:
         raise RuntimeError('frozen response package mismatch')
     (out/'input-numerical.zip').write_bytes(raw)
     with zipfile.ZipFile(io.BytesIO(raw)) as z:
         manifest=json.loads(z.read('scifact-plan/manifest.json'))
         rows=[json.loads(z.read(n)) for n in z.namelist() if n.startswith('numerical/') and n.endswith('.json')]
-    if manifest['hash']!='95db716afe4ee76b951ab76e043238261cd536a349ce163963018d97670173e0' or len(rows)!=128:
+    unsigned={k:v for k,v in manifest.items() if k!='hash'}
+    if manifest['hash']!=args.freeze_hash or digest(unsigned)!=manifest['hash']:
         raise RuntimeError('unexpected capture identity')
+    config=manifest['config']
+    methods=tuple(config['methods'])
+    permitted=set(METHODS)|{'direct_prune','peer_prune'}
+    if (config['split']!='train' or config['confirmation_eligible'] or len(config['seeds'])!=1 or
+        set(methods) not in (set(METHODS),permitted) or len(methods)!=len(set(methods)) or
+        len(rows)!=32*len(methods) or len(rows)!=len(manifest['schedule'])):
+        raise RuntimeError('complete matched four/six-arm development capture required')
     groups=defaultdict(dict)
     for row in rows:
         if row['method'] in groups[int(row['claim_id'])]:
             raise RuntimeError('duplicate capture row')
         groups[int(row['claim_id'])][row['method']]=row
-    if len(groups)!=32 or any(set(g)!=set(METHODS) for g in groups.values()):
+    if len(groups)!=32 or any(set(g)!=set(methods) for g in groups.values()):
         raise RuntimeError('incomplete capture blocks')
     official={}
     for name,expected in FILES.items():
@@ -69,7 +89,6 @@ def main():
         target=out/'official'/name;target.parent.mkdir(parents=True,exist_ok=True);target.write_bytes(data)
         official[name]={'git_blob_sha1':expected,'sha256':hashlib.sha256(data).hexdigest(),'url':url}
     atomic_json(out/'official-source.json',{'ref':REPO_REF,'files':official})
-    config=manifest['config']
     data=Path(args.data)
     data_manifest=prepare_scifact(data,config['data_url'],config['data_sha256'],config['data_bytes'])
     gold_rows={int(r['id']):r for r in read_jsonl(data/'claims_train.jsonl') if int(r['id']) in groups}
@@ -99,7 +118,7 @@ def main():
                                     'matches':abs(value-scores[metric][key])<1e-12})
     for i,row in enumerate(sorted(rows,key=lambda r:r['run_id'])):
         parity([row],f'claim-{i:03d}')
-    for method in METHODS:
+    for method in methods:
         parity([r for r in rows if r['method']==method],'pooled-'+method)
     atomic_json(out/'parity.json',{'source':source,'capture_source':manifest['source'],'comparisons':comparisons,
                 'compared_metrics':len(comparisons),'mismatches':sum(not c['matches'] for c in comparisons)})
@@ -145,6 +164,7 @@ def main():
             for row in items:
                 if row['error'] is None:add(row['prediction'])
                 if partials:
+                    if row.get('before_pruning') is not None:add(row['before_pruning'])
                     for packet in row['worker_reports']:
                         if packet['evidence'] is not None:add({packet['doc_id']:packet['evidence']})
                     for packet in row.get('voter_predictions',[]):add(packet['evidence'])
@@ -168,15 +188,15 @@ def main():
                             chosen[str(doc_id)]=packet;break
             return {'complete':len(chosen)==len(claim.evidence),'covered_gold_abstracts':len(chosen),
                     'oracle_prediction':chosen}
-        items=[group[m] for m in METHODS]
+        items=[group[m] for m in methods]
         record={'claim_id':claim_id,'scope':'OFFLINE_ORACLE_ONLY','empty_gold':not bool(claim.evidence),
                 'gold_abstracts':len(claim.evidence),'retrieved_gold_abstracts':len({str(k) for k in claim.evidence}&retrieved),
                 'variants':{},'singleton_oracles':{}}
         for variant in variants:
             unlimited=compose(items,variant)
             best=None
-            for mask in range(16):
-                subset=[items[i] for i in range(4) if mask&(1<<i)]
+            for mask in range(1<<len(methods)):
+                subset=[items[i] for i in range(len(methods)) if mask&(1<<i)]
                 cost=feasible(subset)
                 if cost is None:continue
                 candidate={**compose(subset,variant),'cost':cost}
@@ -204,14 +224,16 @@ def main():
                 raise RuntimeError('budgeted oracle exceeds its unlimited pool')
         details.append(record)
     result={'source':source,'capture_source':manifest['source'],'capture_freeze_hash':manifest['hash'],
-            'input_package_sha256':PACKAGE_SHA,'tasks':32,'native_metric_comparisons':len(comparisons),'native_mismatches':0,
+            'input_package_ref':args.package_ref,'input_package_path':args.package_path,
+            'input_package_sha256':args.package_sha256,'tasks':32,'methods':list(methods),
+            'native_metric_comparisons':len(comparisons),'native_mismatches':0,
             'inference_rerun':False,'data_manifest':data_manifest,'budget':budget,
             'empty_gold_tasks':sum(r['empty_gold'] for r in details),
             'nonempty_tasks_with_all_gold_retrieved':sum(not r['empty_gold'] and r['gold_abstracts']==r['retrieved_gold_abstracts'] for r in details),
             'oracle_complete_counts':{v:{scope:sum(r['variants'][v][scope]['complete'] for r in details)
                                         for scope in ('unlimited','within_captured_envelope')} for v in variants},
             'singleton_pruning_oracle_counts':{v:{m:sum(r['singleton_oracles'][v][m]['feasible_complete']
-                                                        for r in details) for m in METHODS} for v in variants},
+                                                        for r in details) for m in methods} for v in variants},
             'tasks_requiring_multiple_captured_methods':{
                 v:sum(r['variants'][v]['within_captured_envelope']['complete'] and
                       not any(x['feasible_complete'] for x in r['singleton_oracles'][v].values()) for r in details)
