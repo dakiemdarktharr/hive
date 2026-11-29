@@ -2,7 +2,7 @@
 
 29 November 2026. This brief fixes the next Undermind question before the free quota resets. It is a search plan, not a method selection.
 
-**Execution status:** launched at 2026-11-29 00:00 UTC as [Replacement peer mechanism after prior art veto](https://app.undermind.ai/projects/ac6a3582-5439-405e-aa89-26eba586dfdd?path=/Replacement%20peer%20mechanism%20after%20prior%20art%20veto). The result is pending at the time of this edit; no candidate is selected.
+**Execution status:** launched at 2026-11-29 00:00 UTC as [Replacement peer mechanism after prior art veto](https://app.undermind.ai/projects/ac6a3582-5439-405e-aa89-26eba586dfdd?path=/Replacement%20peer%20mechanism%20after%20prior%20art%20veto), now complete. Its abstract-level synthesis returned no defensible new triple; [12-paper full-text audit](REPLACEMENT_SEARCH_FULLTEXT_AUDIT_2026-11-29.md) also selected no candidate.
 
 ## Research question
 
