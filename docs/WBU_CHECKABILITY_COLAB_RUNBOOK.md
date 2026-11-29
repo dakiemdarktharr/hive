@@ -2,6 +2,10 @@
 
 29 November 2026. Development-only data diagnostic. Run in Colab Pro+ signed in as `daethphate@gmail.com`; a CPU runtime is sufficient. The browser step uses the cloud browser. The user has authorized mounting Google Drive and storing a private HiveFlow archive. Do not publish the packet's third-party problem text to GitHub. This audit does not establish a HiveFlow advantage or reopen the vetoed state-patch algorithm.
 
+## Hosted status and evidence boundary
+
+The [saved source-audit notebook](https://colab.research.google.com/drive/1jvcZ5JFYWa2O4m_wTgYLUS2y2rpmDHlg?authuser=1) was read through the Drive connector on 29 November at 05:39 UTC; Drive metadata reported a 05:06 UTC modification and 242,047 bytes. Saved cell 57 reports packet-builder return code 0 at source commit `24fe3d21ca2eeddea05ca28583415e7bbe451f94`, 7,000 eligible leave-one-out events, 114 wrong-but-useful events, 12 audit entries, and the two expected packet hashes below. Saved cell 59 reports `Mounted at /content/drive`. Saved cell 58 has no output, so the later packet recreation is unverified. The notebook snapshot contains no archive read-back receipt or completed blind review. Mount success alone is not evidence that the private archive exists.
+
 ## 1. Recreate the frozen blind packet
 
 In a Colab code cell, run the following Python. The two repositories separate the pinned packet builder from the later archive/review tools. An existing packet is reused only if its hashes match; no file is deleted or overwritten.
