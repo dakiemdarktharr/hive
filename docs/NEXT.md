@@ -1,6 +1,16 @@
 # Next release goals
 
-Current scope: [research reset](RESEARCH_RESET.md), [MuSiQue negative retrieval screen](MUSIQUE_BRIDGE_SCREEN_DEV_REPORT.md), [novelty veto](MUSIQUE_NOVELTY_VETO_2026-11-29.md) and the [replacement-method search brief](NOVELTY_SEARCH_BRIEF_2026-11-29.md). The list below records the earlier CMT roadmap, not the next scheduled experiment. No real-model CMT advantage is established and no replacement contribution is selected. The next release must complete the Undermind full-PDF audit, specify a distinct falsifiable peer intervention and matched controls, then run a hosted development pilot only if that mechanism survives prior-art review. [MASBench](MASBENCH_FEASIBILITY_SCREEN_2026-11-29.md) is a candidate secondary benchmark, not a scheduled campaign. Keep all earlier negative evidence intact.
+Current scope: [research reset](RESEARCH_RESET.md), [MuSiQue negative retrieval screen](MUSIQUE_BRIDGE_SCREEN_DEV_REPORT.md), and the [29 November full-text novelty audit](PROSPECTIVE_FRAGMENT_PRIOR_ART_AUDIT_2026-11-29.md). The last audit vetoes generic process salvage and the dependency-closed state patch after finding close prior methods. Its broader Undermind search found no defensible high-novelty replacement under the current constraints; this is a search result, not a proof of impossibility. [MASBench](MASBENCH_FEASIBILITY_SCREEN_2026-11-29.md) is a candidate secondary benchmark, not a scheduled campaign. No new method has a positive held-out result.
+
+## Immediate next work
+
+1. Complete the [WBU Colab data audit](WBU_CHECKABILITY_COLAB_RUNBOOK.md): verify the pinned packet, save it in the authorized private Drive folder with read-back SHA-256, label all 12 cases before opening the reveal, score and archive every label. A passing diagnostic does not reopen the vetoed algorithm; retain unclear and failed checks.
+2. At the next Undermind allowance, challenge a *new* failure–intervention–public-benchmark triple with full-text nearest-method reads. State the information, model, tool, token and cost advantages it would need over a strong same-model central/sequential solver. An exact centralized emulator of the same policy should tie and is a correctness control.
+3. Only after a distinct mechanism survives that gate, implement its equal-rank peer state, message contract, ordinary/adverse benchmark schedule, raw telemetry and matched controls. Run syntax/contracts and inference on Colab Pro+ through the cloud browser; freeze development and holdout before claims. Keep the author-written initial prose and result-bearing LaTeX gate closed until a repeatable positive held-out result.
+
+## Earlier CMT roadmap, retained as history
+
+The list below is **not** the current experiment schedule. No real-model CMT advantage is established. Keep all earlier negative evidence intact.
 
 1. Extend the passing AppWorld discovery/error-isolation/completion-marker/evaluator preflight to arbitrary app writes and long trajectories. Final-source contracts already pass 31/31 on CPU Colab. Keep protected raw task/evaluator traces in the author's archive; publish content-free receipts/hashes.
 2. Implement peer-local histories and tool-derived handoff capsules. Give centralized workers the same observations, retrieval, tools and context budget. Keep the current redundant shared-history regime as a negative control.
