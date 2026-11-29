@@ -18,6 +18,8 @@ from pathlib import Path
 LABELS = {"yes", "no", "partial", "unclear"}
 SUBSETS = ("math", "chem", "phy")
 GROUPS = ("wbu", "no_wbu")
+EXPECTED_PACKET_SHA256 = "324ff1839ea8d041c2733636f80f700bf7e563dfc35728284988219d5c4b621f"
+EXPECTED_REVEAL_SHA256 = "2c4b1f33ae5e62dae964bf441af133d8c1c1cd64375376c9d27e00b46b5ef016"
 
 
 def read_json(path: Path) -> tuple[dict, str]:
@@ -48,6 +50,8 @@ def packet_ids(packet: dict) -> set[str]:
 
 def init(packet_path: Path, out: Path) -> None:
     packet, packet_hash = read_json(packet_path)
+    if packet_hash != EXPECTED_PACKET_SHA256:
+        raise ValueError(f"packet hash differs from frozen sample: {packet_hash}")
     packet_ids(packet)
     rows = [
         {
@@ -106,10 +110,14 @@ def validate_review(review: dict, packet_hash: str, expected_ids: set[str]) -> d
 
 def score(packet_path: Path, review_path: Path, reveal_path: Path, out: Path) -> None:
     packet, packet_hash = read_json(packet_path)
+    if packet_hash != EXPECTED_PACKET_SHA256:
+        raise ValueError(f"packet hash differs from frozen sample: {packet_hash}")
     expected_ids = packet_ids(packet)
     review, review_hash = read_json(review_path)
     indexed = validate_review(review, packet_hash, expected_ids)
     reveal, reveal_hash = read_json(reveal_path)
+    if reveal_hash != EXPECTED_REVEAL_SHA256:
+        raise ValueError(f"reveal hash differs from frozen sample: {reveal_hash}")
     if reveal.get("packet_sha256") != packet_hash:
         raise ValueError("reveal does not reference this packet hash")
     reveal_rows = reveal.get("entries")

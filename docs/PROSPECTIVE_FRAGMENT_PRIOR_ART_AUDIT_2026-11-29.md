@@ -27,6 +27,18 @@ Other full-PDF checks: [intermediate-result reuse](https://arxiv.org/abs/2610.27
 
 Every peer has the same model, tool rights, message schema and decision rights. A scheduler only timestamps, delivers and records messages; it never judges content or overrides an agent. Each agent contains:
 
+```mermaid
+flowchart LR
+  P1[Peer A: solve → frontier → check → patch] <--> T[(Transport and audit log)]
+  P2[Peer B: solve → frontier → check → patch] <--> T
+  P3[Peer C: solve → frontier → check → patch] <--> T
+  P1 -. symmetric offers and requests .-> P2
+  P2 -. symmetric offers and requests .-> P3
+  P3 -. symmetric offers and requests .-> P1
+```
+
+The transport links are delivery and provenance only. Each peer performs its own check and may reject any offered fragment; the diagram has no final-answer arbiter.
+
 1. **Private solver state:** its own proposed answer, ordered claim DAG, cited source spans or executable steps, uncertainty and a hash of the state before peer messages.
 2. **Frontier finder:** marks one unresolved or contradicted dependency of its own candidate *before* seeing a peer's proposed patch. This avoids picking a need after seeing which message looks attractive.
 3. **Offer builder:** emits a bounded set of atomic claims with parent IDs, a local witness or exact source span, check cost and its own proposed answer. The answer is logged but withheld from the first verification pass.
@@ -39,6 +51,8 @@ The proposed wire message is `(problem_id, sender_id, sender_state_hash, recipie
 This design differs structurally from whole-trace synthesis and suggestion-only correction, but **structural difference is not a measured novelty or benefit**. It may fail because a useful claim is not checkable, the checker accepts a false premise, the recipient ignores the patch, or the extra work costs more than a fresh self-revision. Those are primary outcomes, not cases to exclude.
 
 ## Frozen next gates
+
+The first Colab CPU run of the pinned packet builder (`24fe3d21ca2eeddea05ca28583415e7bbe451f94`, source revision `04a8aa45d4f77bef5bb9b7f4f19a2d42f04ae783`) reported 7,000 eligible JEEBench leave-one-out events, including 114 WBU events spanning 82 hypotheses and 47 problems. Its 12-entry blind packet hash was `324ff1839ea8d041c2733636f80f700bf7e563dfc35728284988219d5c4b621f`; the reveal hash was `2c4b1f33ae5e62dae964bf441af133d8c1c1cd64375376c9d27e00b46b5ef016`. These are saved notebook output, not yet a Drive read-back archive. The 114/7,000 event fraction must not be treated as prevalence of checkable or useful process fragments.
 
 1. **Feasibility:** run `python scripts/wbu_checkability_pack.py --out <new-dir>` on Colab from a pinned commit. Before opening `reveal.json`, label all 12 blinded JEEBench entries from `blind_packet.json` with `yes/no/partial/unclear` for independent gold-free checkability and executable/symbolic checkability, plus a concrete witness or reason. The packet is deliberately enriched 6/6 by cached WBU outcome and spans only 12 distinct problems; it cannot estimate population prevalence or live Qwen benefit. Archive packet, reveal and labels with read-back hashes in the authorized private Drive folder. An assistant-only label is preliminary, not independent annotation.
 2. **Go/no-go for a development pilot:** require at least four of the six WBU-enriched cases to have a plausible deterministic check, including at least one in each of math, chemistry and physics. This threshold was set before inspecting packet text. Passing it only permits a pilot; it does not validate novelty or effectiveness. If it fails, stop this branch and search for another failure–intervention–public-benchmark triple.
