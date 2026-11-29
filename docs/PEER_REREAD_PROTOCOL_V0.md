@@ -6,6 +6,8 @@ The subsequent [200-case development screen](CONFRAG_REREAD_OPPORTUNITY_REPORT.m
 
 The [preliminary 16-case semantic audit](CONFRAG_SEMANTIC_AUDIT_PRELIMINARY_REPORT.md) was less favorable: its assistant reviewer found only two clear new-span opportunities, both ordinary full-only cases. These are not independent human labels or model results. The conflict-specific hypothesis remains rejected; the protocol below is conditional on an independent source-level audit and a label-free retrieval feasibility check.
 
+A later [full-text prior-art gate](DISTRIBUTED_EVIDENCE_NOVELTY_GATE_2026-11-29.md) found that query-first evidence selection has already been studied under private and public query visibility, while per-document agents, distributed-information question asking, and decentralized peer routing have close existing systems. This v0 protocol is archived as a falsification design. It must not be presented as a high-novelty IJCAI algorithm or used for a result-bearing confirmation run without a new, distinct mechanism.
+
 ## Agents, shared services, and messages
 
 Five identical source peers own one selected ConfRAG website each. Ownership assigns work, not rank. Each can challenge, answer a challenge, inspect the shared record, and vote. A deterministic router, budget meter, source-span validator, and formatter are shared infrastructure; none is an LLM manager or judge. A central exact emulator receives the same private views, prompts, seeds, schedules, and source access to verify that topology alone changes no result.
