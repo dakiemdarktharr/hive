@@ -13,7 +13,7 @@ import re
 
 from hiveflow.common import atomic_json, digest, require_colab, source_manifest
 from hiveflow.confrag_windows import bounded_windows, validate_windows
-from confrag_bounded_baselines import _checked_manifest, _git_head, sha
+from scripts.confrag_bounded_baselines import _checked_manifest, _git_head, sha
 
 
 RETRIEVAL = {'width': 1100, 'overlap': 100, 'per_site': 3, 'ranking': 'prose'}
