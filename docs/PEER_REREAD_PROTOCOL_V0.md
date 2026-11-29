@@ -4,6 +4,8 @@
 
 The subsequent [200-case development screen](CONFRAG_REREAD_OPPORTUNITY_REPORT.md) found literal full-source-only answer keywords in 47/100 conflict cases and 50/100 ordinary cases. This is source-access headroom in both strata, not evidence that conflict-triggered rereading is preferentially useful. Any implementation should allow a challenge from an `unknown` card even without answer disagreement, and must measure both strata. The screen did not test this protocol or establish semantic support.
 
+The [preliminary 16-case semantic audit](CONFRAG_SEMANTIC_AUDIT_PRELIMINARY_REPORT.md) was less favorable: its assistant reviewer found only two clear new-span opportunities, both ordinary full-only cases. These are not independent human labels or model results. The conflict-specific hypothesis remains rejected; the protocol below is conditional on an independent source-level audit and a label-free retrieval feasibility check.
+
 ## Agents, shared services, and messages
 
 Five identical source peers own one selected ConfRAG website each. Ownership assigns work, not rank. Each can challenge, answer a challenge, inspect the shared record, and vote. A deterministic router, budget meter, source-span validator, and formatter are shared infrastructure; none is an LLM manager or judge. A central exact emulator receives the same private views, prompts, seeds, schedules, and source access to verify that topology alone changes no result.
