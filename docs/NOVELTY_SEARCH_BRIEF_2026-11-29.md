@@ -2,6 +2,8 @@
 
 29 November 2026. This brief fixes the next Undermind question before the free quota resets. It is a search plan, not a method selection.
 
+**Execution status:** launched at 2026-11-29 00:00 UTC as [Replacement peer mechanism after prior art veto](https://app.undermind.ai/projects/ac6a3582-5439-405e-aa89-26eba586dfdd?path=/Replacement%20peer%20mechanism%20after%20prior%20art%20veto). The result is pending at the time of this edit; no candidate is selected.
+
 ## Research question
 
 For equal-rank open-weight LLM peers with partial private observations and a shared task, is there a **specific failure** that a new peer interaction rule can repair at a better externally scored quality/total-cost frontier than strong single-model and central multi-worker implementations, without harming ordinary cases? A centralized exact emulator of the same rule is a parity control, so the primary claim should be about the rule, not intrinsic topology superiority.
